@@ -26,6 +26,6 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 
 ## Notes
 
-- **Private repos:** don't publish Pages for a private repo (`theo-armour/agenda`, `theo-armour/aa`): a Pages site is public, so its files are readable by URL without a token. Browse them with TooToo locally, or from another install with a token.
+- **Private repos:** don't publish Pages for a private repo (`theo-armour/agenda`, `theo-armour/aa`, `theo-armour/qdata`): a Pages site is public, so its files are readable by URL without a token. Browse them with TooToo locally, or from another install with a token and `?owner=theo-armour&repo=<name>`.
 - **`tech`:** its Google Drive letter can change between machines (it has been `i:` and `j:`). A "missing" install usually means a new drive letter, not a deleted one.
 - **Adding an install:** add a row with its path, `owner/repo`, branch and release.

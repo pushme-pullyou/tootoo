@@ -11,6 +11,8 @@
 ## 2026-11-23
 
 
+* Bookmarklet
+* Link to the source in the app and index.html
 * Build for new repo utility
 * Private repo support notes
 * Select fonts

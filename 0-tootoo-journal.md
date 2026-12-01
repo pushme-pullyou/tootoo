@@ -924,3 +924,17 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   the `( string, int )` overload. `[regex]::Matches` with
   `[regex]::Escape` gives exact positions and counts. Check that the old
   block is non-empty before writing.
+
+## 2026-11-30
+
+* **Bookmarklet** in the README (new section): on a github.com repo
+  page it opens `pushme-pullyou.github.io/tootoo/?owner=&repo=` in a new
+  tab, with `branch` and `#path` on a file or folder page. Theo chose the
+  host, a new tab, deep links, and the README as its home (GitHub strips
+  `javascript:` links, so it's a line to paste). Tested headless, both
+  the readable logic (9 addresses) and the exact one-line text. A branch
+  with `/` in its name can't be told from the path; noted in the README.
+* **A folder in the address opens its README** (`Content.fileFor`).
+  Before, `#docs` said "Not found: docs", so the bookmarklet's folder
+  links would have failed. New test. SPEC.md §6 Content row.
+* INSTALL-LIST: `theo-armour/qdata` added to the private repos note.

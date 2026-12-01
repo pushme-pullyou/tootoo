@@ -49,7 +49,12 @@ const Content = {
   // Raw or rendered, remembered per file type.
   isRaw: ( path ) => Shell.load( `raw:${ Loaders.extOf( path ) }` ) === true,
 
-  open: async ( path, heading = '' ) => {
+  // A folder named in the address (e.g. from a GitHub folder link) opens its README.
+  fileFor: ( path, items = state.tree || [] ) => ( items.some( ( entry ) => entry.path === path && entry.type === 'folder' )
+    ? Tree.readmeIn( path, items ) || path : path ),
+
+  open: async ( requested, heading = '' ) => {
+    const path = Content.fileFor( requested );
     const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
     if ( ! item ) {
       Content.showMessage( path ? `Not found: ${ path }` : 'No README here. Choose a file from the list.' );

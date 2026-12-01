@@ -227,6 +227,16 @@ test( 'view: a missing file says so', async () => {
   view.done();
 } );
 
+test( 'view: a folder in the address opens its README', async () => {
+  const view = await mountMock();
+  assertEqual( Content.fileFor( 'docs' ), 'docs/README.md' );
+  assertEqual( Content.fileFor( 'docs/guide.md' ), 'docs/guide.md', 'a file stays itself:' );
+  await Content.open( 'docs' );
+  assertEqual( state.currentPath, 'docs/README.md' );
+  assertEqual( view.find( '.file-body h1' ).textContent, 'Docs' );
+  view.done();
+} );
+
 test( 'view: the filter finds names with hyphens or spaces, and Escape restores the tree', async () => {
   const view = await mountMock();
   const filter = view.find( '.tree-filter' );

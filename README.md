@@ -56,6 +56,21 @@ TooToo can show a private repo without publishing anything. Don't turn on GitHub
 * An HTML page inside a private repo displays, but the pictures and scripts it links to don't load.
 * Without the token, the address shows "Repository not found" and the token box. It gives away the repo's name and nothing else.
 
+## Bookmarklet
+
+A bookmark that opens whatever GitHub repo you're looking at in TooToo, in a new tab. On a file or folder page it opens that file, or the folder's README, on that branch.
+
+**To add it:** make a new bookmark (in Chrome, right-click the bookmarks bar → Add page), name it "TooToo", and paste this whole line as its URL:
+
+```text
+javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean);if(location.hostname!=='github.com'||!r){alert('Open a GitHub repository first.');return}const u=new URL('https://pushme-pullyou.github.io/tootoo/');u.searchParams.set('owner',o);u.searchParams.set('repo',r);if((k==='blob'||k==='tree')&&b){u.searchParams.set('branch',decodeURIComponent(b));u.hash=p.map(s=>encodeURIComponent(decodeURIComponent(s))).join('/')}window.open(u.href,'_blank')})();
+```
+
+**To use it:** on any github.com repo page, click the bookmark. It sends `?owner=…&repo=…` (and `branch` and the file, when you're on one) to TooToo's own page at pushme-pullyou.github.io/tootoo.
+
+* **Private repos** open too, once your token is saved there: press ⚙️ on that page once. The address carries no token.
+* A branch name with a `/` in it (e.g. `feature/x`) is read as the branch's first part, so open those from the repo's front page.
+
 ## Examples
 
 [examples/](examples/) holds one or two small files of every type TooToo shows (Markdown, code, CSV, images, SVG, audio, video, PDF, HTML), a blog folder, and folders five levels deep. Its [README](examples/README.md) is a short tour: what to try in each folder.
@@ -82,6 +97,11 @@ TooToo can show a private repo without publishing anything. Don't turn on GitHub
 * Before a release: [tests/live.html](tests/live.html) against the real GitHub API, and [tests/CHECKLIST.md](tests/CHECKLIST.md) by hand.
 
 ## Changelog
+
+### 2026-11-30
+
+* **Bookmarklet:** opens the GitHub repo, file or folder you're looking at in TooToo.
+* A folder named in the address (`#docs`) opens its README, instead of "Not found".
 
 ### 2026-11-23
 

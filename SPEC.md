@@ -205,7 +205,7 @@ Agreed 2026-11-21. Drawn from today's build (`pushme-pullyou-tootoo/README.md` f
 | **Local** | Folder picker (decision 10) | **New in v1.** Replaces today's "read files beside `index.html`" |
 | **Tree** | Collapsible folders; cross-tree filter; keyboard navigation; hidden folders/files; dated backups hidden; README first + auto-open; blog-mode sorting; resize / collapse | **Carry** |
 | | Hover counts and sizes | **Later** |
-| **Content** | Markdown; highlighted code; images; audio / video; SVG; raw ↔ rendered toggle; copy / new tab / download; deep links `#file#heading` | **Carry** |
+| **Content** | Markdown; highlighted code; images; audio / video; SVG; raw ↔ rendered toggle; copy / new tab / download; deep links `#file#heading` (a folder opens its README, added 2026-11-30) | **Carry** |
 | **Heavy formats** | PDF, CSV, HTML preview | **v1, as loaders fetched on demand** |
 | | Spreadsheets (SheetJS), notebooks | **Later**, as loaders |
 | **Navigation** | ⌂ home link; plain owner / repo links | **Carry.** The header title is settled below (Header) |
