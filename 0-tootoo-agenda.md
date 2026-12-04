@@ -10,7 +10,8 @@
 
 ## 2026-11-23
 
-* Bookmarklet
+* Iframes that load anything from a URL. This could be a biggie. 
+* Bookmarklet <> good
 * Link to the source in the app and index.html
 * Build for new repo utility
 * Private repo support notes

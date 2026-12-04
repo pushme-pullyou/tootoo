@@ -11,6 +11,10 @@ The page at this repo's Pages address runs the **latest build**, for trying thin
 3. To brand it, edit the config block near the top (between `TOOTOO-CONFIG-START` and `TOOTOO-CONFIG-END`); every setting is listed there.
 4. To update later: open it from disk, and when it says **rN available**, click **⬇ Download updated index.html**. Your config block carries over.
 
+## Bookmarklet
+
+[Open repo](javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean);if(location.hostname!=='github.com'||!r){alert('Open a GitHub repository first.');return}const u=new URL('https://pushme-pullyou.github.io/tootoo/');u.searchParams.set('owner',o);u.searchParams.set('repo',r);if((k==='blob'||k==='tree')&&b){u.searchParams.set('branch',decodeURIComponent(b));u.hash=p.map(s=>encodeURIComponent(decodeURIComponent(s))).join('/')}window.open(u.href,'_blank')})();)
+
 ## Settings
 
 Settings go in the config block, one line each, as `key: value,`. A fresh release's block is empty apart from a pointer here; a key left out uses its default. The full rules are in [SPEC.md](SPEC.md) §6.
