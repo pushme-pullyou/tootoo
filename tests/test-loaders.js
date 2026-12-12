@@ -106,6 +106,39 @@ test( 'loaders: a TooToo page is never previewed inside TooToo', () => withMockF
   assert( ! box.querySelector( 'iframe' ) && box.textContent.includes( 'TooToo page' ), box.innerHTML );
 } ) );
 
+test( 'loaders: New tab on an HTML page gets a sandboxed copy that runs (SPEC §6 New tab)', () => withMockFiles( {
+  // Quotes, an entity and a closing tag: the copy must come through unchanged.
+  'pages/tab.html': '<!doctype html><title>Tab &amp; "quotes"</title><p class="a">x</p></iframe>\n<script>'
+    + 'let storage; try { storage = String( localStorage.length ); } catch ( error ) { storage = "walled off"; }'
+    + ' parent.parent.postMessage( "tab-test:" + storage, "*" );</script>\n',
+}, async () => {
+  const path = 'pages/tab.html';
+  const text = await MockSource.readText( path );
+  const url = await HtmlLoader.tabUrl( { path, name: 'tab.html', ext: 'html', size: text.length, source: MockSource } );
+  const blob = await ( await fetch( url ) ).blob();
+  assertEqual( blob.type, 'text/html', 'the tab gets a page, not source:' );
+  const frame = new DOMParser().parseFromString( await blob.text(), 'text/html' ).querySelector( 'iframe' );
+  assertEqual( frame.getAttribute( 'sandbox' ), HtmlLoader.sandbox, 'the same walls as in the pane:' );
+  assertEqual( frame.getAttribute( 'srcdoc' ), text, 'the copy is the file, unchanged:' );
+
+  // Load the tab's page here: its script must run, and must not reach this page's storage.
+  const outer = document.createElement( 'iframe' );
+  const heard = new Promise( ( resolve ) => {
+    const listen = ( event ) => { if ( String( event.data ).startsWith( 'tab-test:' ) ) { window.removeEventListener( 'message', listen ); resolve( event.data ); } };
+    window.addEventListener( 'message', listen );
+    setTimeout( () => resolve( 'no message' ), 3000 );
+  } );
+  outer.src = url;
+  document.body.append( outer );
+  try { assertEqual( await heard, 'tab-test:walled off', 'the script ran, without storage:' ); } finally { outer.remove(); URL.revokeObjectURL( url ); }
+} ) );
+
+test( 'loaders: New tab on a TooToo page has no copy to offer', () => withMockFiles( {
+  'pages/tootoo.html': '<script>window.TOOTOO_CONFIG = {};</script>',
+}, async () => {
+  assertEqual( await HtmlLoader.tabUrl( { path: 'pages/tootoo.html', name: 'tootoo.html', ext: 'html', size: 1, source: MockSource } ), '' );
+} ) );
+
 test( 'loaders: plain text, unknown text, unknown binary', () => withMockFiles( { 'misc/settings.conf': 'a = 1\n' }, async () => {
   assert( ( await renderMock( 'notes.txt' ) ).querySelector( 'pre.text-view' ), 'txt' );
   assertEqual( ( await renderMock( 'misc/settings.conf' ) ).querySelector( 'pre.text-view' ).textContent, 'a = 1\n' );

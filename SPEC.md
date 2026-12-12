@@ -290,8 +290,29 @@ Settled 2026-11-23; ships in the next release. The files panel and the open file
 Settled 2026-11-22; ships in the next release. In the content panel's header, a small GitHub mark sits before the breadcrumbs, linking to the open file's source on GitHub: `https://github.com/<owner>/<repo>/blob/<branch>/<path>`, with `HEAD` (the default branch) when no branch is set. Same tab, like the other GitHub links.
 
 - The breadcrumbs no longer start with the repo name: the mark already leads to the repo, and the header names it. They read `folder / … / file`, and a folder still links to its own README. The way back to the repo's README is the tree (or, online, the header's repo link).
-- **↗ New tab** stays as it is: it opens the raw file; this opens the GitHub page (history, blame, edit).
+- **↗ New tab** opens the file itself (see New tab, below); this opens the GitHub page (history, blame, edit).
 - **A local clone:** the mark links to the pushed file, titled "on GitHub (may differ from your local copy)". **No GitHub repo:** no mark.
+
+### New tab
+
+Settled 2026-12-12; ships in the next release. **The rule: ↗ New tab shows what the content pane shows.** It applies to HTML files now; Markdown and code (which still open as plain text) may follow.
+
+What the reader sees for an HTML file, in the pane and in the new tab alike:
+
+| Where TooToo runs | Browsing | Pane and new tab show |
+| --- | --- | --- |
+| On the repo's own Pages site | That repo | The real published page, at its own address |
+| On `file://` | A picked folder with the file beside the page | The real local file |
+| Anywhere else | Any repo: public or private, with or without Pages, with or without a token | A sandboxed copy of the page, running |
+
+- **Never the source,** unless Raw is on: then the new tab opens the file itself, as before.
+- **The sandboxed copy** fills the tab, behind the same sandbox as the pane's frame, so its scripts can't read the saved token. Its limits are the pane's: files it refers to by relative path (its own CSS, images, scripts) don't load, and the tab is a copy held by the TooToo page, so it can't be bookmarked and is gone once TooToo is closed.
+- **A token changes nothing.** Public or private, the result is the same.
+- **A TooToo page** (never previewed in the pane): its real address when there is one; otherwise the file itself, since a sandboxed TooToo can't run.
+- **No Pages check.** The real address is used only when TooToo is served from that repo's site. Using a repo's Pages address from elsewhere stays **Later** (`has_pages`), and would be done in the pane first, so the new tab follows.
+- **Other file types** open the file itself, as before: an image, PDF, audio or video shows; text types show as plain text.
+
+(Until 2026-12-12 this read "opens the raw file". That named a mechanism, not a result, and was built as GitHub's raw address, which serves every HTML file as plain text. A feature here says what the reader sees.)
 
 ## 7. Migration of existing installs
 

@@ -237,6 +237,28 @@ test( 'view: a folder in the address opens its README', async () => {
   view.done();
 } );
 
+test( 'view: New tab opens what the pane shows (SPEC §6 New tab)', async () => {
+  const view = await mountMock();
+  const opened = [];
+  const realOpen = window.open;
+  window.open = ( url ) => { opened.push( url ); };
+  const isPage = async ( url ) => ( await ( await fetch( url ) ).text() ).includes( '<iframe sandbox=' );
+  try {
+    await Content.open( 'pages/demo.html' );
+    view.find( '[data-action=tab]' ).click();
+    await waitFor( () => opened.length === 1 );
+    assert( await isPage( opened[ 0 ] ), 'an HTML file opens as a page' );
+    Shell.save( 'raw:html', true );
+    assert( ! await isPage( await Content.tabUrl( 'pages/demo.html' ) ), 'with Raw on, the file itself' );
+    Shell.save( 'raw:html', false );
+    assertEqual( await ( await fetch( await Content.tabUrl( 'docs/guide.md' ) ) ).text(), await MockSource.readText( 'docs/guide.md' ), 'other types open the file itself:' );
+  } finally {
+    Shell.save( 'raw:html', false );
+    window.open = realOpen;
+    view.done();
+  }
+} );
+
 test( 'view: the filter finds names with hyphens or spaces, and Escape restores the tree', async () => {
   const view = await mountMock();
   const filter = view.find( '.tree-filter' );

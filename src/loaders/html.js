@@ -35,13 +35,32 @@ const HtmlLoader = {
     } catch ( error ) { return ''; }
   },
 
+  // The real page's address when there is one, else ''.
+  realUrl: async ( file ) => HtmlLoader.pagesUrl( file.path ) || HtmlLoader.localUrl( file ),
+
+  // A page for a new tab: the copy in a full-window frame, behind the same sandbox as in the pane.
+  // The copy sits in srcdoc, so only & and " need escaping.
+  wrapper: ( name, text ) => `<!DOCTYPE html><meta charset="UTF-8"><title>${ Shell.escape( name ) }</title>
+<style>html, body { height: 100%; margin: 0; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
+<iframe sandbox="${ HtmlLoader.sandbox }" srcdoc="${ text.replace( /&/g, '&amp;' ).replace( /"/g, '&quot;' ) }"></iframe>`,
+
+  // What ↗ New tab opens: what the pane shows (SPEC.md §6 New tab). The real page, else a sandboxed copy.
+  // '' for a TooToo page with no real address: a copy of it can't run, so the caller opens the file itself.
+  tabUrl: async ( file ) => {
+    const real = await HtmlLoader.realUrl( file );
+    if ( real ) { return real; }
+    const text = await file.source.readText( file.path );
+    if ( HtmlLoader.isTooToo( text ) ) { return ''; }
+    return URL.createObjectURL( new Blob( [ HtmlLoader.wrapper( file.name, text ) ], { type: 'text/html' } ) );
+  },
+
   render: async ( file, element ) => {
     const text = await file.source.readText( file.path );
     if ( HtmlLoader.isTooToo( text ) ) {
       element.innerHTML = '<p class="message">This is a TooToo page, so it isn\'t previewed inside TooToo. Use ↗ New tab, or Raw for its source.</p>';
       return;
     }
-    const real = HtmlLoader.pagesUrl( file.path ) || await HtmlLoader.localUrl( file );
+    const real = await HtmlLoader.realUrl( file );
     const frame = document.createElement( 'iframe' );
     frame.className = 'html-view';
     frame.title = file.name;

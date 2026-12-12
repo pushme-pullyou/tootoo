@@ -53,6 +53,16 @@ const Content = {
   fileFor: ( path, items = state.tree || [] ) => ( items.some( ( entry ) => entry.path === path && entry.type === 'folder' )
     ? Tree.readmeIn( path, items ) || path : path ),
 
+  // What a loader is given: a tree item, plus its name, type and source.
+  describe: ( item ) => ( { path: item.path, name: item.path.split( '/' ).pop(), ext: Loaders.extOf( item.path ), size: item.size, source: state.source } ),
+
+  // ↗ New tab shows what the pane shows: an HTML file opens as a page. Other types, and Raw, open the file itself.
+  tabUrl: async ( path ) => {
+    const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
+    const isPage = item && HtmlLoader.extensions.includes( Loaders.extOf( path ) ) && ! Content.isRaw( path );
+    return ( isPage && await HtmlLoader.tabUrl( Content.describe( item ) ) ) || state.source.fileUrl( path );
+  },
+
   open: async ( requested, heading = '' ) => {
     const path = Content.fileFor( requested );
     const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
@@ -71,7 +81,7 @@ const Content = {
 
     // Drawn off-page, then swapped in, so a slower earlier file never lands on top.
     const fresh = document.createElement( 'div' );
-    const file = { path, name: path.split( '/' ).pop(), ext: Loaders.extOf( path ), size: item.size, source: state.source };
+    const file = Content.describe( item );
     const notice = ( text ) => { if ( ticket === Content.ticket ) { body.innerHTML = `<p class="message">${ Shell.escape( text ) }</p>`; } };
     try {
       await Loaders.render( file, fresh, { raw: Content.isRaw( path ), notice } );
@@ -137,7 +147,7 @@ const Content = {
         button.textContent = '✔ Copied';
         setTimeout( () => { button.textContent = '📋 Copy'; }, 1500 );
       }
-      if ( action === 'tab' ) { window.open( await state.source.fileUrl( path ), '_blank', 'noopener' ); }
+      if ( action === 'tab' ) { window.open( await Content.tabUrl( path ), '_blank', 'noopener' ); }
       if ( action === 'download' ) {
         const link = document.createElement( 'a' );
         link.href = URL.createObjectURL( await state.source.readBlob( path ) );

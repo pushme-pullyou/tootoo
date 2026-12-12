@@ -40,7 +40,18 @@ Open `build/index.html?owner=theo-armour&repo=pages`, choose Browse GitHub, and 
 - [x] An image, a video that plays, a PDF in the browser's viewer, and a CSV table.
 - [x] A video inside Markdown plays: [examples/video/video-in-markdown.md](../examples/video/video-in-markdown.md).
 - [x] An HTML page runs in its frame. A TooToo `index.html` shows the "not previewed" note instead.
-- [x] **Copy**, **New tab** and **Download** each work once.
+- [x] **Copy** puts the file's text on the clipboard, and **Download** saves the file under its own name.
+- **↗ New tab** shows what the pane shows (SPEC.md §6 New tab). Use [examples/](../examples/README.md) for the files; tick each cell that gives the expected result.
+
+  | File | Expected in the new tab | Public repo, no token | With a token | Local folder (`file://`) |
+  | --- | --- | --- | --- | --- |
+  | An HTML page | The page, running. Never its source | [ ] | [ ] | [ ] |
+  | The same, with **Raw** on | Its source | [ ] | [ ] | [ ] |
+  | An image | The image | [ ] | [ ] | [ ] |
+  | A PDF | The PDF in the browser's viewer | [ ] | [ ] | [ ] |
+  | A Markdown file | Its text, unrendered (for now) | [ ] | [ ] | [ ] |
+
+- [ ] **New tab on a Pages install:** an HTML page opens at its published address (`https://<owner>.github.io/<repo>/…`), with its own CSS and images.
 
 ## Look and feel
 

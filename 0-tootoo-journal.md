@@ -938,3 +938,41 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   Before, `#docs` said "Not found: docs", so the bookmarklet's folder
   links would have failed. New test. SPEC.md §6 Content row.
 * INSTALL-LIST: `theo-armour/qdata` added to the private repos note.
+
+## 2026-12-12
+
+* **New tab showed an HTML file's source** (found by Theo). The code did
+  what SPEC.md said: "↗ New tab opens the raw file". Theo meant "the file
+  itself"; it was built as GitHub's raw address, which serves every HTML
+  file as plain text. With a token the blob copy carried no HTML type, so
+  it showed as source too.
+* **The rule now: New tab shows what the content pane shows** (Theo).
+  HTML only for now; SPEC.md §6 has a new "New tab" section. The real
+  page where the pane uses one (the repo's own Pages site, a local file
+  beside the page), else a sandboxed copy filling the tab. Public or
+  private, Pages or not, token or not: all the same. With Raw on, and
+  for other file types, the file itself, as before.
+* **Code:** `HtmlLoader.tabUrl` and `wrapper` (a small page with the
+  copy in a sandboxed `srcdoc` frame, so the saved token stays out of
+  reach), `Content.tabUrl` and `Content.describe`. `fileUrl` in the
+  sources is unchanged. Three new tests: one loads the tab's page and
+  checks its script runs without storage.
+* **Why it got through, and what changed:**
+  * The spec named a mechanism, not what the reader sees. The new
+    section says what shows, case by case.
+  * The checklist said "New tab works once": no file type, no expected
+    result. It is now a grid: file type × public / token / local, each
+    with its result. All unticked: to walk before the next release.
+  * The mock and a local folder both hand back a typed HTML blob, so the
+    bug only showed on real GitHub. The grid covers that by hand.
+  * Spec, code and tests came from one reading (the agent's), so the
+    tests proved code = spec, not spec = intent. Outcome sentences are
+    what Theo can check.
+* **Not done:** a TooToo page with no real address still opens as source
+  from GitHub (a sandboxed TooToo can't run). Markdown and code in a new
+  tab still open as plain text. Using a repo's Pages address from
+  elsewhere stays Later.
+* **Learned:** `run-tests.ps1` runs from the PowerShell tool; from Git
+  Bash, `pwsh -File` is refused as unsigned. In the `?release=1` run the
+  suite sits in a frame, so a test page must post to `parent.parent`,
+  not `top`.
