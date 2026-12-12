@@ -41,17 +41,26 @@ Open `build/index.html?owner=theo-armour&repo=pages`, choose Browse GitHub, and 
 - [x] A video inside Markdown plays: [examples/video/video-in-markdown.md](../examples/video/video-in-markdown.md).
 - [x] An HTML page runs in its frame. A TooToo `index.html` shows the "not previewed" note instead.
 - [x] **Copy** puts the file's text on the clipboard, and **Download** saves the file under its own name.
-- **↗ New tab** shows what the pane shows (SPEC.md §6 New tab). Use [examples/](../examples/README.md) for the files; tick each cell that gives the expected result.
+- **↗ New tab** (SPEC.md §6 New tab). Use [examples/](../examples/README.md) for the files; tick each cell that gives the expected result.
 
-  | File | Expected in the new tab | Public repo, no token | With a token | Local folder (`file://`) |
+  **On the repo's own site** (the live workshop page, or a Pages install), and on `file://` with the page's own folder picked. The new tab's address must be the app's address with the `#` dropped.
+
+  | File | Expected in the new tab | Pages site, no token | Pages site, with a token | `file://`, own folder |
   | --- | --- | --- | --- | --- |
-  | An HTML page | The page, running. Never its source | [ ] | [ ] | [ ] |
-  | The same, with **Raw** on | Its source | [ ] | [ ] | [ ] |
-  | An image | The image | [ ] | [ ] | [ ] |
-  | A PDF | The PDF in the browser's viewer | [ ] | [ ] | [ ] |
-  | A Markdown file | Its text, unrendered (for now) | [ ] | [ ] | [ ] |
+  | An HTML page | The page at its own address, running, with its CSS and images | [ ] | [ ] | [ ] |
+  | An image | The image, at its own address | [ ] | [ ] | [ ] |
+  | A PDF | The PDF in the browser's viewer, at its own address | [ ] | [ ] | [ ] |
+  | A Markdown file | Its text, at its own address | [ ] | [ ] | [ ] |
 
-- [ ] **New tab on a Pages install:** an HTML page opens at its published address (`https://<owner>.github.io/<repo>/…`), with its own CSS and images.
+  **Browsing another repo** (`?owner=&repo=`, or the bookmarklet): the new tab holds a copy, at a `blob:` address.
+
+  | File | Expected in the new tab | Public repo, no token | With a token |
+  | --- | --- | --- | --- |
+  | An HTML page | The page, running. Never its source | [ ] | [ ] |
+  | The same, with **Raw** on | Its source | [ ] | [ ] |
+  | An image | The image | [ ] | [ ] |
+  | A PDF | The PDF in the browser's viewer | [ ] | [ ] |
+  | A Markdown file | Its text | [ ] | [ ] |
 
 ## Look and feel
 

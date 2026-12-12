@@ -77,6 +77,10 @@ const Loaders = {
   types: { svg: 'image/svg+xml', pdf: 'application/pdf', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg',
     m4a: 'audio/mp4', flac: 'audio/flac', mp4: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', mov: 'video/quicktime' },
 
+  // Image types, for ↗ New tab: a tab has only the label to go by (an <img> doesn't need one).
+  imageTypes: { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
+    avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon' },
+
   urls: [],   // blob URLs made for the open file, freed when the next one opens
   track: ( url ) => { Loaders.urls.push( url ); return url; },
 

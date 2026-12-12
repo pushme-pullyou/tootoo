@@ -17,12 +17,13 @@ const HtmlLoader = {
   sandbox: 'allow-scripts allow-forms allow-popups',   // for a blob copy: everything but this page's storage
 
   // The published page, when this app runs on the repo's own <owner>.github.io site.
-  pagesUrl: ( path ) => {
+  // here: this page's address (a test passes its own).
+  pagesUrl: ( path, here = location ) => {
     const host = `${ state.owner.toLowerCase() }.github.io`;
-    if ( ! state.source || state.source.name !== 'github' || location.hostname !== host ) { return ''; }
-    if ( state.repo.toLowerCase() === host ) { return `${ location.origin }/${ Router.encodePath( path ) }`; }
-    const first = location.pathname.split( '/' ).filter( Boolean )[ 0 ] || '';
-    return first.toLowerCase() === state.repo.toLowerCase() ? `${ location.origin }/${ first }/${ Router.encodePath( path ) }` : '';
+    if ( ! state.source || state.source.name !== 'github' || here.hostname !== host ) { return ''; }
+    if ( state.repo.toLowerCase() === host ) { return `${ here.origin }/${ Router.encodePath( path ) }`; }
+    const first = here.pathname.split( '/' ).filter( Boolean )[ 0 ] || '';
+    return first.toLowerCase() === state.repo.toLowerCase() ? `${ here.origin }/${ first }/${ Router.encodePath( path ) }` : '';
   },
 
   // On file://, the picked folder is often the folder this page sits in: use the real file if it matches.
@@ -35,7 +36,8 @@ const HtmlLoader = {
     } catch ( error ) { return ''; }
   },
 
-  // The real page's address when there is one, else ''.
+  // The file's real address when there is one, else ''. It is the app's address with the # dropped:
+  // …/tootoo/#docs/a.html → …/tootoo/docs/a.html. Used for the frame here, and by ↗ New tab for every type.
   realUrl: async ( file ) => HtmlLoader.pagesUrl( file.path ) || HtmlLoader.localUrl( file ),
 
   // A page for a new tab: the copy in a full-window frame, behind the same sandbox as in the pane.
@@ -44,11 +46,9 @@ const HtmlLoader = {
 <style>html, body { height: 100%; margin: 0; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
 <iframe sandbox="${ HtmlLoader.sandbox }" srcdoc="${ text.replace( /&/g, '&amp;' ).replace( /"/g, '&quot;' ) }"></iframe>`,
 
-  // What ↗ New tab opens: what the pane shows (SPEC.md §6 New tab). The real page, else a sandboxed copy.
-  // '' for a TooToo page with no real address: a copy of it can't run, so the caller opens the file itself.
+  // What ↗ New tab opens for a page with no real address: a sandboxed copy (SPEC.md §6 New tab).
+  // '' for a TooToo page: a copy of it can't run, so the caller opens the file itself.
   tabUrl: async ( file ) => {
-    const real = await HtmlLoader.realUrl( file );
-    if ( real ) { return real; }
     const text = await file.source.readText( file.path );
     if ( HtmlLoader.isTooToo( text ) ) { return ''; }
     return URL.createObjectURL( new Blob( [ HtmlLoader.wrapper( file.name, text ) ], { type: 'text/html' } ) );

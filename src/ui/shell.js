@@ -20,9 +20,10 @@ const Shell = {
   // Where TooToo itself lives: About's "source and updates" link. Not a setting: an install's own repo is in the header.
   tootooUrl: 'https://github.com/pushme-pullyou/tootoo',
 
-  // The build date assemble.ps1 stamps, e.g. '2026-11-23'. 'dev' when src/ runs unbuilt.
+  // The build date and time assemble.ps1 stamps, e.g. '2026-12-12 20:15' (Pacific). 'dev' when src/ runs unbuilt.
+  // Releases up to r6 stamped the date alone.
   built: () => ( document.querySelector( 'meta[name="tootoo-built"]' ) || {} ).content || 'dev',
-  builtText: ( built ) => ( /^\d{4}-\d\d-\d\d$/.test( built ) ? ` · built ${ built }` : '' ),
+  builtText: ( built ) => ( /^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test( built ) ? ` · built ${ built }` : '' ),
 
   // The install's own description, else the one written in the page (TooToo's).
   description: ( own = CONFIG.description ) => own || ( document.querySelector( 'meta[name="description"]' ) || {} ).content || '',

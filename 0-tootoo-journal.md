@@ -976,3 +976,49 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   Bash, `pwsh -File` is refused as unsigned. In the `?release=1` run the
   suite sits in a frame, so a test page must post to `parent.parent`,
   not `top`.
+* **Second pass, same day: images and PDFs showed source in a new tab**
+  (found by Theo, with a token saved). Older than the HTML fix, and the
+  same cause: GitHub labels every file read with a token
+  `application/vnd.github.raw+json` (checked with curl, for an HTML file
+  and a PNG), and New tab handed that label to the browser. The first
+  pass fixed HTML only. Now `Content.tabUrl` gives the tab a copy
+  labelled by file type (`Loaders.types` plus the new
+  `Loaders.imageTypes`); text types, and Raw, are labelled plain text.
+  The same with or without a token, which also fixes a PDF downloading
+  and an SVG showing source from GitHub's raw address. SPEC.md §6 New
+  tab says so.
+* **Learned:** the mock handed back correctly labelled files, so the
+  suite could not see this. The New tab test now runs on a source that
+  mislabels every file the way GitHub does with a token. And: fixing one
+  cell of a grid is not checking the grid. The agent should have walked
+  every file type × source before reporting the first pass done.
+* **Third pass, same day: New tab opens the file's real address** (Theo:
+  "simply drop the hash"). `…/tootoo/#examples/images/heritage-front.jpg`
+  opens `…/tootoo/examples/images/heritage-front.jpg`: a permanent link
+  to share, bookmark or download from, for every file type. It replaces
+  "what the pane shows" as the rule. Used when TooToo browses the repo it
+  is served from (every Pages install), and on `file://` when the picked
+  folder is the page's own. Raw is ignored there.
+* **The fallback is the day's earlier copy** (Theo's choice), for a repo
+  TooToo isn't served from: `?owner=&repo=`, the bookmarklet, a private
+  repo read from another site, a folder elsewhere on disk. Dropping the
+  hash there would give a 404, or another file with the same path.
+* **Code:** `Content.tabUrl` asks `HtmlLoader.realUrl` first, for every
+  type; `HtmlLoader.tabUrl` now only makes the copy. `pagesUrl` takes the
+  page's address as a second argument, so a test can check it: four
+  addresses, including Theo's example. SPEC.md §6 New tab is rewritten;
+  the checklist has two grids, own site and another repo.
+* **Checked on the live site** (curl): Pages serves the JPG as
+  `image/jpeg`, `.md` as `text/markdown` and `.js` as JavaScript;
+  `.ps1` and `.gitignore` come as plain bytes, so they download.
+* **To watch:** an install without `.nojekyll` won't serve `.md` files
+  as written, or names starting with `_` or `.`. This repo has one; the
+  installs haven't been checked. With `?branch=`, the real address still
+  shows the published branch.
+* **About shows the build time** (Theo: hard to tell whether the page is
+  the latest build). `assemble.ps1` stamps `tootoo-built` and the banner
+  with `YYYY-MM-DD HH:MM`, Pacific time: "TooToo release dev · built
+  2026-12-12 12:10". `Shell.builtText` still accepts a date-only stamp
+  (r1 to r6). SPEC.md §4 and §6 updated. The cost: a same-day rebuild no
+  longer gives the same file, so the root `index.html` shows as changed
+  after every test run, even with no change in `src/`.

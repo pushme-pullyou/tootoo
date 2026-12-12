@@ -56,11 +56,21 @@ const Content = {
   // What a loader is given: a tree item, plus its name, type and source.
   describe: ( item ) => ( { path: item.path, name: item.path.split( '/' ).pop(), ext: Loaders.extOf( item.path ), size: item.size, source: state.source } ),
 
-  // ↗ New tab shows what the pane shows: an HTML file opens as a page. Other types, and Raw, open the file itself.
+  // ↗ New tab opens the file's real address when it has one: a permanent link, the app's address without the #.
+  // Otherwise a copy, shown as the pane shows it: an HTML file as a page, an image as an image, a PDF as a PDF.
+  // Text types, and anything with Raw on, are copied as plain text.
   tabUrl: async ( path ) => {
     const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
-    const isPage = item && HtmlLoader.extensions.includes( Loaders.extOf( path ) ) && ! Content.isRaw( path );
-    return ( isPage && await HtmlLoader.tabUrl( Content.describe( item ) ) ) || state.source.fileUrl( path );
+    const real = item && await HtmlLoader.realUrl( Content.describe( item ) );
+    if ( real ) { return real; }
+    const ext = Loaders.extOf( path );
+    const raw = Content.isRaw( path );
+    const page = item && ! raw && HtmlLoader.extensions.includes( ext ) && await HtmlLoader.tabUrl( Content.describe( item ) );
+    if ( page ) { return page; }
+    // The tab gets a copy labelled with its type. GitHub labels a token's files all alike, and
+    // its raw address labels many as plain bytes: either way the tab would show source, or download.
+    const type = raw || Loaders.isText( path ) ? 'text/plain;charset=utf-8' : { ...Loaders.imageTypes, ...Loaders.types }[ ext ];
+    return type ? URL.createObjectURL( new Blob( [ await state.source.readBlob( path ) ], { type } ) ) : state.source.fileUrl( path );
   },
 
   open: async ( requested, heading = '' ) => {

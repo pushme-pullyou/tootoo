@@ -4,7 +4,7 @@
 #   pwsh -File assemble.ps1 -Release r2  # release stamp 'r2'
 #
 # It does three things to the build (SPEC.md §4 "The assembler"):
-#   1. stamps <meta name="tootoo-release" content="…"> and <meta name="tootoo-built" content="YYYY-MM-DD">,
+#   1. stamps <meta name="tootoo-release" content="…"> and <meta name="tootoo-built" content="YYYY-MM-DD HH:MM">,
 #      and adds a one-line banner comment under the doctype
 #   2. inlines each <script src="…"> that points into src/
 #   3. inlines each <link rel="stylesheet" href="…"> that points into src/
@@ -29,8 +29,8 @@ $count = ( [regex]::Matches( $html, $stamp ) ).Count
 if ( $count -ne 1 ) { throw "src/index.html needs exactly one tootoo-release meta (found $count)" }
 $html = $html -replace $stamp, "<meta name=`"tootoo-release`" content=`"$Release`">"
 
-# The build date (date only, so a rebuild on the same day changes nothing), and a banner for whoever opens the file.
-$built = Get-Date -Format 'yyyy-MM-dd'
+# The build date and time (Pacific), so About tells one build from the next, and a banner for whoever opens the file.
+$built = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId( ( Get-Date ), 'Pacific Standard Time' ).ToString( 'yyyy-MM-dd HH:mm' )
 $builtStamp = '<meta name="tootoo-built" content="[^"]*">'
 if ( ( [regex]::Matches( $html, $builtStamp ) ).Count -ne 1 ) { throw 'src/index.html needs exactly one tootoo-built meta' }
 $html = $html -replace $builtStamp, "<meta name=`"tootoo-built`" content=`"$built`">"

@@ -29,7 +29,7 @@ if ( releaseMode ) {
 
   test( 'release: a build date, a banner under the doctype and a description', async () => {
     const text = await buildText();
-    assert( /^\d{4}-\d\d-\d\d$/.test( Shell.built() ), `built stamp: ${ Shell.built() }` );
+    assert( /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test( Shell.built() ), `built stamp: ${ Shell.built() }` );
     assertEqual( count( text, '<meta name="tootoo-built" content="' ), 1, 'built stamps:' );
     assert( text.startsWith( `<!doctype html>\n<!-- TooToo ${ Update.release() }, built ${ Shell.built() }. ` ), text.slice( 0, 80 ) );
     assertEqual( count( text, '<meta name="description" content="' ), 1, 'descriptions:' );

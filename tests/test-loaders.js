@@ -106,6 +106,22 @@ test( 'loaders: a TooToo page is never previewed inside TooToo', () => withMockF
   assert( ! box.querySelector( 'iframe' ) && box.textContent.includes( 'TooToo page' ), box.innerHTML );
 } ) );
 
+test( 'loaders: a file\'s real address is the app\'s address without the # (SPEC §6 New tab)', () => {
+  const before = { owner: state.owner, repo: state.repo, source: state.source };
+  const at = ( owner, repo, address, path ) => {
+    Object.assign( state, { owner, repo, source: { name: 'github' } } );
+    return HtmlLoader.pagesUrl( path, new URL( address ) );
+  };
+  try {
+    const jpg = 'examples/images/heritage-front.jpg';
+    assertEqual( at( 'Pushme-Pullyou', 'tootoo', `https://pushme-pullyou.github.io/tootoo/?branch=main#${ jpg }`, jpg ),
+      `https://pushme-pullyou.github.io/tootoo/${ jpg }`, 'on the repo\'s own site:' );
+    assertEqual( at( 'x', 'x.github.io', 'https://x.github.io/index.html#a b.md', 'a b.md' ), 'https://x.github.io/a%20b.md', 'the owner\'s site repo:' );
+    assertEqual( at( 'x', 'other', `https://pushme-pullyou.github.io/tootoo/?owner=x&repo=other#${ jpg }`, jpg ), '', 'another repo has no address here:' );
+    assertEqual( at( 'pushme-pullyou', 'other', `https://pushme-pullyou.github.io/tootoo/#${ jpg }`, jpg ), '', 'nor the same owner\'s other repo:' );
+  } finally { Object.assign( state, before ); }
+} );
+
 test( 'loaders: New tab on an HTML page gets a sandboxed copy that runs (SPEC §6 New tab)', () => withMockFiles( {
   // Quotes, an entity and a closing tag: the copy must come through unchanged.
   'pages/tab.html': '<!doctype html><title>Tab &amp; "quotes"</title><p class="a">x</p></iframe>\n<script>'

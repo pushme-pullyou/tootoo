@@ -113,7 +113,8 @@ test( 'shell: the app name shows only when the install names itself', () => {
 } );
 
 test( 'shell: About gives the build date and a description (SPEC §6 Page head and About)', () => {
-  assertEqual( [ Shell.builtText( '2026-11-23' ), Shell.builtText( 'dev' ), Shell.builtText( '' ) ], [ ' · built 2026-11-23', '', '' ] );
+  assertEqual( [ Shell.builtText( '2026-12-12 20:15' ), Shell.builtText( '2026-11-23' ), Shell.builtText( 'dev' ), Shell.builtText( '' ) ],
+    [ ' · built 2026-12-12 20:15', ' · built 2026-11-23', '', '' ], 'with the time, and an older date-only stamp:' );
   assertEqual( Shell.description( 'My family history' ), 'My family history', 'the install\'s own wins:' );
   assertEqual( CONFIG.description, '', 'no description by default:' );
 } );
@@ -238,9 +239,13 @@ test( 'view: a folder in the address opens its README', async () => {
 } );
 
 test( 'view: New tab opens what the pane shows (SPEC §6 New tab)', async () => {
-  const view = await mountMock();
+  // Like GitHub with a token: every file arrives with the same label, whatever its type.
+  const mislabelled = async ( path ) => new Blob( [ await MockSource.readBlob( path ) ], { type: 'application/vnd.github.raw+json' } );
+  const view = await mountMock( { ...MockSource, readBlob: mislabelled, fileUrl: async ( path ) => URL.createObjectURL( await mislabelled( path ) ) } );
+  const typeOf = async ( path ) => ( await ( await fetch( await Content.tabUrl( path ) ) ).blob() ).type;
   const opened = [];
   const realOpen = window.open;
+  const realUrl = HtmlLoader.realUrl;
   window.open = ( url ) => { opened.push( url ); };
   const isPage = async ( url ) => ( await ( await fetch( url ) ).text() ).includes( '<iframe sandbox=' );
   try {
@@ -251,8 +256,22 @@ test( 'view: New tab opens what the pane shows (SPEC §6 New tab)', async () => 
     Shell.save( 'raw:html', true );
     assert( ! await isPage( await Content.tabUrl( 'pages/demo.html' ) ), 'with Raw on, the file itself' );
     Shell.save( 'raw:html', false );
-    assertEqual( await ( await fetch( await Content.tabUrl( 'docs/guide.md' ) ) ).text(), await MockSource.readText( 'docs/guide.md' ), 'other types open the file itself:' );
+    assertEqual( await ( await fetch( await Content.tabUrl( 'docs/guide.md' ) ) ).text(), await MockSource.readText( 'docs/guide.md' ), 'a text file opens as its text:' );
+    assertEqual( [ await typeOf( 'media/pixel.png' ), await typeOf( 'docs/paper.pdf' ), await typeOf( 'media/logo.svg' ), await typeOf( 'media/clip.mp4' ) ],
+      [ 'image/png', 'application/pdf', 'image/svg+xml', 'video/mp4' ], 'an image, a PDF and a video are labelled as what they are:' );
+    assertEqual( [ await typeOf( 'docs/guide.md' ), await typeOf( 'notes.txt' ) ], [ 'text/plain;charset=utf-8', 'text/plain;charset=utf-8' ], 'text is labelled as text:' );
+    Shell.save( 'raw:svg', true );
+    assertEqual( await typeOf( 'media/logo.svg' ), 'text/plain;charset=utf-8', 'an SVG with Raw on opens as its source:' );
+    Shell.save( 'raw:svg', false );
+
+    // A file with a real address opens there, whatever its type, and whether Raw is on or not.
+    HtmlLoader.realUrl = async ( file ) => `https://mock.github.io/mock-repo/${ file.path }`;
+    Shell.save( 'raw:html', true );
+    assertEqual( [ await Content.tabUrl( 'pages/demo.html' ), await Content.tabUrl( 'media/pixel.png' ), await Content.tabUrl( 'docs/guide.md' ) ],
+      [ 'https://mock.github.io/mock-repo/pages/demo.html', 'https://mock.github.io/mock-repo/media/pixel.png', 'https://mock.github.io/mock-repo/docs/guide.md' ],
+      'the real address:' );
   } finally {
+    HtmlLoader.realUrl = realUrl;
     Shell.save( 'raw:html', false );
     window.open = realOpen;
     view.done();

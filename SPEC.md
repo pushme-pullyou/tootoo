@@ -139,7 +139,7 @@ The one-writer rule from today's `ARCHITECTURE.md` carries over. Each field of `
 
 `assemble.ps1` reads `src/index.html` and replaces each `<script src="…">` and `<link rel="stylesheet" href="…">` that points into `src/` with the file's contents inline. It stamps the `tootoo-release` meta and writes one `index.html`. CDN tags are left alone. Nothing else: no config swap, no templates.
 
-Added 2026-11-23: it also stamps `<meta name="tootoo-built" content="YYYY-MM-DD">` with the build date, and writes a one-line banner comment under the doctype naming the release, the date and the source repo. The date has no time, so a rebuild on the same day gives the same file.
+Added 2026-11-23: it also stamps `<meta name="tootoo-built" content="YYYY-MM-DD">` with the build date, and writes a one-line banner comment under the doctype naming the release, the date and the source repo. Since 2026-12-12 the stamp also holds the time, `YYYY-MM-DD HH:MM` in Pacific time, so About tells one build from the next on the same day. (Before, the date alone meant a same-day rebuild gave the same file; now every build differs by its stamp, and the root `index.html` changes with each test run.)
 
 One addition (2026-11-22): a `dev` build also refreshes this repo's own root `index.html` with the new build, carrying the root's config block over unchanged (the same text swap as an update). So the workshop's front page always runs the latest build, and a broken build shows there first. Release builds (`-Release rN`) leave it alone.
 
@@ -239,7 +239,7 @@ Then the buttons, unchanged: ⌂ (when `homeUrl` is set), 🌓, A−, A+, ⚙️
 
 Settled 2026-11-23; ships in the next release.
 
-- **Build date:** the `tootoo-built` stamp (§4, the assembler). About shows it after the release number: "TooToo release r4 · built 2026-11-23".
+- **Build date:** the `tootoo-built` stamp (§4, the assembler). About shows it after the release number: "TooToo release r4 · built 2026-11-23". Since 2026-12-12 the time follows the date: "TooToo release dev · built 2026-12-12 20:15" (Pacific).
 - **Description:** the page carries `<meta name="description">` with TooToo's own sentence. A new setting, `description`, lets an install describe its repo: at startup it replaces the tag's text. About shows whichever applies, under the subtitle. Search engines read the replaced text; link previews that don't run scripts see TooToo's sentence.
 - **Banner:** a comment under the doctype, for whoever opens the file: the release, the build date, the source repo, and "edit only the settings block".
 
@@ -295,22 +295,28 @@ Settled 2026-11-22; ships in the next release. In the content panel's header, a 
 
 ### New tab
 
-Settled 2026-12-12; ships in the next release. **The rule: ↗ New tab shows what the content pane shows.** It applies to HTML files now; Markdown and code (which still open as plain text) may follow.
+Settled 2026-12-12; ships in the next release. **The rule: ↗ New tab opens the file's real address, which is the app's address with the `#` dropped.** A file open at `https://pushme-pullyou.github.io/tootoo/#examples/images/heritage-front.jpg` opens in the new tab at `https://pushme-pullyou.github.io/tootoo/examples/images/heritage-front.jpg`. That is a permanent link: it can be bookmarked, shared and downloaded from. It applies to every file type.
 
-What the reader sees for an HTML file, in the pane and in the new tab alike:
-
-| Where TooToo runs | Browsing | Pane and new tab show |
+| Where TooToo runs | Browsing | The new tab opens |
 | --- | --- | --- |
-| On the repo's own Pages site | That repo | The real published page, at its own address |
+| On the repo's own Pages site (every Pages install) | That repo | The file's published address |
 | On `file://` | A picked folder with the file beside the page | The real local file |
-| Anywhere else | Any repo: public or private, with or without Pages, with or without a token | A sandboxed copy of the page, running |
+| Anywhere else | Another repo (`?owner=&repo=`, the bookmarklet), or a folder elsewhere on disk | A copy, shown as the pane shows it |
 
-- **Never the source,** unless Raw is on: then the new tab opens the file itself, as before.
-- **The sandboxed copy** fills the tab, behind the same sandbox as the pane's frame, so its scripts can't read the saved token. Its limits are the pane's: files it refers to by relative path (its own CSS, images, scripts) don't load, and the tab is a copy held by the TooToo page, so it can't be bookmarked and is gone once TooToo is closed.
-- **A token changes nothing.** Public or private, the result is the same.
-- **A TooToo page** (never previewed in the pane): its real address when there is one; otherwise the file itself, since a sandboxed TooToo can't run.
-- **No Pages check.** The real address is used only when TooToo is served from that repo's site. Using a repo's Pages address from elsewhere stays **Later** (`has_pages`), and would be done in the pane first, so the new tab follows.
-- **Other file types** open the file itself, as before: an image, PDF, audio or video shows; text types show as plain text.
+**The real address** shows whatever GitHub Pages serves there:
+
+- An HTML file runs as a page; an image, PDF, audio or video shows; Markdown, code and other text show as plain text. A type Pages has no label for (`.ps1`, `.gitignore`) downloads.
+- Raw is ignored: the address is the same file either way.
+- It is the published site, so it can trail a push by a minute or more, and with `?branch=` it still shows the published branch.
+- A Pages site without a `.nojekyll` file is built by Jekyll, which doesn't serve `.md` files as written and skips names starting with `_` or `.`. An install should have `.nojekyll`.
+
+**The copy** is the fallback when the file has no address on this site. It never 404s, but it is held by the TooToo page: it can't be bookmarked, and is gone once TooToo is closed.
+
+- **An HTML file** fills the tab as a running page, behind the same sandbox as the pane's frame, so its scripts can't read the saved token. Files it refers to by relative path (its own CSS, images, scripts) don't load, as in the pane. With Raw on, its source. A TooToo page opens as its source, since a sandboxed TooToo can't run.
+- **Other types:** an image shows as the image, a PDF in the browser's viewer, audio and video play, an SVG as a picture (its source with Raw on). Text types show as plain text.
+- **A token changes nothing.** The copy is labelled with the file's type, because GitHub gives every file read with a token one label (`application/vnd.github.raw+json`), which a browser shows as source.
+
+Guessing another repo's Pages address (`https://<owner>.github.io/<repo>/…`) stays **Later** (`has_pages`): it would be a 404 for a repo without Pages.
 
 (Until 2026-12-12 this read "opens the raw file". That named a mechanism, not a result, and was built as GitHub's raw address, which serves every HTML file as plain text. A feature here says what the reader sees.)
 
@@ -391,7 +397,7 @@ tests/
 - **Release file** (`?release=1`):
   - no `<script src>` or stylesheet link points into `src/`;
   - exactly one `tootoo-release` stamp;
-  - exactly one `tootoo-built` stamp holding a date, the banner under the doctype, and one description;
+  - exactly one `tootoo-built` stamp holding a date and time, the banner under the doctype, and one description;
   - each config marker appears exactly once;
   - the suite passes against the assembled file.
 
