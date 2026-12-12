@@ -1046,3 +1046,20 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
     the fallback without a token, Raw on, `file://`) and to test on the
     installs instead. Still unticked from before: Settings in a copy of
     the build, dark mode with a pop-up open, one install via `file://`.
+* **All 16 installs on r7.** One pass: each block swapped into r7 with
+  the regex script from the r6 pass's lesson, the old r6 page kept as
+  `index.bak`, each checked (block character for character, the rest
+  identical to r7, then opened from `file://` headless: the start panel
+  drew, with the install's own title), and committed and pushed with
+  only `index.html` and `index.bak`. agenda and qdata were behind GitHub
+  and were fast-forwarded first. agenda and collection had no
+  `index.bak`; they do now. Uncommitted work left alone in
+  heritage-happenings.github.io (a PDF), sandbox (`links.md`) and
+  wikitheo (two shell scripts).
+* **Learned:** `git commit` crashed (a segmentation fault) in
+  theo-armour-pages, on Google Drive, leaving `.git/index.lock` and a
+  `next-index` lock. With no git process running, removing the two
+  locks and committing again worked. And: a headless check must look
+  for something only the running page draws. "Open folder" is also in
+  the script's own text, so the check counts it: two in the file, three
+  on the page.
