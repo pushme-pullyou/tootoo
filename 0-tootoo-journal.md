@@ -1022,3 +1022,27 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   (r1 to r6). SPEC.md §4 and §6 updated. The cost: a same-day rebuild no
   longer gives the same file, so the root `index.html` shows as changed
   after every test run, even with no change in `src/`.
+* **Checked on the live site in Chrome** (the agent, after Theo's push;
+  a token was saved in that browser). About read "built 2026-12-12
+  12:10". On the repo's own site, real clicks on New tab opened the JPG,
+  the `.htm` page and the PDF at the app's address without the `#`.
+  Browsing `theo-armour/sandbox` from there (the fallback): the HTML
+  copy ran with its script and styles, the PNG showed, Markdown showed
+  as text; the PDF copy is a valid, correctly labelled PDF, but the
+  agent's screenshots can't see Chrome's PDF viewer, so that cell is
+  unconfirmed. `tests/live.html`: PASS 5 / FAIL 0. Still for Theo: the
+  PDF copy by eye, the fallback without a token, Raw on, and `file://`.
+  The checklist boxes are left for him to tick.
+* **Noticed:** an image or PDF copy's tab is titled with the blob's id,
+  not the file name. Cosmetic; not changed.
+* **r7 released** (tag `r7`, GitHub Release "r7 — 2026-12-12" with
+  `index.html` attached). In it: New tab opens the file's real address
+  (the app's address without the `#`), with a labelled copy as the
+  fallback; About shows the build time; a folder in the address opens
+  its README (from 2026-11-30).
+  * Gate: suite 95 and 99 pass; `tests/live.html` 5 pass (in Chrome, on
+    the live site). By hand: the agent's Chrome checks above. Theo chose
+    to cut r7 without the four open New tab cells (the PDF copy by eye,
+    the fallback without a token, Raw on, `file://`) and to test on the
+    installs instead. Still unticked from before: Settings in a copy of
+    the build, dark mode with a pop-up open, one install via `file://`.
