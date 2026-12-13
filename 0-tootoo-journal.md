@@ -1102,3 +1102,10 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   pass; `tests/live.html` 5 pass (headless from `file://`, no token).
   By hand: nothing new; the open boxes in `tests/CHECKLIST.md` are the
   same ones r7 went out with.
+* **r8 released, and all 16 installs on r8** (tag `r8`, GitHub Release
+  "r8 — 2026-12-12"). The installs moved by `update`, not by their own
+  download button: r7's download would have written TooToo's title
+  back. Each block came through character for character, the rest
+  equals r8 with the install's own title and description in the head,
+  and each opens from `file://` headless with them. `index.bak` is the
+  r7 page.
