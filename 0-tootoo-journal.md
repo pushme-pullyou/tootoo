@@ -1133,3 +1133,11 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
     build), gubgub and `2026-ta-gh-io-refactor` (their own pages),
     dolittle (Theo's call, not asked for), and two folders that are not
     repos.
+* **Dolittle is an install too, on r8.** Its old `tootoo.config.js`
+  went into the block as-is, plus a `description`; the old page is
+  `index.bak`. Unlike the other migrations, the config file stays: the
+  retired pipeline's pages (`tootoo-reference.html`,
+  `tools/config-editor.html`, `assemble.ps1`) still read it. Watch for:
+  Dolittle's own `assemble.ps1` would write the old dev build over
+  `index.html`, and its AGENTS.md still calls that file generated.
+  No `.nojekyll` there.
