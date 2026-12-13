@@ -1109,3 +1109,11 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   equals r8 with the install's own title and description in the head,
   and each opens from `file://` headless with them. `index.bak` is the
   r7 page.
+* **New install: theo-armour/gedcom-viewer** (r8). Its viewers moved
+  into `viewers/`, so the root `index.html` became TooToo: r8 with
+  appName "GEDCOM Viewer" and a description Theo approved, written
+  into the block, `<title>` and description tag. A first install has
+  no `tootoo.config.js` and no `index.bak`. It differs from
+  `releases/r8/index.html` only there, and opens from `file://`
+  headless with its name. 18th row in INSTALL-LIST. Staged, not
+  committed: Theo commits.
