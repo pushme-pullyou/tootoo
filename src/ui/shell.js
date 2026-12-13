@@ -1,4 +1,4 @@
-// shell.js: the header, the footer, and the panels (About, GitHub token).
+// shell.js: the header, the footer, and the panels (About, GitHub token; get.js fills the third).
 // Also the branding from CONFIG (theme color, heading font, icon, title) and the
 // per-page preferences (dark mode, text size), saved in localStorage.
 
@@ -222,7 +222,8 @@ const Shell = {
     if ( action === 'theme' ) { Shell.setDark( ! document.body.classList.contains( 'dark-mode' ) ); }
     if ( action === 'smaller' ) { Shell.setFontSize( Shell.fontSize - 1 ); }
     if ( action === 'larger' ) { Shell.setFontSize( Shell.fontSize + 1 ); }
-    if ( action === 'about' || action === 'token' ) { Shell.togglePanel( action ); }
+    if ( action === 'about' || action === 'token' || action === 'get' ) { Shell.togglePanel( action ); }
+    if ( action === 'get-download' ) { Get.onDownload( Shell.el.panel ); }
     if ( action === 'close' ) { Shell.closePanel(); }
     if ( action === 'save-token' || action === 'remove-token' ) {
       const input = Shell.el.panel.querySelector( '.token-input' );
@@ -235,17 +236,18 @@ const Shell = {
 
   openPanel: ( name, reason = '' ) => {
     const panel = Shell.el.panel;
-    panel.innerHTML = name === 'about' ? Shell.aboutHtml() : Shell.tokenHtml( reason );
+    panel.innerHTML = name === 'about' ? Shell.aboutHtml() : name === 'get' ? Get.html() : Shell.tokenHtml( reason );
     panel.dataset.open = name;
     panel.hidden = false;
-    ( panel.querySelector( '.token-input' ) || panel.querySelector( '.panel-close' ) ).focus();
+    ( panel.querySelector( 'input' ) || panel.querySelector( '.panel-close' ) ).focus();
   },
 
   // Escape closes the pop-up, and so does a click outside it (the header's own buttons toggle it themselves).
   onPanelKey: ( event ) => { if ( event.key === 'Escape' && ! Shell.el.panel.hidden ) { Shell.closePanel(); } },
   onOutsideClick: ( event ) => {
     const { panel, header } = Shell.el;
-    if ( ! panel.hidden && ! panel.contains( event.target ) && ! header.contains( event.target ) ) { Shell.closePanel(); }
+    // The path, not contains(): a button that swapped the pop-up's contents is no longer inside it.
+    if ( ! panel.hidden && ! event.composedPath().includes( panel ) && ! header.contains( event.target ) ) { Shell.closePanel(); }
   },
 
   closePanel: () => {
@@ -269,6 +271,7 @@ const Shell = {
       ${ Shell.description() ? `<p class="about-description">${ esc( Shell.description() ) }</p>` : '' }
       <p>Showing ${ where }: ${ files.toLocaleString() } files.</p>
       <p>TooToo release <strong>${ esc( Update.release() ) }</strong>${ esc( Shell.builtText( Shell.built() ) ) } · <a href="${ Shell.tootooUrl }">source and updates</a></p>
+      <p><button type="button" data-action="get">⬇ Get TooToo for your repo</button></p>
       ${ Shell.linksHtml() ? `<p>Links: ${ Shell.linksHtml() }</p>` : '' }
       <p>Keys: <kbd>/</kbd> filter · <kbd>\\</kbd> tree · arrows move · <kbd>Ctrl</kbd>+<kbd>B</kbd> files</p>
       ${ unknown.length ? `<p>Settings this release ignores: ${ unknown.map( ( key ) => `<code>${ esc( key ) }</code>` ).join( ', ' ) }</p>` : '' }`;

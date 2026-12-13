@@ -131,6 +131,7 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 .update-status { display: block; }
 .panel .notice, .start-message:not(:empty) { padding: 0.5em; border-left: 3px solid var(--color-accent); background: var(--color-background); }
 .token-input { font: inherit; padding: 0.25em 0.5em; width: min(100%, 24em); }
+.get-input { font: inherit; padding: 0.25em 0.5em; width: 100%; box-sizing: border-box; }
 
 .app-footer {
   padding: 0.3em 0.75em;

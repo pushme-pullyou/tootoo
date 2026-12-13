@@ -1141,3 +1141,39 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   Dolittle's own `assemble.ps1` would write the old dev build over
   `index.html`, and its AGENTS.md still calls that file generated.
   No `.nojekyll` there.
+* **Proposal in SPEC.md §6: "Get TooToo for your repo".** Theo asked
+  how a stranger installs TooToo and whether it needs a utility. Today
+  it is the README's four steps, the third being hand-editing the
+  settings block. The proposal: a line in About opens a pop-up asking
+  for a name and description, then downloads the latest release with
+  those written in. Marked proposed, not settled, not built; five open
+  points for Theo are listed with it.
+
+## 2026-12-13
+
+* **Built: "Get TooToo for your repo"** (SPEC §6, now settled: About
+  only, no off switch). A line in About opens a form in the same
+  pop-up: name, description, owner and repo. The button fetches the
+  latest release, writes the answers into its settings block, title
+  and description tag, and offers the file.
+  * **Code:** new `src/ui/get.js` (76 lines). `shell.js` gained three
+    lines and is at 291 of 300. `src/` is 2,306 of 2,500.
+  * **Typed text is written by one function,** `Get.quote`:
+    `JSON.stringify`, then `<` as a code, so a typed `</script>` can't
+    end the block. The test runs the built block and compares what
+    comes out with what went in.
+  * **Tests:** two new; suite 98 and 102 pass. Seen by eye in a
+    headless screenshot of the build (About's new line, and the form).
+    Not yet tried by hand in a normal browser window: a new CHECKLIST
+    line covers it.
+  * README: "Get TooToo" leads with it; changelog entries for r7, r8
+    and this.
+* **Learned:** a button inside the pop-up that replaces the pop-up's
+  contents is detached by the time the document's click handler runs,
+  so `panel.contains( target )` said "outside" and closed it.
+  `event.composedPath()` still holds the panel.
+* **For Theo to weigh:** owner and repo are filled in from the repo on
+  screen, as the spec says. A stranger on someone else's install who
+  leaves them as they are gets a copy that shows that other repo. The
+  form says "change these if it isn't the one shown here"; leaving
+  both empty by default would be safer for strangers.

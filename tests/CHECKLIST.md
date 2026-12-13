@@ -78,6 +78,7 @@ Open the live workshop page, or the build pointed at this repo, and use [example
 - [x] **Pop-ups:** scroll down, then press **?** and **⚙️**: each opens centred over a dimmed page. Escape, the ✕ and a click outside all close it.
 - [x] **About** shows a description and "built YYYY-MM-DD" after the release number, and "source and updates" goes to the TooToo repo.
 - [x] **The header** shows no "TooToo" on an install that sets no `appName`.
+- [ ] **Get TooToo for your repo:** press **?**, then **⬇ Get TooToo for your repo**. The form opens in the same pop-up with the repo's name filled in. Type a name with a quote in it and a description, and download. The file opens from disk with that name in the tab and in About, stamped with the latest release.
 - [ ] **Settings:** in a copy of the build, set `startFile`, `links`, `darkMode: 'dark'` and `bodyFont`. It opens that file, starts dark, shows the links at the right of the footer and in About, and uses the font.
 - [ ] Dark mode and phone width again, with a pop-up open and the footer links showing.
 

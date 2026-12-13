@@ -142,3 +142,69 @@ test( 'update: the notice offers the download, and the download carries the bloc
   await waitFor( () => notice.textContent.includes( 'by hand' ) );
   unmount();
 } ) );
+
+// ── Get TooToo for your repo (SPEC §6) ──
+
+// The settings a built page would run with: its block's script, run against a stand-in window.
+const settingsOf = ( pageText ) => {
+  const doc = new DOMParser().parseFromString( pageText, 'text/html' );
+  const script = [ ...doc.querySelectorAll( 'script' ) ].find( ( node ) => node.textContent.includes( 'TOOTOO_CONFIG' ) );
+  const win = {};
+  new Function( 'window', script.textContent )( win );
+  return { doc, settings: win.TOOTOO_CONFIG };
+};
+
+test( 'get: the built file holds what was typed, however awkward, and nothing else changes', async () => {
+  const text = await ( await fetch( '../src/index.html' ) ).text();
+  const answers = { appName: 'Tom\'s "Café" \\ </script><!-- ${ x } `y`', description: 'A & B </SCRIPT>   日本語', owner: 'theo-armour', repo: 'My Repo!' };
+  const built = Get.build( text, answers );
+  const { doc, settings } = settingsOf( built );
+  assertEqual( settings, { owner: 'theo-armour', repo: 'My Repo!', appName: answers.appName, description: answers.description, storagePrefix: 'my-repo' } );
+  assertEqual( [ doc.title, doc.querySelector( 'meta[name="description"]' ).content ], [ answers.appName, answers.description ], 'the head:' );
+  assertEqual( [ Update.count( built, Update.START ), Update.count( built, Update.END ) ], [ 1, 1 ], 'one block:' );
+  const rest = ( page ) => { const block = Update.blockOf( page, 'page' ); return page.slice( block.end ); };
+  assertEqual( rest( built ), rest( text ), 'everything after the block is the release' );
+  assert( doc.querySelector( '#app' ), 'the page after the block still parses' );
+
+  // Answers left empty are left out; with no name at all the file keeps TooToo's own head.
+  const plain = settingsOf( Get.build( text, { appName: '', description: '', owner: '', repo: '' } ) );
+  assertEqual( [ plain.settings, plain.doc.title ], [ {}, 'TooToo' ] );
+  assertEqual( [ Get.prefix( 'Heritage Happenings' ), Get.prefix( '--' ), Get.prefix( undefined ) ], [ 'heritage-happenings', '', '' ] );
+} );
+
+test( 'view: About offers "Get TooToo for your repo", which downloads the latest release with the settings typed', () => withFakeUpdate( {
+  answer: ( url ) => ( url === latestR3.url ? fetch( '../src/index.html' ) : new Response( JSON.stringify( latestR3 ) ) ),
+}, async ( { calls } ) => {
+  const saved = [];
+  Update.save = ( blob, name ) => saved.push( { blob, name } );
+  const view = await mountMock();
+  const panel = view.find( '.panel' );
+  view.find( '[data-action=about]' ).click();
+  panel.querySelector( '[data-action=get]' ).click();
+  assertEqual( [ panel.hidden, panel.dataset.open ], [ false, 'get' ], 'the pop-up stays open, now asking:' );
+  const input = ( name ) => panel.querySelector( `.get-input[name=${ name }]` );
+  assertEqual( [ input( 'appName' ).value, input( 'owner' ).value, input( 'repo' ).value, input( 'description' ).value ],
+    [ state.repo, state.owner, state.repo, '' ], 'filled in from the repo shown:' );
+  assertEqual( document.activeElement, input( 'appName' ), 'ready to type in' );
+  input( 'appName' ).value = ' My Papers ';
+  input( 'description' ).value = 'Letters & photos';
+  input( 'owner' ).value = '';
+  input( 'repo' ).value = '';
+  panel.querySelector( '[data-action=get-download]' ).click();
+  await waitFor( () => saved.length );
+  assertEqual( calls.slice( -2 ), [ CONFIG.updateUrl, latestR3.url ], 'the latest release, not this page:' );   // the view's own check comes first
+  assertEqual( saved[ 0 ].name, 'index.html' );
+  const { doc, settings } = settingsOf( await saved[ 0 ].blob.text() );
+  assertEqual( settings, { appName: 'My Papers', description: 'Letters & photos', storagePrefix: 'my-papers' } );
+  assertEqual( doc.title, 'My Papers' );
+  assert( panel.textContent.includes( 'Downloaded TooToo r3' ), panel.textContent );
+
+  // No release to be had: the pop-up says so and links to the releases page.
+  Update.request = async () => new Response( 'Not found', { status: 404 } );
+  panel.querySelector( '[data-action=get-download]' ).click();
+  await waitFor( () => panel.textContent.includes( 'Couldn\'t build it here' ) );
+  assert( panel.querySelector( '.update-status a' ).href.endsWith( '/tootoo/releases/latest' ), 'the fallback link' );
+  view.find( '.file-body' ).click();
+  assert( panel.hidden, 'a click outside closes it' );
+  view.done();
+} ) );

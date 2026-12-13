@@ -4,11 +4,13 @@ TooToo, the single-file GitHub repository viewer: drop one `index.html` into a r
 
 ## Get TooToo
 
-The page at this repo's Pages address runs the **latest build**, for trying things out. For your own repo, take a **release**:
+The quick way: open TooToo at this repo's Pages address (it runs the **latest build**), press **?**, then **⬇ Get TooToo for your repo**. Type a name and a description, download `index.html`, and put it in the top folder of your repo.
+
+Or by hand, from a **release**:
 
 1. Download `index.html` from the [latest release](https://github.com/pushme-pullyou/tootoo/releases/latest) (or from `releases/rN/index.html`).
 2. Put it in your repo. Opened from disk, it offers 📂 Open folder; on your Pages site, it browses that repo with no settings.
-3. To brand it, edit the config block near the top (between `TOOTOO-CONFIG-START` and `TOOTOO-CONFIG-END`); every setting is listed there.
+3. To brand it, edit the config block near the top (between `TOOTOO-CONFIG-START` and `TOOTOO-CONFIG-END`); the settings are listed below.
 4. To update later: open it from disk, and when it says **rN available**, click **⬇ Download updated index.html**. Your config block carries over.
 
 ## Bookmarklet
@@ -101,6 +103,15 @@ javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean
 * Before a release: [tests/live.html](tests/live.html) against the real GitHub API, and [tests/CHECKLIST.md](tests/CHECKLIST.md) by hand.
 
 ## Changelog
+
+### 2026-12-13
+
+* **Get TooToo for your repo:** a line in About opens a small form (name, description, repo) and downloads the latest release with those settings written in.
+
+### 2026-12-12
+
+* **r8:** a downloaded update keeps the install's own name and description in the file's title and description tag.
+* **r7:** ↗ New tab opens the file's real address (the page address without the `#`), a permanent link. About shows the build time.
 
 ### 2026-11-30
 

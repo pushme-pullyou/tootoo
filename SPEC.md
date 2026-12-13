@@ -95,6 +95,7 @@ src/
     local.js            folder picker + upload-input fallback (decision 10); file:// start panel (decision 32)
   ui/
     shell.js            header, footer, theme, A−/A+, About
+    get.js              "Get TooToo for your repo": the pop-up and the file it builds (§6)
     tree.js             sidebar tree, filter, keyboard, resize / collapse
     content.js          file header (breadcrumbs, actions) + hands the file to a loader
   loaders/
@@ -320,6 +321,25 @@ Settled 2026-12-12; ships in the next release. **The rule: ↗ New tab opens the
 Guessing another repo's Pages address (`https://<owner>.github.io/<repo>/…`) stays **Later** (`has_pages`): it would be a 404 for a repo without Pages.
 
 (Until 2026-12-12 this read "opens the raw file". That named a mechanism, not a result, and was built as GitHub's raw address, which serves every HTML file as plain text. A feature here says what the reader sees.)
+
+### Get TooToo for your repo
+
+Proposed 2026-12-12; settled and built 2026-12-13 (About only, no off switch). Ships in the next release.
+
+- **The problem:** a stranger who likes what they see has to find the README, follow the release link, and then type a name and description into a JavaScript block by hand. Most will skip that last step, and their copy will say "TooToo" in the tab with TooToo's description (what Theo found in his own installs on 2026-12-12).
+- **What the reader sees:** About gains one line, **⬇ Get TooToo for your repo**. It opens a small pop-up (the same kind as About and the token) with:
+  1. **Name:** a text box, filled in with the repo's name.
+  2. **Description:** a text box, empty, with a hint: "One sentence about this repo".
+  3. **Owner** and **repo:** filled in from the repo being browsed, and editable. Both may be left empty: on a Pages site the copy works them out from its address.
+  4. **⬇ Download index.html**, and under it three plain steps: put the file in the top folder of your repo; commit and push; turn on GitHub Pages if it is off.
+- **What the file is:** the **latest release** (`latest.json`, then that `rN/index.html`), never the page being looked at, which may be a `dev` build or an old release. Its config block holds only what was typed, written as plain settings, plus a `storagePrefix` made from the repo name (or the name, when no repo is given) and a link to the settings list. Its `<title>` and description tag are written the same way as in an update (Page head and About, above). The page still never writes files: it offers a download.
+- **Where it shows:** in About only, everywhere TooToo runs, including other people's installs. That is how TooToo spreads. There is no setting to turn it off.
+- **No utility, no separate page.** The page can build its own copy, with the code the update download already has (fetch a release, replace the block, write the head).
+- **Not in this proposal:** choosing colours and fonts (the settings list covers them), writing to the user's repo through the GitHub API, and a first-run screen in the new copy.
+
+- **The typed text becomes JavaScript**, so one function (`Get.quote`) writes every value: quotes and backslashes are escaped, and `<` is written as a code, so nothing typed can end the block's script early. Tested with awkward names.
+- **Code:** `ui/get.js`, its own small file. `ui/shell.js` only opens the pop-up and passes the download click on.
+- **When the release can't be fetched,** the pop-up says so and links to the latest release on GitHub.
 
 ## 7. Migration of existing installs
 
