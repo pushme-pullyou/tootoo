@@ -1117,3 +1117,19 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   `releases/r8/index.html` only there, and opens from `file://`
   headless with its name. 18th row in INSTALL-LIST. Staged, not
   committed: Theo commits.
+* **Two more installs, both on r8** (now 18 rows besides this repo's
+  own). Theo asked which folders in `2026-theo-github` could use
+  TooToo.
+  * **pushme-pullyou/2019:** migrated from the pre-release build. Its
+    `tootoo.config.js` went into the block as-is, plus a `description`;
+    the config file was deleted in the same commit; the old page is
+    `index.bak`. No `.nojekyll` added: old links may rely on Pages
+    rendering its Markdown.
+  * **2022-EIR-COA:** a first install (six PDFs and a README), with
+    only `appName` and `description` in its block, and a `.nojekyll`.
+    The repo has moved to `Julia-Morgan-Building/2022-EIR-COA`; the
+    local remote still names `theo-armour` and GitHub redirects.
+  * Left out: `Julia-Morgan-Building.github.io` (hand-customized Hub
+    build), gubgub and `2026-ta-gh-io-refactor` (their own pages),
+    dolittle (Theo's call, not asked for), and two folders that are not
+    repos.

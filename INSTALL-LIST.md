@@ -6,9 +6,11 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 
 | Local index.html path | Owner/repo | Branch | Release |
 | --- | --- | --- | --- |
+| `g:\My Drive\2026-theo-github\Julia-Morgan-Building-2022-EIR-COA\index.html` | Julia-Morgan-Building/2022-EIR-COA | main | r8 |
 | `G:\My Drive\2026-theo-github\heritage-happenings-documents\index.html` | heritage-happenings/documents | main | r8 |
 | `g:\My Drive\2026-theo-github\heritage-happenings.github.io\index.html` | heritage-happenings/heritage-happenings.github.io | master | r8 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-assets\index.html` | pushme-pullyou/assets | main | r8 |
+| `g:\My Drive\2026-theo-github\pushme-pullyou-github-2019\index.html` | pushme-pullyou/2019 | main | r8 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-github-io\index.html` | pushme-pullyou/pushme-pullyou.github.io | main | r8 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-tootoo\index.html` | pushme-pullyou/tootoo | main | dev (every build) |
 | `g:\My Drive\2026-theo-github\theo-armour-2025\index.html` | theo-armour/2025 | main | r8 |
