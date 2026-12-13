@@ -94,6 +94,18 @@ test( 'update: src/index.html has one block, and swapping it into itself changes
   assert( Update.blockOf( text, 'src/index.html' ).block.includes( 'window.TOOTOO_CONFIG' ), 'the block holds the config' );
 } );
 
+test( 'update: the new file\'s title and description are the install\'s own (SPEC §6 Page head and About)', async () => {
+  const text = await ( await fetch( '../src/index.html' ) ).text();
+  const own = { appName: 'Tom & "Jerry" <b>', description: 'My $1 family history & "more"' };
+  const doc = new DOMParser().parseFromString( Update.withHead( text, own ), 'text/html' );
+  assertEqual( doc.title, own.appName );
+  assertEqual( doc.querySelectorAll( 'meta[name="description"]' ).length, 1, 'descriptions:' );
+  assertEqual( doc.querySelector( 'meta[name="description"]' ).content, own.description );
+  assertEqual( Update.blockOf( Update.withHead( text, own ), 'after' ).block, Update.blockOf( text, 'before' ).block, 'the block is untouched:' );
+  assertEqual( Update.withHead( text, {} ), text, 'no settings: TooToo\'s own stay' );
+  assert( Update.withHead( text, { appName: 'Pages' } ).includes( 'content="Content brought to you by TooToo' ), 'a name alone leaves the description' );
+} );
+
 test( 'update: the block rebuilt from the DOM matches the source (with LF line ends)', () => {
   const settings = "  owner: 'a', // note\n  appName: 'Pages'";
   const lfBlock = block( settings ).replace( /\r\n/g, '\n' );

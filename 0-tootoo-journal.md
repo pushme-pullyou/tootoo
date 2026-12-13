@@ -1063,3 +1063,42 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   for something only the running page draws. "Open folder" is also in
   the script's own text, so the check counts it: two in the file, three
   on the page.
+* **Each copy's own title and description.** Theo noticed every copy
+  says "TooToo" in the tab and carries TooToo's sentence. Two causes:
+  no install set `description` and one set no `appName`; and the
+  file's `<title>` and description tag sit outside the config block, so
+  they were always TooToo's (the tab while loading, and link previews,
+  which run no script).
+  * **Source:** `Update.withHead` writes the install's `appName` and
+    `description` into the new file's `<title>` and description tag,
+    after the swap, in the "rN available" download. A setting left out
+    keeps TooToo's. One new test. SPEC §5 and §6 say so.
+  * **`update <install>`** (SPEC §8, AGENTS.md) now writes the head the
+    same way, and stops when an install has no `appName` or
+    `description` of its own: the agent drafts both from the README and
+    Theo approves them. That is the task for every new copy.
+  * Suite: 96 and 100 pass. `src/` is 2226 lines of 2500.
+  * **The 16 installs:** each block got a `description` (drafted from
+    its README, approved by Theo), genealogy also an `appName`
+    ("Genealogy"), and each file's `<title>` and description tag were
+    rewritten to match. Still r7; the r7 page as it was is `index.bak`.
+    Checked: the diff is those three or four lines only, the rest equals
+    r7, and each opens from `file://` headless with its own title and
+    description. Committed and pushed in all 16 as "Own title and
+    description", with only `index.html` and `index.bak`.
+  * **Not yet done:** a release with the download fix. Until an install
+    runs one, the in-app download would write TooToo's title again;
+    `update` does it right.
+* **Learned:** the release test counts the description tag's opening
+  text in the build, so the code that looks for the tag can't hold that
+  text whole: its pattern has `\s+` between the attributes. And: three
+  blocks write their keys JSON-style (`"appName": …`). The survey
+  looked for bare keys, reported them as nameless, and a second
+  `appName` went in above the real one; the headless check caught it
+  (the tab showed the old name) and the extra line was removed. A
+  survey of settings should ask the running page, not grep the text.
+* **r8 built** (2026-12-12 15:57): the download writes the install's
+  own title and description into the new file. Gate: suite 96 and 100
+  pass; `tests/live.html` 5 pass (headless from `file://`, no token).
+  By hand: nothing new; the open boxes in `tests/CHECKLIST.md` are the
+  same ones r7 went out with.

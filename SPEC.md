@@ -186,7 +186,7 @@ window.TOOTOO_CONFIG = {
   - Failures are silent.
   - The About panel always shows the installed release number.
 - **The swap** (decision 13):
-  1. In the notice, click **Download updated index.html**. The page fetches rN's `index.html`, swaps in its own config block between the markers, and offers the merged file for download.
+  1. In the notice, click **Download updated index.html**. The page fetches rN's `index.html`, swaps in its own config block between the markers, writes its own name and description into the head (§6), and offers the merged file for download.
   2. Rename the old `index.html` to `index.bak`.
   3. Put the downloaded file in place as `index.html`, then commit and publish as usual.
 - **Doing it by hand** gives the same result, and is the fallback when the download can't run: download rN, then copy everything from `TOOTOO-CONFIG-START` to `TOOTOO-CONFIG-END` from the old file over the same block in the new one.
@@ -240,7 +240,8 @@ Then the buttons, unchanged: ⌂ (when `homeUrl` is set), 🌓, A−, A+, ⚙️
 Settled 2026-11-23; ships in the next release.
 
 - **Build date:** the `tootoo-built` stamp (§4, the assembler). About shows it after the release number: "TooToo release r4 · built 2026-11-23". Since 2026-12-12 the time follows the date: "TooToo release dev · built 2026-12-12 20:15" (Pacific).
-- **Description:** the page carries `<meta name="description">` with TooToo's own sentence. A new setting, `description`, lets an install describe its repo: at startup it replaces the tag's text. About shows whichever applies, under the subtitle. Search engines read the replaced text; link previews that don't run scripts see TooToo's sentence.
+- **Description:** the page carries `<meta name="description">` with TooToo's own sentence. A new setting, `description`, lets an install describe its repo: at startup it replaces the tag's text. About shows whichever applies, under the subtitle. Search engines read the replaced text; link previews that don't run scripts see what is written in the file.
+- **The file's own head** (2026-12-12): what the reader sees is the install's name in the tab from the first moment, and the install's name and description in a link preview. So whenever a copy moves to a new release, by the "rN available" download or by `update <install>`, the new file's `<title>` and description tag are written from the install's `appName` and `description`. A setting left out keeps TooToo's. The config block is still carried over untouched. Every install of Theo's sets both (§8).
 - **Banner:** a comment under the doctype, for whoever opens the file: the release, the build date, the source repo, and "edit only the settings block".
 
 ### Start file, links, noindex
@@ -359,7 +360,7 @@ Settled 2026-11-21 (decisions 28–29).
   | `build` | `assemble.ps1` → `build/index.html` (gitignored) | No |
   | `test` | Headless suite on `src/` and with `?release=1` on the build (§9) | No |
   | `release` | Checks the release gate (§9). Then, in the tootoo repo: writes `releases/rN/index.html`, updates `releases/latest.json`, and makes the root `index.html` the new release with tootoo's own block. Commits and pushes, creates the GitHub Release `rN — YYYY-MM-DD` with `index.html` attached, and tags `rN` in this repo | Yes, after confirmation |
-  | `update <install>` | For one of Theo's installs: takes the latest release, moves the install's config block into it (or pastes `tootoo.config.js` the first time), renames the old file to `index.bak`, and checks it via `file://`. Then shows the diff and commits and pushes after confirmation. Updates the install's row in `INSTALL-LIST.md` | Yes, after confirmation |
+  | `update <install>` | For one of Theo's installs: takes the latest release, moves the install's config block into it (or pastes `tootoo.config.js` the first time), writes the block's `appName` and `description` into the file's `<title>` and description tag, renames the old file to `index.bak`, and checks it via `file://`. An install with no `appName` or no `description` of its own (always the case for a new one) stops the step: the agent drafts both from the repo's README and Theo approves them first. Then shows the diff and commits and pushes after confirmation. Updates the install's row in `INSTALL-LIST.md` | Yes, after confirmation |
 
 - **Rules carried over from today's `release`:**
   - confirm before every git write;

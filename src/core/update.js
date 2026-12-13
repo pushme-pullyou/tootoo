@@ -5,7 +5,8 @@
 // remembered, so the notice shows all day without asking again. Failures are silent.
 //
 // The swap: fetch rN's index.html and put this page's own config block in place of rN's,
-// markers included, as text: the block is never run or changed. Then offer the file as a download.
+// markers included, as text: the block is never run or changed. The install's name and description
+// go into the new file's <title> and description tag. Then offer the file as a download.
 // Owns state.release and state.latest. Emits update-available.
 
 const Update = {
@@ -89,6 +90,14 @@ const Update = {
     return newText.slice( 0, fresh.start ) + own.block + newText.slice( fresh.end );
   },
 
+  // The install's own name and description, written into the new file's <title> and description tag,
+  // so a link preview (which runs no script) shows them too. A setting left out keeps TooToo's.
+  withHead: ( text, own = window.TOOTOO_CONFIG || {} ) => {
+    const esc = Shell.escape;
+    const titled = own.appName ? text.replace( /<title>[^<]*<\/title>/, () => `<title>${ esc( own.appName ) }</title>` ) : text;
+    return own.description ? titled.replace( /(<meta name="description"\s+content=")[^"]*/, ( all, start ) => start + esc( own.description ) ) : titled;
+  },
+
   // The page's block rebuilt from the DOM: its comments, the whitespace and the <script> between.
   // (The browser has already turned any CRLF into LF.)
   blockFromDom: ( doc = document ) => {
@@ -118,7 +127,7 @@ const Update = {
   download: async ( latest ) => {
     const response = await Update.request( latest.url );
     if ( ! response.ok ) { throw new Error( `${ latest.url } gave ${ response.status }` ); }
-    const merged = Update.swap( await response.text(), await Update.ownSource() );
+    const merged = Update.withHead( Update.swap( await response.text(), await Update.ownSource() ) );
     Update.save( new Blob( [ merged ], { type: 'text/html' } ), 'index.html' );
   },
 
