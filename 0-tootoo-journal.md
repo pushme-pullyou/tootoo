@@ -1200,3 +1200,12 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   (renamed from `redirect-hrml`), each with a README. The NewwwTab
   link list there is now a short public sample: the first one pushed
   (d6841b6) was Theo's own list.
+* **r9 built** (2026-12-13 23:01): a folder opens its `index.html`,
+  and Get TooToo for your repo. Gate: suite 99 and 103 pass;
+  `tests/live.html` 5 pass (headless from `file://`, no token).
+  `tests/CHECKLIST.md` has no open boxes. Boxes 1 and 2 (folder
+  `index.html`, the Get form) were done with real clicks in Chrome on
+  the workshop site. The other three (settings, dark and phone width
+  with a pop-up, the sandbox's block in a copy) were done headless on
+  copies of the build, with a script clicking "Browse GitHub instead"
+  and "?", and a 380 px frame standing in for a phone.

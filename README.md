@@ -106,6 +106,7 @@ javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean
 
 ### 2026-12-13
 
+* **r9:** the two changes below.
 * **A folder opens its `index.html`:** as on the web, a folder with its own `index.html` opens that page; other folders open their README as before. The root still opens its README.
 * **Get TooToo for your repo:** a line in About opens a small form (name, description, repo) and downloads the latest release with those settings written in.
 
