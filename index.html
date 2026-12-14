@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TooToo dev, built 2026-12-13 00:04. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
+<!-- TooToo dev, built 2026-12-13 22:38. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +7,7 @@
 <title>TooToo</title>
 <meta name="description" content="Content brought to you by TooToo, the single-file GitHub repository viewer.">
 <meta name="tootoo-release" content="dev">
-<meta name="tootoo-built" content="2026-12-13 00:04">
+<meta name="tootoo-built" content="2026-12-13 22:38">
 
 <!-- TOOTOO-CONFIG-START: your settings. Updates carry this block forward unchanged. -->
 <script>
@@ -1065,7 +1065,7 @@ const MarkdownLoader = {
     if ( ! pathPart ) { return { path: file.path, heading }; }
     const path = Loaders.resolvePath( file.path, pathPart );
     const item = ( state.tree || [] ).find( ( entry ) => entry.path === path );
-    const opens = item && ( item.type === 'folder' ? Tree.readmeIn( path ) : path );
+    const opens = item && ( item.type === 'folder' ? Tree.opensIn( path ) : path );
     return opens ? { path: opens, heading } : null;
   },
 
@@ -1939,6 +1939,12 @@ const Tree = {
     .map( ( item ) => item.path )
     .sort( ( a, b ) => a.length - b.length || a.localeCompare( b ) )[ 0 ] || '',
 
+  // What a folder opens: its own index.html, as on the web, else its README.
+  // The root keeps its README: its index.html is this app.
+  opensIn: ( folder, items = state.tree || [] ) => ( folder && ( items.find( ( item ) => item.type === 'file' && Tree.isVisible( item )
+    && item.path.startsWith( `${ folder }/` ) && /^index\.html?$/i.test( item.path.slice( folder.length + 1 ) ) ) || {} ).path )
+    || Tree.readmeIn( folder, items ),
+
   // ── Rendering ──
 
   icons: { md: '📝', png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', webp: '🖼️', svg: '🖼️',
@@ -1980,14 +1986,14 @@ const Tree = {
     if ( Tree.isNarrow() ) { Tree.setCollapsed( true, false ); }
   },
 
-  // The first time a folder is opened by hand: a blog opens its latest post, any other folder its README.
+  // The first time a folder is opened by hand: a blog opens its latest post,
+  // any other folder its index.html, else its README (opensIn).
   onToggle: ( event ) => {
     const folder = event.target;
     if ( ! folder.open || folder.dataset.seen ) { return; }
     folder.dataset.seen = 'yes';
-    const readme = folder.querySelector( ':scope > .tree-item.readme' );
     const target = folder.dataset.latest
-      || ( CONFIG.autoOpenFolderReadme && ! folder.closest( '[data-blog]' ) && readme && readme.dataset.path );
+      || ( CONFIG.autoOpenFolderReadme && ! folder.closest( '[data-blog]' ) && Tree.opensIn( folder.dataset.path ) );
     if ( target ) { Tree.go( target ); }
   },
 
@@ -2153,7 +2159,7 @@ const Content = {
   startPath: ( config = CONFIG, items = state.tree || [] ) => {
     const start = String( config.startFile || '' ).replace( /^\/+|\/+$/g, '' );
     const isFile = start && items.some( ( item ) => item.type === 'file' && item.path === start );
-    return isFile ? start : ( start && Tree.readmeIn( start, items ) ) || Tree.readmeIn( '', items );
+    return isFile ? start : ( start && Tree.opensIn( start, items ) ) || Tree.readmeIn( '', items );
   },
 
   // An empty hash means the start (startPath). A heading in the open file just scrolls.
@@ -2172,9 +2178,9 @@ const Content = {
   // Raw or rendered, remembered per file type.
   isRaw: ( path ) => Shell.load( `raw:${ Loaders.extOf( path ) }` ) === true,
 
-  // A folder named in the address (e.g. from a GitHub folder link) opens its README.
+  // A folder named in the address (e.g. from a GitHub folder link) opens its index.html, else its README.
   fileFor: ( path, items = state.tree || [] ) => ( items.some( ( entry ) => entry.path === path && entry.type === 'folder' )
-    ? Tree.readmeIn( path, items ) || path : path ),
+    ? Tree.opensIn( path, items ) || path : path ),
 
   // What a loader is given: a tree item, plus its name, type and source.
   describe: ( item ) => ( { path: item.path, name: item.path.split( '/' ).pop(), ext: Loaders.extOf( item.path ), size: item.size, source: state.source } ),
@@ -2254,7 +2260,7 @@ const Content = {
     const mark = github ? `<a class="github-link" href="${ esc( github ) }" title="${ local ? 'On GitHub (may differ from your local copy)' : 'On GitHub' }">${ Shell.githubMark }</a> ` : '';
     const parts = path.split( '/' );
     const folders = parts.slice( 0, -1 ).map( ( part, i ) => {
-      const readme = Tree.readmeIn( parts.slice( 0, i + 1 ).join( '/' ) );
+      const readme = Tree.opensIn( parts.slice( 0, i + 1 ).join( '/' ) );
       return readme ? `<a href="#${ esc( Router.encodePath( readme ) ) }">${ esc( part ) }</a>` : `<span>${ esc( part ) }</span>`;
     } );
     Content.el.crumbs.innerHTML = mark + [ ...folders, `<strong>${ esc( parts[ parts.length - 1 ] ) }</strong>` ].join( ' / ' );

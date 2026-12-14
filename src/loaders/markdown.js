@@ -31,7 +31,7 @@ const MarkdownLoader = {
     if ( ! pathPart ) { return { path: file.path, heading }; }
     const path = Loaders.resolvePath( file.path, pathPart );
     const item = ( state.tree || [] ).find( ( entry ) => entry.path === path );
-    const opens = item && ( item.type === 'folder' ? Tree.readmeIn( path ) : path );
+    const opens = item && ( item.type === 'folder' ? Tree.opensIn( path ) : path );
     return opens ? { path: opens, heading } : null;
   },
 

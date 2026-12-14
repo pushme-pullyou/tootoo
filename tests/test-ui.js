@@ -62,6 +62,14 @@ test( 'tree: the root README is the shortest README name', () => {
   assertEqual( Tree.readmeIn( 'none', items ), '' );
 } );
 
+test( 'tree: a folder opens its index.html, else its README; the root keeps its README', () => {
+  const items = [ 'index.html', 'README.md', 'app/README.md', 'app/index.html', 'app/sub/index.html', 'old/INDEX.HTM', 'docs/README.md', 'docs/index-notes.html' ]
+    .map( ( path ) => ( { path, type: 'file' } ) );
+  assertEqual( [ Tree.opensIn( '', items ), Tree.opensIn( 'app', items ), Tree.opensIn( 'old', items ), Tree.opensIn( 'docs', items ), Tree.opensIn( 'none', items ) ],
+    [ 'README.md', 'app/index.html', 'old/INDEX.HTM', 'docs/README.md', '' ] );
+  assertEqual( Content.fileFor( 'app', [ ...items, { path: 'app', type: 'folder' } ] ), 'app/index.html', 'a folder in the address:' );
+} );
+
 test( 'shell: the rights line follows rightsOwners', () => {
   const line = ( owner, rightsOwners ) => Shell.rightsLine( owner, { ...CONFIG, rightsText: 'No rights reserved', rightsOwners }, 2026 );
   assertEqual( Config.defaults.rightsText, '', 'no rights text by default:' );

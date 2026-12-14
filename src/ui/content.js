@@ -30,7 +30,7 @@ const Content = {
   startPath: ( config = CONFIG, items = state.tree || [] ) => {
     const start = String( config.startFile || '' ).replace( /^\/+|\/+$/g, '' );
     const isFile = start && items.some( ( item ) => item.type === 'file' && item.path === start );
-    return isFile ? start : ( start && Tree.readmeIn( start, items ) ) || Tree.readmeIn( '', items );
+    return isFile ? start : ( start && Tree.opensIn( start, items ) ) || Tree.readmeIn( '', items );
   },
 
   // An empty hash means the start (startPath). A heading in the open file just scrolls.
@@ -49,9 +49,9 @@ const Content = {
   // Raw or rendered, remembered per file type.
   isRaw: ( path ) => Shell.load( `raw:${ Loaders.extOf( path ) }` ) === true,
 
-  // A folder named in the address (e.g. from a GitHub folder link) opens its README.
+  // A folder named in the address (e.g. from a GitHub folder link) opens its index.html, else its README.
   fileFor: ( path, items = state.tree || [] ) => ( items.some( ( entry ) => entry.path === path && entry.type === 'folder' )
-    ? Tree.readmeIn( path, items ) || path : path ),
+    ? Tree.opensIn( path, items ) || path : path ),
 
   // What a loader is given: a tree item, plus its name, type and source.
   describe: ( item ) => ( { path: item.path, name: item.path.split( '/' ).pop(), ext: Loaders.extOf( item.path ), size: item.size, source: state.source } ),
@@ -131,7 +131,7 @@ const Content = {
     const mark = github ? `<a class="github-link" href="${ esc( github ) }" title="${ local ? 'On GitHub (may differ from your local copy)' : 'On GitHub' }">${ Shell.githubMark }</a> ` : '';
     const parts = path.split( '/' );
     const folders = parts.slice( 0, -1 ).map( ( part, i ) => {
-      const readme = Tree.readmeIn( parts.slice( 0, i + 1 ).join( '/' ) );
+      const readme = Tree.opensIn( parts.slice( 0, i + 1 ).join( '/' ) );
       return readme ? `<a href="#${ esc( Router.encodePath( readme ) ) }">${ esc( part ) }</a>` : `<span>${ esc( part ) }</span>`;
     } );
     Content.el.crumbs.innerHTML = mark + [ ...folders, `<strong>${ esc( parts[ parts.length - 1 ] ) }</strong>` ].join( ' / ' );

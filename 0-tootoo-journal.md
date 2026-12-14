@@ -1177,3 +1177,26 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   leaves them as they are gets a copy that shows that other repo. The
   form says "change these if it isn't the one shown here"; leaving
   both empty by default would be safer for strangers.
+* **A folder opens its index.html** (Theo's ask: as on the web). New
+  `Tree.opensIn( folder )`: the folder's own `index.html` or
+  `index.htm`, else its README (`readmeIn`). Used everywhere a folder
+  is opened: the first click in the tree, a folder in the address, a
+  Markdown link to a folder, the breadcrumbs and a `startFile` folder.
+  The root keeps its README, since its `index.html` is the app.
+  SPEC.md §6 says so now. `src` 99 pass, `release` 103 pass; JS + CSS
+  2312 / 2500. By hand, not done yet: the new box in
+  `tests/CHECKLIST.md`.
+* **Learned: why NewwwTab "didn't appear".** Two causes. On the
+  sandbox's Pages site the front page itself was served empty (0
+  bytes, while `/index.html` was whole): a bad deployment, not TooToo;
+  a fresh Pages build was requested. Elsewhere the page was a
+  sandboxed blob copy, which has no address: its redirect goes
+  nowhere and its `fetch` of the Markdown beside it fails. On the
+  repo's own site the redirect and the fetch both work.
+* **Not done:** a nested folder whose `index.html` is itself a TooToo
+  install opens to the "isn't previewed inside TooToo" message, not
+  its README. Skipping it would mean reading the file before opening.
+* **Examples:** `examples/html/index-html/` and `redirect-html/`
+  (renamed from `redirect-hrml`), each with a README. The NewwwTab
+  link list there is now a short public sample: the first one pushed
+  (d6841b6) was Theo's own list.

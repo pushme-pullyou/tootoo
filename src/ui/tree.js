@@ -102,6 +102,12 @@ const Tree = {
     .map( ( item ) => item.path )
     .sort( ( a, b ) => a.length - b.length || a.localeCompare( b ) )[ 0 ] || '',
 
+  // What a folder opens: its own index.html, as on the web, else its README.
+  // The root keeps its README: its index.html is this app.
+  opensIn: ( folder, items = state.tree || [] ) => ( folder && ( items.find( ( item ) => item.type === 'file' && Tree.isVisible( item )
+    && item.path.startsWith( `${ folder }/` ) && /^index\.html?$/i.test( item.path.slice( folder.length + 1 ) ) ) || {} ).path )
+    || Tree.readmeIn( folder, items ),
+
   // ── Rendering ──
 
   icons: { md: '📝', png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', webp: '🖼️', svg: '🖼️',
@@ -143,14 +149,14 @@ const Tree = {
     if ( Tree.isNarrow() ) { Tree.setCollapsed( true, false ); }
   },
 
-  // The first time a folder is opened by hand: a blog opens its latest post, any other folder its README.
+  // The first time a folder is opened by hand: a blog opens its latest post,
+  // any other folder its index.html, else its README (opensIn).
   onToggle: ( event ) => {
     const folder = event.target;
     if ( ! folder.open || folder.dataset.seen ) { return; }
     folder.dataset.seen = 'yes';
-    const readme = folder.querySelector( ':scope > .tree-item.readme' );
     const target = folder.dataset.latest
-      || ( CONFIG.autoOpenFolderReadme && ! folder.closest( '[data-blog]' ) && readme && readme.dataset.path );
+      || ( CONFIG.autoOpenFolderReadme && ! folder.closest( '[data-blog]' ) && Tree.opensIn( folder.dataset.path ) );
     if ( target ) { Tree.go( target ); }
   },
 

@@ -204,9 +204,9 @@ Agreed 2026-11-21. Drawn from today's build (`pushme-pullyou-tootoo/README.md` f
 | **Shell** | One file; header; footer with rights text; dark mode; A−/A+ font size; favicon / brand icon; heading font; theme color | **Carry.** Branding comes from the config block |
 | **Sources** | GitHub API: tree, files, token, rate-limit handling, "too large" notice. Auto-detect the repo from `.git/config`, the Pages URL or `?owner=&repo=`. File cache | **Carry.** The file cache gets simpler |
 | **Local** | Folder picker (decision 10) | **New in v1.** Replaces today's "read files beside `index.html`" |
-| **Tree** | Collapsible folders; cross-tree filter; keyboard navigation; hidden folders/files; dated backups hidden; README first + auto-open; blog-mode sorting; resize / collapse | **Carry** |
+| **Tree** | Collapsible folders; cross-tree filter; keyboard navigation; hidden folders/files; dated backups hidden; README first + auto-open (a folder's own `index.html` before its README, added 2026-12-13); blog-mode sorting; resize / collapse | **Carry** |
 | | Hover counts and sizes | **Later** |
-| **Content** | Markdown; highlighted code; images; audio / video; SVG; raw ↔ rendered toggle; copy / new tab / download; deep links `#file#heading` (a folder opens its README, added 2026-11-30) | **Carry** |
+| **Content** | Markdown; highlighted code; images; audio / video; SVG; raw ↔ rendered toggle; copy / new tab / download; deep links `#file#heading` (a folder opens its README, added 2026-11-30; its `index.html` first, 2026-12-13) | **Carry** |
 | **Heavy formats** | PDF, CSV, HTML preview | **v1, as loaders fetched on demand** |
 | | Spreadsheets (SheetJS), notebooks | **Later**, as loaders |
 | **Navigation** | ⌂ home link; plain owner / repo links | **Carry.** The header title is settled below (Header) |
@@ -250,6 +250,7 @@ Settled 2026-11-23; ships in the next release.
 Settled 2026-11-23; ship in the next release. Three settings.
 
 - **`startFile`:** the file the start opens, in place of the root README: at first load with no file in the address, and from the app name's "back to the start" link. It may name a file (`0-agenda.md`) or a folder, which opens that folder's README. A name that matches nothing falls back to the root README. A file named in the address still wins.
+- **A folder's `index.html`** (added 2026-12-13): as on the web, a folder with its own `index.html` (or `index.htm`) opens that page, and its README only when there is none. One rule everywhere a folder is opened: the first click in the tree, a folder in the address, a link to a folder, the breadcrumbs, and a `startFile` folder. The root is the exception: its `index.html` is the app, so the root still opens its README. `autoOpenFolderReadme: false` turns the tree's auto-open off for both. The page runs like any HTML file (see HTML, sandboxed copies): where it is only a copy, a page that redirects or reads files beside it won't work.
 - **`links`:** a list of `{ label, url }`, shown at the right of the footer and in About, in the order given. An entry missing either part is skipped, and so is a `javascript:` address.
 - **License link** (added 2026-11-26): when the repo has a license file at the top level (`LICENSE`, `COPYING`, with or without an extension such as `.md` or `.txt`), the footer adds **License** after the rights line, opening that file in the app. No setting: a repo without one shows no link.
 - **`noindex`:** `true` adds `<meta name="robots" content="noindex">` at startup, asking search engines not to list the site. It is a request, not access control: the files stay readable by address, and a crawler that doesn't run scripts never sees the tag.
