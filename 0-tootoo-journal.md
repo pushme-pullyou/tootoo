@@ -1209,3 +1209,10 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   with a pop-up, the sandbox's block in a copy) were done headless on
   copies of the build, with a script clicking "Browse GitHub instead"
   and "?", and a 380 px frame standing in for a phone.
+* **All 20 installs on r9** by `update`. Each block came through
+  character for character, the rest equals `releases/r9/index.html`
+  with the install's own title and description in the head, and each
+  opens from `file://` headless with its title. `index.bak` is the r8
+  page. Three repos had other uncommitted work (heritage-happenings
+  .github.io, assets, wikitheo): only `index.html` and `index.bak`
+  were staged there.
