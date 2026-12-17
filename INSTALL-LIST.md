@@ -12,7 +12,6 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 | `g:\My Drive\2026-theo-github\pushme-pullyou-assets\index.html` | pushme-pullyou/assets | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-dolittle\index.html` | pushme-pullyou/dolittle | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-github-2019\index.html` | pushme-pullyou/2019 | main | r9 |
-| `g:\My Drive\2026-theo-github\pushme-pullyou-github-io\index.html` | pushme-pullyou/pushme-pullyou.github.io | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-gubgub\index.html` | pushme-pullyou/gubgub | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-tootoo\index.html` | pushme-pullyou/tootoo | main | dev (every build) |
 | `g:\My Drive\2026-theo-github\theo-armour-2025\index.html` | theo-armour/2025 | main | r9 |
@@ -33,4 +32,4 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 - **Private repos:** don't publish Pages for a private repo (`theo-armour/agenda`, `theo-armour/aa`, `theo-armour/qdata`): a Pages site is public, so its files are readable by URL without a token. Browse them with TooToo locally, or from another install with a token and `?owner=theo-armour&repo=<name>`.
 - **`tech`:** its Google Drive letter can change between machines (it has been `i:` and `j:`). A "missing" install usually means a new drive letter, not a deleted one.
 - **Adding an install:** add a row with its path, `owner/repo`, branch and release.
-- **`theo-armour.github.io`:** runs GubGub since 2026-12-16, so it isn't listed here. Don't run `update` on it.
+- **`theo-armour.github.io` and `pushme-pullyou.github.io`:** run GubGub since 2026-12-16, so they aren't listed here. Don't run `update` on them.
