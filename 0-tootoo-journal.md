@@ -140,7 +140,7 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
 * **Spec complete** apart from Hub and Gallery, which come after v1.
   * Next: the staged build prompt.
 
-* **Build prompt drafted** in [BUILD-PROMPT.md](BUILD-PROMPT.md):
+* **Build prompt drafted** in [BUILD-PROMPT.md](https://github.com/pushme-pullyou/tootoo/blob/cb86c5a/BUILD-PROMPT.md):
   * Part A holds the rules for every stage.
   * Part B has eight stages: scaffold and test harness; core; sources and mock;
     shell, tree, content and Browser view; loaders; update and swap; release
@@ -1223,3 +1223,5 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   `update` now replaces `index.html` directly, because Git keeps the old
   one (AGENTS.md, SPEC.md §5, §7, §8). TooToo still tells other people to
   rename their old file, and still hides `index.bak` in the tree.
+* **BUILD-PROMPT.md removed:** it built v1 and is done. It is in the
+  history, up to commit `cb86c5a`.

@@ -84,7 +84,6 @@ javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean
 ## In this repo
 
 * [SPEC.md](SPEC.md): the specification.
-* [BUILD-PROMPT.md](BUILD-PROMPT.md): the staged build prompt that built v1 ("build stage N"). History now.
 * [AGENTS.md](AGENTS.md): the rules for agents, and the workshop commands.
 * [INSTALL-LIST.md](INSTALL-LIST.md): Theo's installs and the release each runs.
 * [0-tootoo-journal.md](0-tootoo-journal.md): the development journal.
