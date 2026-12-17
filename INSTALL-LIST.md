@@ -13,6 +13,7 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 | `g:\My Drive\2026-theo-github\pushme-pullyou-dolittle\index.html` | pushme-pullyou/dolittle | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-github-2019\index.html` | pushme-pullyou/2019 | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-github-io\index.html` | pushme-pullyou/pushme-pullyou.github.io | main | r9 |
+| `g:\My Drive\2026-theo-github\pushme-pullyou-gubgub\index.html` | pushme-pullyou/gubgub | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-tootoo\index.html` | pushme-pullyou/tootoo | main | dev (every build) |
 | `g:\My Drive\2026-theo-github\theo-armour-2025\index.html` | theo-armour/2025 | main | r9 |
 | `g:\My Drive\2026-theo-github\theo-armour-2026\index.html` | theo-armour/2026 | main | r9 |
@@ -21,7 +22,6 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 | `g:\My Drive\2026-theo-github\theo-armour-collection\index.html` | theo-armour/collection | main | r9 |
 | `g:\My Drive\2026-theo-github\theo-armour-gedcom-viewer\index.html` | theo-armour/gedcom-viewer | main | r9 |
 | `g:\My Drive\2026-theo-github\theo-armour-genealogy\index.html` | theo-armour/genealogy | main | r9 |
-| `g:\My Drive\2026-theo-github\theo-armour-github-io\index.html` | theo-armour/theo-armour.github.io | main | r9 |
 | `g:\My Drive\2026-theo-github\theo-armour-pages\index.html` | theo-armour/pages | main | r9 |
 | `g:\My Drive\2026-theo-github\theo-armour-qdata\index.html` | theo-armour/qdata | main | r9 |
 | `g:\My Drive\2026-theo-github\theo-armour-sandbox\index.html` | theo-armour/sandbox | main | r9 |
@@ -33,3 +33,4 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 - **Private repos:** don't publish Pages for a private repo (`theo-armour/agenda`, `theo-armour/aa`, `theo-armour/qdata`): a Pages site is public, so its files are readable by URL without a token. Browse them with TooToo locally, or from another install with a token and `?owner=theo-armour&repo=<name>`.
 - **`tech`:** its Google Drive letter can change between machines (it has been `i:` and `j:`). A "missing" install usually means a new drive letter, not a deleted one.
 - **Adding an install:** add a row with its path, `owner/repo`, branch and release.
+- **`theo-armour.github.io`:** runs GubGub since 2026-12-16, so it isn't listed here. Don't run `update` on it.
