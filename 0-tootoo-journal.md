@@ -1216,3 +1216,10 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   page. Three repos had other uncommitted work (heritage-happenings
   .github.io, assets, wikitheo): only `index.html` and `index.bak`
   were staged there.
+
+## 2026-12-16
+
+* **No more `index.bak` in Theo's installs.** All 20 were deleted, and
+  `update` now replaces `index.html` directly, because Git keeps the old
+  one (AGENTS.md, SPEC.md §5, §7, §8). TooToo still tells other people to
+  rename their old file, and still hides `index.bak` in the tree.

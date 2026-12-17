@@ -191,7 +191,7 @@ window.TOOTOO_CONFIG = {
   2. Rename the old `index.html` to `index.bak`.
   3. Put the downloaded file in place as `index.html`, then commit and publish as usual.
 - **Doing it by hand** gives the same result, and is the fallback when the download can't run: download rN, then copy everything from `TOOTOO-CONFIG-START` to `TOOTOO-CONFIG-END` from the old file over the same block in the new one.
-- `index.bak` is always hidden from the tree, whatever `hiddenFiles` says (settled 2026-11-22: a block that sets `hiddenFiles`, like the sandbox's, would otherwise replace a default and show it). Git keeps old versions too; the `.bak` is for people without git.
+- `index.bak` is always hidden from the tree, whatever `hiddenFiles` says (settled 2026-11-22: a block that sets `hiddenFiles`, like the sandbox's, would otherwise replace a default and show it). Git keeps old versions too; the `.bak` is for people without git. Theo's own installs don't keep one (2026-12-16).
 
 **Open** (see §10): whether a `file://` page can fetch the marker and rN's `index.html`. If it can't, a helper page on the release site does step 1 of the swap instead.
 
@@ -350,7 +350,7 @@ Settled 2026-11-21 (decisions 30–31).
 - **Per install** (done with the `update` command, §8):
   1. Take r2's `index.html`.
   2. Paste the install's `tootoo.config.js` contents between the markers, as-is (decision 12). Keys r2 no longer uses, such as `faviconLetters` and `faviconColor`, are ignored. r2's release notes list the retired keys.
-  3. Rename the old `index.html` to `index.bak`.
+  3. Rename the old `index.html` to `index.bak`. (Not since 2026-12-16: Git keeps it.)
   4. Put the merged file in place as `index.html`.
   5. Check it via `file://`.
   6. Delete `tootoo.config.js` in the same commit (decision 31).
@@ -381,7 +381,7 @@ Settled 2026-11-21 (decisions 28–29).
   | `build` | `assemble.ps1` → `build/index.html` (gitignored) | No |
   | `test` | Headless suite on `src/` and with `?release=1` on the build (§9) | No |
   | `release` | Checks the release gate (§9). Then, in the tootoo repo: writes `releases/rN/index.html`, updates `releases/latest.json`, and makes the root `index.html` the new release with tootoo's own block. Commits and pushes, creates the GitHub Release `rN — YYYY-MM-DD` with `index.html` attached, and tags `rN` in this repo | Yes, after confirmation |
-  | `update <install>` | For one of Theo's installs: takes the latest release, moves the install's config block into it (or pastes `tootoo.config.js` the first time), writes the block's `appName` and `description` into the file's `<title>` and description tag, renames the old file to `index.bak`, and checks it via `file://`. An install with no `appName` or no `description` of its own (always the case for a new one) stops the step: the agent drafts both from the repo's README and Theo approves them first. Then shows the diff and commits and pushes after confirmation. Updates the install's row in `INSTALL-LIST.md` | Yes, after confirmation |
+  | `update <install>` | For one of Theo's installs: takes the latest release, moves the install's config block into it (or pastes `tootoo.config.js` the first time), writes the block's `appName` and `description` into the file's `<title>` and description tag, replaces the old file, and checks it via `file://`. Git keeps the old file, so there is no `index.bak`: first make sure the old `index.html` is committed. An install with no `appName` or no `description` of its own (always the case for a new one) stops the step: the agent drafts both from the repo's README and Theo approves them first. Then shows the diff and commits and pushes after confirmation. Updates the install's row in `INSTALL-LIST.md` | Yes, after confirmation |
 
 - **Rules carried over from today's `release`:**
   - confirm before every git write;
