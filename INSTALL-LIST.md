@@ -9,6 +9,7 @@ Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `J
 | `g:\My Drive\2026-theo-github\Julia-Morgan-Building-2022-EIR-COA\index.html` | Julia-Morgan-Building/2022-EIR-COA | main | r9 |
 | `G:\My Drive\2026-theo-github\heritage-happenings-documents\index.html` | heritage-happenings/documents | main | r9 |
 | `g:\My Drive\2026-theo-github\heritage-happenings.github.io\index.html` | heritage-happenings/heritage-happenings.github.io | master | r9 |
+| `g:\My Drive\2026-theo-github\koudacheff-github-io\index.html` | koudacheff/koudacheff.github.io | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-assets\index.html` | pushme-pullyou/assets | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-dolittle\index.html` | pushme-pullyou/dolittle | main | r9 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-github-2019\index.html` | pushme-pullyou/2019 | main | r9 |
