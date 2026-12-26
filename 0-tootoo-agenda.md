@@ -1,6 +1,50 @@
 # TooToo Agenda
 
 
+## 2026-12-25
+
+Seven separate jobs. The first six come from a review of the app on koudacheff.github.io; the seventh is Theo's idea.
+
+### 1. Search inside the pages
+
+* The filter box looks only at file names: "Rasputin" finds nothing, though 6 pages mention him
+* Search the text of the Markdown pages, show the matching pages with a line of text around each match, and open the page at the match
+* Match words separately: "Sergei Kudashev" finds only 1 file, because "Vladimirovich" sits between the words
+* Needs an addition to SPEC.md section 6 first
+
+### 2. Jumping within a page
+
+* A link to a heading leaves that heading hidden under the bar at the top of the page
+* The browser's Back button then goes to the top of the page, not to where the reader was
+
+### 3. Don't lock readers out at GitHub's limit
+
+* Each visit uses 2 of the 60 requests an hour GitHub allows one internet connection, so about 30 page loads
+* After that, the reader gets a box asking for a GitHub token instead of the page
+* Remember the last file list, and still open the page that was asked for
+
+### 4. Give phones more room
+
+* On Serge's page the bars and buttons fill over a quarter of the screen: put Raw, Copy, New tab, and Download behind one button
+* Long web addresses make Olga Paley's page slide sideways: let them wrap
+
+### 5. Show people's names, not file names
+
+* The browser tab says "README-Sergei-Vladimirovich-Kudashev-1863-1933.md"
+* Use the page's own heading: "Prince Sergei Vladimirovich Kudashev"
+
+### 6. Make it last and easy to find
+
+* Small: copy the two code libraries (marked and DOMPurify) into the file, so pages still show if the site they come from is gone
+* Large: help search engines see each page, because they probably see the whole site as one page (not tested)
+
+### 7. Gallery view for images
+
+* A way to look through the images as pictures instead of file names: koudacheff.github.io has about 200
+* Still to decide: where it goes (per folder, or the whole site) and how a reader opens it
+* SPEC.md already lists a Gallery view as "Later", to be defined before work starts
+
+
 ## 2026-11-26
 
 <!--@@@
