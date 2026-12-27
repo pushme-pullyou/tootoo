@@ -58,8 +58,10 @@ const Update = {
     if ( ! config.checkForUpdates || ! Update.number( state.release ) || ! Update.isMaintainer() ) { return null; }
     const memory = Update.recall();
     const due = Update.isDue( memory.checkedAt );
-    const latest = due ? await Update.fetchLatest( config.updateUrl ).catch( () => memory.latest || null ) : memory.latest;
-    if ( due ) { Update.remember( { checkedAt: Update.clock(), latest } ); }
+    const fetched = due ? await Update.fetchLatest( config.updateUrl ).catch( () => null ) : null;
+    // Only a real answer counts as checked: after a failure, the next page load tries again.
+    if ( fetched ) { Update.remember( { checkedAt: Update.clock(), latest: fetched } ); }
+    const latest = fetched || memory.latest;
     if ( ! latest || ! Update.isNewer( latest.release, state.release ) ) { return null; }
     state.latest = latest;
     Events.emit( 'update-available', latest );

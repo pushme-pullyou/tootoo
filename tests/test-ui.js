@@ -265,8 +265,13 @@ test( 'view: New tab opens what the pane shows (SPEC §6 New tab)', async () => 
     assert( ! await isPage( await Content.tabUrl( 'pages/demo.html' ) ), 'with Raw on, the file itself' );
     Shell.save( 'raw:html', false );
     assertEqual( await ( await fetch( await Content.tabUrl( 'docs/guide.md' ) ) ).text(), await MockSource.readText( 'docs/guide.md' ), 'a text file opens as its text:' );
-    assertEqual( [ await typeOf( 'media/pixel.png' ), await typeOf( 'docs/paper.pdf' ), await typeOf( 'media/logo.svg' ), await typeOf( 'media/clip.mp4' ) ],
-      [ 'image/png', 'application/pdf', 'image/svg+xml', 'video/mp4' ], 'an image, a PDF and a video are labelled as what they are:' );
+    assertEqual( [ await typeOf( 'media/pixel.png' ), await typeOf( 'docs/paper.pdf' ), await typeOf( 'media/clip.mp4' ) ],
+      [ 'image/png', 'application/pdf', 'video/mp4' ], 'an image, a PDF and a video are labelled as what they are:' );
+    // An SVG never opens on its own: its scripts would run as this site. It opens as a page holding it in an <img>.
+    const svgPage = await ( await fetch( await Content.tabUrl( 'media/logo.svg' ) ) ).blob();
+    const svgCopy = ( ( await svgPage.text() ).match( /<img src="(blob:[^"]+)"/ ) || [] )[ 1 ] || '';
+    assertEqual( svgPage.type, 'text/html', 'an SVG opens as a page:' );
+    assertEqual( svgCopy && ( await ( await fetch( svgCopy ) ).blob() ).type, 'image/svg+xml', 'with the SVG in an <img>:' );
     assertEqual( [ await typeOf( 'docs/guide.md' ), await typeOf( 'notes.txt' ) ], [ 'text/plain;charset=utf-8', 'text/plain;charset=utf-8' ], 'text is labelled as text:' );
     Shell.save( 'raw:svg', true );
     assertEqual( await typeOf( 'media/logo.svg' ), 'text/plain;charset=utf-8', 'an SVG with Raw on opens as its source:' );
@@ -281,6 +286,7 @@ test( 'view: New tab opens what the pane shows (SPEC §6 New tab)', async () => 
   } finally {
     HtmlLoader.realUrl = realUrl;
     Shell.save( 'raw:html', false );
+    Shell.save( 'raw:svg', false );   // a failed run must not leave Raw on for the next one
     window.open = realOpen;
     view.done();
   }
@@ -298,6 +304,12 @@ test( 'view: the filter finds names with hyphens or spaces, and Escape restores 
   filter.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape' } ) );
   assertEqual( view.find( '.tree-count' ).textContent, '17 files' );
   assert( ! view.find( 'details[data-path="blog"]' ).open, 'blog closes again' );
+  // A match opened while filtering stays in sight once the filter is cleared.
+  filter.value = 'last year';
+  filter.dispatchEvent( new Event( 'input' ) );
+  await Content.open( 'blog/2025/2025-12-01-last-year.md' );
+  filter.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape' } ) );
+  assert( Tree.isShown( view.find( '.tree-item.active' ) ), 'the open file is still shown' );
   view.done();
 } );
 
@@ -368,6 +380,7 @@ test( 'view: a token error shows its message and opens the token panel', async (
   const view = await mountMock( failing );
   assert( view.find( '.file-body' ).textContent.includes( '60 requests an hour' ), 'no message' );
   assert( ! view.find( '.panel' ).hidden && view.find( '.panel .token-input' ), 'token panel not open' );
+  assert( view.find( '.panel a[href="https://github.com/mock/mock-repo"]' ), 'the panel links to the repo on GitHub' );
   view.done();
 } );
 
@@ -387,6 +400,13 @@ test( 'view: About and the token open as a pop-up, closed by Escape or a click o
   assert( panel.hidden, 'a click outside closes it' );
   view.find( '[data-action=token]' ).click();
   assertEqual( [ panel.dataset.open, document.activeElement.className ], [ 'token', 'token-input' ], 'the token pop-up, ready to type in:' );
+  // Save with an empty box changes nothing: only Remove removes a saved token.
+  const realStorage = GitHub.storage;
+  const store = new Map( [ [ GitHub.tokenKey(), 'abc' ] ] );
+  GitHub.storage = () => ( { getItem: ( k ) => store.get( k ) ?? null, setItem: ( k, v ) => store.set( k, v ), removeItem: ( k ) => store.delete( k ) } );
+  panel.querySelector( '[data-action=save-token]' ).click();
+  GitHub.storage = realStorage;
+  assertEqual( [ store.get( GitHub.tokenKey() ), panel.dataset.open ], [ 'abc', 'token' ], 'an empty Save keeps the token and the pop-up:' );
   about.click();
   assertEqual( panel.dataset.open, 'about', 'the other button switches the pop-up:' );
   about.click();

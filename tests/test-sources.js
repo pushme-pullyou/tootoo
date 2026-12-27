@@ -181,6 +181,16 @@ test( 'github: a rate limit or a refused token asks for a token', () => withFake
   assertEqual( ( await errorFrom( GitHub.listTree() ) ).kind, 'bad-token' );
 } ) );
 
+// With a token saved, a 403 is the limit only when GitHub says no requests are left.
+test( 'github: with a token, a 403 is a refused token unless the limit is used up', () => withFakeGitHub( [ [ repoRoute, canned( 403 ) ] ], async () => {
+  const refused = await errorFrom( GitHub.listTree() );
+  assertEqual( [ refused.kind, refused.needsToken, refused.message.includes( 'o/r' ) ], [ 'forbidden', true, true ] );
+  GitHub.request = async () => new Response( '{}', { status: 403, headers: { 'x-ratelimit-remaining': '0' } } );
+  assertEqual( ( await errorFrom( GitHub.listTree() ) ).kind, 'token-limit' );
+  GitHub.request = async () => canned( 429 )();
+  assertEqual( ( await errorFrom( GitHub.listTree() ) ).kind, 'token-limit' );
+}, 'abc' ) );
+
 test( 'github: a missing branch in a readable repo says so', () => withFakeGitHub( [
   [ treeRoute, canned( 404 ) ], [ repoRoute, canned( 200, { default_branch: 'main' } ) ],
 ], async () => {

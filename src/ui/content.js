@@ -70,7 +70,13 @@ const Content = {
     // The tab gets a copy labelled with its type. GitHub labels a token's files all alike, and
     // its raw address labels many as plain bytes: either way the tab would show source, or download.
     const type = raw || Loaders.isText( path ) ? 'text/plain;charset=utf-8' : { ...Loaders.imageTypes, ...Loaders.types }[ ext ];
-    return type ? URL.createObjectURL( new Blob( [ await state.source.readBlob( path ) ], { type } ) ) : state.source.fileUrl( path );
+    if ( ! type ) { return state.source.fileUrl( path ); }
+    const copy = URL.createObjectURL( new Blob( [ await state.source.readBlob( path ) ], { type } ) );
+    // An SVG opened on its own would run its scripts as this site, able to read the saved token.
+    // Inside an <img> it is only a picture, so the tab gets a small page holding one.
+    const name = Shell.escape( path.split( '/' ).pop() );
+    const picture = `<!DOCTYPE html><meta charset="UTF-8"><title>${ name }</title><img src="${ copy }" alt="${ name }">`;
+    return type === 'image/svg+xml' ? URL.createObjectURL( new Blob( [ picture ], { type: 'text/html' } ) ) : copy;
   },
 
   open: async ( requested, heading = '' ) => {

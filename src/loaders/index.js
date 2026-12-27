@@ -87,7 +87,10 @@ const Loaders = {
   // A URL for <img>, <video>, <iframe>: GitHub's own URL where it serves the right type, else a typed blob URL.
   urlFor: async ( source, path ) => {
     const type = Loaders.types[ Loaders.extOf( path ) ];
-    if ( source.name === 'github' && ! type ) { return source.fileUrl( path ); }
+    if ( source.name === 'github' && ! type ) {
+      const url = await source.fileUrl( path );
+      return url.startsWith( 'blob:' ) ? Loaders.track( url ) : url;   // with a token it is a blob URL, freed like the rest
+    }
     const blob = await source.readBlob( path );
     return Loaders.track( URL.createObjectURL( type ? new Blob( [ blob ], { type } ) : blob ) );
   },

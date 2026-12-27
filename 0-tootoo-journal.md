@@ -1225,3 +1225,66 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   rename their old file, and still hides `index.bak` in the tree.
 * **BUILD-PROMPT.md removed:** it built v1 and is done. It is in the
   history, up to commit `cb86c5a`.
+
+## 2026-12-27
+
+* **↗ New tab on an SVG no longer runs its scripts as this site.** A
+  review found that an SVG with no real address (any repo browsed with
+  `?owner=&repo=`) opened as a copy labelled `image/svg+xml`. A
+  `<script>` inside it ran as the install's own site and could read the
+  saved GitHub token. The tab now gets a small page holding the SVG in
+  an `<img>`, where it is only a picture (`Content.tabUrl`, SPEC.md §6
+  New tab). Raw still opens the source as text, and a file with a real
+  address still opens there.
+* **Learned:** the test had fixed the old behaviour in place (it checked
+  for `image/svg+xml`), so a passing suite said nothing about this. HTML
+  was sandboxed from the start; SVG is the other type that can carry
+  scripts.
+* **Test fix:** the New tab test now turns `raw:svg` off in its
+  `finally`. The headless Chrome profile is kept between runs, so a run
+  that failed midway left Raw on and made the next run fail too.
+* **A 403 with a token saved is no longer called "60 requests an hour
+  used up".** `GitHub.check` now tells three cases apart. No token: the
+  60-an-hour message, as before. A token, and GitHub says 0 requests
+  left (or answers 429): `token-limit`, "try again within the hour". A
+  token, with requests left: `forbidden`, the token was refused for this
+  repo. All three still open the token pop-up.
+* **The token pop-up points to GitHub.** When it opens because of an
+  error and the repo is known, it adds "You can always read the files on
+  GitHub itself", with a link to the repo (Theo's idea).
+* **Clearing the filter no longer hides the open file.** Filter, open a
+  match, press Escape: the folders went back to how they were before the
+  filter, which closed the folder of the file just opened. They still go
+  back, except the folders above the open file, which stay open
+  (`Tree.runFilter`).
+* **Save with an empty box no longer removes the token.** It used to
+  clear the saved token and reload, with no warning. Now it does nothing
+  but put the cursor back in the box; only Remove removes
+  (`Shell.onClick`).
+* **A failed update check no longer counts as checked.** A network
+  error, a 404 or a bad `latest.json` used to be remembered as the day's
+  check, so nothing was tried again for 24 hours. Now only a real answer
+  is remembered: after a failure the next page load asks again, and a
+  release already remembered still shows (`Update.check`, SPEC.md §5).
+  Still silent, and still only for likely maintainers.
+* **`?branch=` now shows that branch's HTML, not the published page.**
+  On the repo's own Pages site, an HTML file's frame and ↗ New tab used
+  the published address even when the address asked for another branch,
+  so the page shown and its Raw source could be two different versions.
+  Now a `?branch=` that differs from the install's own `branch` setting
+  means no real address: the pane and the tab get a copy from the branch
+  asked for (`HtmlLoader.pagesUrl`).
+* **SPEC.md revised:** §6 New tab said "with `?branch=` it still shows
+  the published branch". That was a settled line (2026-12-12), now
+  reversed. The cost: TooToo can't tell which branch Pages publishes, so
+  `?branch=main` on an install with no `branch` setting also gets a
+  copy, without a permanent link, though `main` is what is published.
+* **Images read with a token are freed again.** With a token saved,
+  `GitHub.fileUrl` makes a blob URL for each image, and `Loaders.urlFor`
+  passed it on untracked, so every picture stayed in memory until the
+  page closed. It is now tracked and freed when the next file opens,
+  like the other copies.
+* **Left as they are: ↗ New tab copies.** They are never freed, on
+  purpose: the tab needs its copy for as long as it is open (a reload, a
+  video seeking), and TooToo can't tell when a tab closes. SPEC.md §6
+  already says the copy lasts until TooToo is closed.

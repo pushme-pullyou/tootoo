@@ -172,7 +172,10 @@ const Tree = {
     if ( ! Tree.normalize( query ) ) {
       tree.classList.remove( 'filtering' );
       tree.querySelectorAll( '.is-hidden' ).forEach( ( node ) => node.classList.remove( 'is-hidden' ) );
-      if ( Tree.openBefore ) { folders.forEach( ( folder ) => { folder.open = Tree.openBefore.has( folder.dataset.path ); } ); }
+      // Folders go back to how they were before the filter, but those above the open file stay open.
+      const active = tree.querySelector( '.tree-item.active' );
+      const keep = ( folder ) => Tree.openBefore.has( folder.dataset.path ) || Boolean( active && folder.contains( active ) );
+      if ( Tree.openBefore ) { folders.forEach( ( folder ) => { folder.open = keep( folder ); } ); }
       Tree.openBefore = null;
       count.textContent = `${ ( Tree.files || 0 ).toLocaleString() } files`;
       return;

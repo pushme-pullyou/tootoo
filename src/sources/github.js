@@ -2,7 +2,8 @@
 // reading the repo from state.owner / repo / branch.
 //
 // Errors carry a `kind`, so the UI can say the right thing:
-//   rate-limit, private, bad-token   → error.needsToken is true: open the token panel
+//   rate-limit, token-limit, forbidden, private, bad-token
+//                                    → error.needsToken is true: open the token panel
 //   missing-branch                   → the repo is readable, the branch isn't there
 //   too-large                        → the tree is over GitHub's listing limit
 //   not-found, http                  → a single file failed
@@ -16,6 +17,8 @@ const GitHub = {
 
   messages: {
     'rate-limit': 'GitHub\'s limit of 60 requests an hour without a token is used up. Add a token for 5,000 an hour.',
+    'token-limit': 'GitHub\'s hourly limit for the saved token is used up. Try again within the hour.',
+    forbidden: 'GitHub refused the saved token for {repo}. It may not have access to this repository. Replace it or remove it.',
     'bad-token': 'GitHub refused the saved token. Replace it or remove it.',
     private: 'Repository not found. Check the owner and repository names. If it\'s private, add a token with read access.',
     'missing-branch': 'Branch "{branch}" not found in {repo}.',
@@ -25,7 +28,7 @@ const GitHub = {
   // A clear error. `detail` fills the {branch} and {repo} blanks.
   errorFor: ( kind, message = GitHub.messages[ kind ], detail = {} ) => Object.assign(
     new Error( message.replace( /\{(\w+)\}/g, ( blank, name ) => detail[ name ] || '' ) ),
-    { kind, needsToken: [ 'rate-limit', 'private', 'bad-token' ].includes( kind ) } ),
+    { kind, needsToken: [ 'rate-limit', 'token-limit', 'forbidden', 'private', 'bad-token' ].includes( kind ) } ),
 
   // ── The token: optional, saved in this browser under storagePrefix ──
 
@@ -55,7 +58,12 @@ const GitHub = {
   check: ( response, what ) => {
     if ( response.ok ) { return response; }
     if ( response.status === 401 ) { throw GitHub.errorFor( 'bad-token' ); }
-    if ( response.status === 403 || response.status === 429 ) { throw GitHub.errorFor( 'rate-limit' ); }
+    if ( response.status === 403 || response.status === 429 ) {
+      // With a token, a 403 is a used-up limit only when GitHub says 0 requests are left: else the token was refused.
+      const usedUp = response.status === 429 || response.headers.get( 'x-ratelimit-remaining' ) === '0';
+      const kind = ! GitHub.getToken() ? 'rate-limit' : usedUp ? 'token-limit' : 'forbidden';
+      throw GitHub.errorFor( kind, undefined, { repo: GitHub.repoName() } );
+    }
     if ( response.status === 404 ) { throw GitHub.errorFor( 'not-found', `Not found: ${ what }` ); }
     throw GitHub.errorFor( 'http', `GitHub error ${ response.status } for ${ what }` );
   },

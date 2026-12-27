@@ -184,7 +184,7 @@ window.TOOTOO_CONFIG = {
   - On page load, at most once a day per browser, if `checkForUpdates` is on and the visitor is a likely maintainer (opened via `file://`, or a GitHub token is saved).
   - It fetches `updateUrl` and compares the `release` number with the page's own `tootoo-release` stamp, numerically.
   - When a newer release exists it shows a quiet notice: "rN available", with a link to the notes and the download button.
-  - Failures are silent.
+  - Failures are silent. A failed check doesn't count as the day's check: the next page load tries again (2026-12-27).
   - The About panel always shows the installed release number.
 - **The swap** (decision 13):
   1. In the notice, click **Download updated index.html**. The page fetches rN's `index.html`, swaps in its own config block between the markers, writes its own name and description into the head (§6), and offers the merged file for download.
@@ -310,13 +310,14 @@ Settled 2026-12-12; ships in the next release. **The rule: ↗ New tab opens the
 
 - An HTML file runs as a page; an image, PDF, audio or video shows; Markdown, code and other text show as plain text. A type Pages has no label for (`.ps1`, `.gitignore`) downloads.
 - Raw is ignored: the address is the same file either way.
-- It is the published site, so it can trail a push by a minute or more, and with `?branch=` it still shows the published branch.
+- It is the published site, so it can trail a push by a minute or more.
+- With `?branch=` in the address there is no real address (revised 2026-12-27; before, it still showed the published branch): Pages publishes one branch, so the pane and the new tab get a copy of the file from the branch asked for. A `?branch=` that only repeats the install's own `branch` setting changes nothing.
 - A Pages site without a `.nojekyll` file is built by Jekyll, which doesn't serve `.md` files as written and skips names starting with `_` or `.`. An install should have `.nojekyll`.
 
 **The copy** is the fallback when the file has no address on this site. It never 404s, but it is held by the TooToo page: it can't be bookmarked, and is gone once TooToo is closed.
 
 - **An HTML file** fills the tab as a running page, behind the same sandbox as the pane's frame, so its scripts can't read the saved token. Files it refers to by relative path (its own CSS, images, scripts) don't load, as in the pane. With Raw on, its source. A TooToo page opens as its source, since a sandboxed TooToo can't run.
-- **Other types:** an image shows as the image, a PDF in the browser's viewer, audio and video play, an SVG as a picture (its source with Raw on). Text types show as plain text.
+- **Other types:** an image shows as the image, a PDF in the browser's viewer, audio and video play, an SVG as a picture (its source with Raw on). Text types show as plain text. The SVG sits in an `<img>` on a small page of its own (2026-12-27): opened by itself, a copy would run any script inside it as this site, able to read the saved token.
 - **A token changes nothing.** The copy is labelled with the file's type, because GitHub gives every file read with a token one label (`application/vnd.github.raw+json`), which a browser shows as source.
 
 Guessing another repo's Pages address (`https://<owner>.github.io/<repo>/…`) stays **Later** (`has_pages`): it would be a 404 for a repo without Pages.

@@ -21,6 +21,9 @@ const HtmlLoader = {
   pagesUrl: ( path, here = location ) => {
     const host = `${ state.owner.toLowerCase() }.github.io`;
     if ( ! state.source || state.source.name !== 'github' || here.hostname !== host ) { return ''; }
+    // Pages publishes one branch. With another asked for in the address (?branch=), only a copy shows the right file.
+    const asked = new URLSearchParams( here.search ).get( 'branch' );
+    if ( asked && asked !== CONFIG.branch ) { return ''; }
     if ( state.repo.toLowerCase() === host ) { return `${ here.origin }/${ Router.encodePath( path ) }`; }
     const first = here.pathname.split( '/' ).filter( Boolean )[ 0 ] || '';
     return first.toLowerCase() === state.repo.toLowerCase() ? `${ here.origin }/${ first }/${ Router.encodePath( path ) }` : '';

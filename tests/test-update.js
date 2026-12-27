@@ -63,6 +63,19 @@ test( 'update: failures are silent', async () => {
   assertEqual( await failing( () => new Response( '{ "release": "nonsense" }' ) ), null );
 } );
 
+test( 'update: a failed check is not counted, so the next load tries again', async () => {
+  let online = false;
+  const answer = () => ( online ? new Response( JSON.stringify( latestR3 ) ) : new Response( 'Not found', { status: 404 } ) );
+  await withFakeUpdate( { answer }, async ( { calls, clock } ) => {
+    assertEqual( [ await Update.check(), await Update.check(), calls.length ], [ null, null, 2 ], 'each load asks again after a failure:' );
+    online = true;
+    assertEqual( [ ( await Update.check() ).release, calls.length ], [ 'r3', 3 ] );
+    online = false;
+    clock.now = Update.DAY;
+    assertEqual( [ ( await Update.check() ).release, calls.length ], [ 'r3', 4 ], 'a later failure keeps the remembered answer:' );
+  } );
+} );
+
 // ── The swap ──
 
 const block = ( settings ) => `<!-- TOOTOO-CONFIG-START: your settings. Updates carry this block forward unchanged. -->\r\n<script>\r\n`

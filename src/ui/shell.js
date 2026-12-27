@@ -227,7 +227,9 @@ const Shell = {
     if ( action === 'close' ) { Shell.closePanel(); }
     if ( action === 'save-token' || action === 'remove-token' ) {
       const input = Shell.el.panel.querySelector( '.token-input' );
-      GitHub.setToken( action === 'save-token' ? input.value.trim() : '' );
+      const token = action === 'save-token' ? input.value.trim() : '';
+      if ( action === 'save-token' && ! token ) { input.focus(); return; }   // an empty Save changes nothing: Remove removes
+      GitHub.setToken( token );
       location.reload();   // start again with the new token
     }
   },
@@ -280,6 +282,7 @@ const Shell = {
   tokenHtml: ( reason ) => `<button type="button" class="panel-close" data-action="close" aria-label="Close">✕</button>
     <h2>⚙️ GitHub token</h2>
     ${ reason ? `<p class="notice">${ Shell.escape( reason ) }</p>` : '' }
+    ${ reason && state.owner && state.repo ? `<p>You can always read the files on GitHub itself: <a href="${ Shell.escape( Shell.titleLinks( state.owner, state.repo ).github ) }" target="_blank" rel="noopener">${ Shell.escape( `${ state.owner }/${ state.repo }` ) }</a>.</p>` : '' }
     <p>Without a token, GitHub allows 60 requests an hour. A token raises that to 5,000, and reads the private repos it has access to.
       It's saved in this browser only${ location.protocol === 'file:' ? ', where other local pages can read it too, so use a read-only token' : '' }.</p>
     <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a></p>

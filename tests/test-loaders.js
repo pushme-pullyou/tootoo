@@ -76,6 +76,11 @@ test( 'loaders: images, SVG, video', async () => {
   assert( ( await renderMock( 'media/logo.svg', { raw: true } ) ).querySelector( 'pre.code-view' ), 'svg raw shows source' );
   const video = ( await renderMock( 'media/clip.mp4' ) ).querySelector( 'video' );
   assert( video && video.controls, 'video' );
+  // GitHub with a token gives a blob URL for an image: it is tracked, so opening the next file frees it.
+  const blobUrl = await Loaders.urlFor( { ...MockSource, name: 'github' }, 'media/pixel.png' );
+  assert( blobUrl.startsWith( 'blob:' ) && Loaders.urls.includes( blobUrl ), 'a token\'s blob URL is tracked' );
+  await renderMock( 'notes.txt' );
+  assert( ! Loaders.urls.includes( blobUrl ) && ! await fetch( blobUrl ).then( () => true, () => false ), 'and freed when the next file opens' );
 } );
 
 test( 'loaders: PDF, CSV and HTML', async () => {
@@ -114,8 +119,9 @@ test( 'loaders: a file\'s real address is the app\'s address without the # (SPEC
   };
   try {
     const jpg = 'examples/images/heritage-front.jpg';
-    assertEqual( at( 'Pushme-Pullyou', 'tootoo', `https://pushme-pullyou.github.io/tootoo/?branch=main#${ jpg }`, jpg ),
+    assertEqual( at( 'Pushme-Pullyou', 'tootoo', `https://pushme-pullyou.github.io/tootoo/#${ jpg }`, jpg ),
       `https://pushme-pullyou.github.io/tootoo/${ jpg }`, 'on the repo\'s own site:' );
+    assertEqual( at( 'pushme-pullyou', 'tootoo', `https://pushme-pullyou.github.io/tootoo/?branch=draft#${ jpg }`, jpg ), '', 'another branch (?branch=) has no address here:' );
     assertEqual( at( 'x', 'x.github.io', 'https://x.github.io/index.html#a b.md', 'a b.md' ), 'https://x.github.io/a%20b.md', 'the owner\'s site repo:' );
     assertEqual( at( 'x', 'other', `https://pushme-pullyou.github.io/tootoo/?owner=x&repo=other#${ jpg }`, jpg ), '', 'another repo has no address here:' );
     assertEqual( at( 'pushme-pullyou', 'other', `https://pushme-pullyou.github.io/tootoo/#${ jpg }`, jpg ), '', 'nor the same owner\'s other repo:' );

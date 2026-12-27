@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TooToo dev, built 2026-12-13 23:01. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
+<!-- TooToo dev, built 2026-12-27 11:01. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +7,7 @@
 <title>TooToo</title>
 <meta name="description" content="Content brought to you by TooToo, the single-file GitHub repository viewer.">
 <meta name="tootoo-release" content="dev">
-<meta name="tootoo-built" content="2026-12-13 23:01">
+<meta name="tootoo-built" content="2026-12-27 11:01">
 
 <!-- TOOTOO-CONFIG-START: your settings. Updates carry this block forward unchanged. -->
 <script>
@@ -577,8 +577,10 @@ const Update = {
     if ( ! config.checkForUpdates || ! Update.number( state.release ) || ! Update.isMaintainer() ) { return null; }
     const memory = Update.recall();
     const due = Update.isDue( memory.checkedAt );
-    const latest = due ? await Update.fetchLatest( config.updateUrl ).catch( () => memory.latest || null ) : memory.latest;
-    if ( due ) { Update.remember( { checkedAt: Update.clock(), latest } ); }
+    const fetched = due ? await Update.fetchLatest( config.updateUrl ).catch( () => null ) : null;
+    // Only a real answer counts as checked: after a failure, the next page load tries again.
+    if ( fetched ) { Update.remember( { checkedAt: Update.clock(), latest: fetched } ); }
+    const latest = fetched || memory.latest;
     if ( ! latest || ! Update.isNewer( latest.release, state.release ) ) { return null; }
     state.latest = latest;
     Events.emit( 'update-available', latest );
@@ -700,7 +702,8 @@ const Update = {
 // reading the repo from state.owner / repo / branch.
 //
 // Errors carry a `kind`, so the UI can say the right thing:
-//   rate-limit, private, bad-token   → error.needsToken is true: open the token panel
+//   rate-limit, token-limit, forbidden, private, bad-token
+//                                    → error.needsToken is true: open the token panel
 //   missing-branch                   → the repo is readable, the branch isn't there
 //   too-large                        → the tree is over GitHub's listing limit
 //   not-found, http                  → a single file failed
@@ -714,6 +717,8 @@ const GitHub = {
 
   messages: {
     'rate-limit': 'GitHub\'s limit of 60 requests an hour without a token is used up. Add a token for 5,000 an hour.',
+    'token-limit': 'GitHub\'s hourly limit for the saved token is used up. Try again within the hour.',
+    forbidden: 'GitHub refused the saved token for {repo}. It may not have access to this repository. Replace it or remove it.',
     'bad-token': 'GitHub refused the saved token. Replace it or remove it.',
     private: 'Repository not found. Check the owner and repository names. If it\'s private, add a token with read access.',
     'missing-branch': 'Branch "{branch}" not found in {repo}.',
@@ -723,7 +728,7 @@ const GitHub = {
   // A clear error. `detail` fills the {branch} and {repo} blanks.
   errorFor: ( kind, message = GitHub.messages[ kind ], detail = {} ) => Object.assign(
     new Error( message.replace( /\{(\w+)\}/g, ( blank, name ) => detail[ name ] || '' ) ),
-    { kind, needsToken: [ 'rate-limit', 'private', 'bad-token' ].includes( kind ) } ),
+    { kind, needsToken: [ 'rate-limit', 'token-limit', 'forbidden', 'private', 'bad-token' ].includes( kind ) } ),
 
   // ── The token: optional, saved in this browser under storagePrefix ──
 
@@ -753,7 +758,12 @@ const GitHub = {
   check: ( response, what ) => {
     if ( response.ok ) { return response; }
     if ( response.status === 401 ) { throw GitHub.errorFor( 'bad-token' ); }
-    if ( response.status === 403 || response.status === 429 ) { throw GitHub.errorFor( 'rate-limit' ); }
+    if ( response.status === 403 || response.status === 429 ) {
+      // With a token, a 403 is a used-up limit only when GitHub says 0 requests are left: else the token was refused.
+      const usedUp = response.status === 429 || response.headers.get( 'x-ratelimit-remaining' ) === '0';
+      const kind = ! GitHub.getToken() ? 'rate-limit' : usedUp ? 'token-limit' : 'forbidden';
+      throw GitHub.errorFor( kind, undefined, { repo: GitHub.repoName() } );
+    }
     if ( response.status === 404 ) { throw GitHub.errorFor( 'not-found', `Not found: ${ what }` ); }
     throw GitHub.errorFor( 'http', `GitHub error ${ response.status } for ${ what }` );
   },
@@ -1289,6 +1299,9 @@ const HtmlLoader = {
   pagesUrl: ( path, here = location ) => {
     const host = `${ state.owner.toLowerCase() }.github.io`;
     if ( ! state.source || state.source.name !== 'github' || here.hostname !== host ) { return ''; }
+    // Pages publishes one branch. With another asked for in the address (?branch=), only a copy shows the right file.
+    const asked = new URLSearchParams( here.search ).get( 'branch' );
+    if ( asked && asked !== CONFIG.branch ) { return ''; }
     if ( state.repo.toLowerCase() === host ) { return `${ here.origin }/${ Router.encodePath( path ) }`; }
     const first = here.pathname.split( '/' ).filter( Boolean )[ 0 ] || '';
     return first.toLowerCase() === state.repo.toLowerCase() ? `${ here.origin }/${ first }/${ Router.encodePath( path ) }` : '';
@@ -1431,7 +1444,10 @@ const Loaders = {
   // A URL for <img>, <video>, <iframe>: GitHub's own URL where it serves the right type, else a typed blob URL.
   urlFor: async ( source, path ) => {
     const type = Loaders.types[ Loaders.extOf( path ) ];
-    if ( source.name === 'github' && ! type ) { return source.fileUrl( path ); }
+    if ( source.name === 'github' && ! type ) {
+      const url = await source.fileUrl( path );
+      return url.startsWith( 'blob:' ) ? Loaders.track( url ) : url;   // with a token it is a blob URL, freed like the rest
+    }
     const blob = await source.readBlob( path );
     return Loaders.track( URL.createObjectURL( type ? new Blob( [ blob ], { type } ) : blob ) );
   },
@@ -1693,7 +1709,9 @@ const Shell = {
     if ( action === 'close' ) { Shell.closePanel(); }
     if ( action === 'save-token' || action === 'remove-token' ) {
       const input = Shell.el.panel.querySelector( '.token-input' );
-      GitHub.setToken( action === 'save-token' ? input.value.trim() : '' );
+      const token = action === 'save-token' ? input.value.trim() : '';
+      if ( action === 'save-token' && ! token ) { input.focus(); return; }   // an empty Save changes nothing: Remove removes
+      GitHub.setToken( token );
       location.reload();   // start again with the new token
     }
   },
@@ -1746,6 +1764,7 @@ const Shell = {
   tokenHtml: ( reason ) => `<button type="button" class="panel-close" data-action="close" aria-label="Close">✕</button>
     <h2>⚙️ GitHub token</h2>
     ${ reason ? `<p class="notice">${ Shell.escape( reason ) }</p>` : '' }
+    ${ reason && state.owner && state.repo ? `<p>You can always read the files on GitHub itself: <a href="${ Shell.escape( Shell.titleLinks( state.owner, state.repo ).github ) }" target="_blank" rel="noopener">${ Shell.escape( `${ state.owner }/${ state.repo }` ) }</a>.</p>` : '' }
     <p>Without a token, GitHub allows 60 requests an hour. A token raises that to 5,000, and reads the private repos it has access to.
       It's saved in this browser only${ location.protocol === 'file:' ? ', where other local pages can read it too, so use a read-only token' : '' }.</p>
     <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a></p>
@@ -2009,7 +2028,10 @@ const Tree = {
     if ( ! Tree.normalize( query ) ) {
       tree.classList.remove( 'filtering' );
       tree.querySelectorAll( '.is-hidden' ).forEach( ( node ) => node.classList.remove( 'is-hidden' ) );
-      if ( Tree.openBefore ) { folders.forEach( ( folder ) => { folder.open = Tree.openBefore.has( folder.dataset.path ); } ); }
+      // Folders go back to how they were before the filter, but those above the open file stay open.
+      const active = tree.querySelector( '.tree-item.active' );
+      const keep = ( folder ) => Tree.openBefore.has( folder.dataset.path ) || Boolean( active && folder.contains( active ) );
+      if ( Tree.openBefore ) { folders.forEach( ( folder ) => { folder.open = keep( folder ); } ); }
       Tree.openBefore = null;
       count.textContent = `${ ( Tree.files || 0 ).toLocaleString() } files`;
       return;
@@ -2199,7 +2221,13 @@ const Content = {
     // The tab gets a copy labelled with its type. GitHub labels a token's files all alike, and
     // its raw address labels many as plain bytes: either way the tab would show source, or download.
     const type = raw || Loaders.isText( path ) ? 'text/plain;charset=utf-8' : { ...Loaders.imageTypes, ...Loaders.types }[ ext ];
-    return type ? URL.createObjectURL( new Blob( [ await state.source.readBlob( path ) ], { type } ) ) : state.source.fileUrl( path );
+    if ( ! type ) { return state.source.fileUrl( path ); }
+    const copy = URL.createObjectURL( new Blob( [ await state.source.readBlob( path ) ], { type } ) );
+    // An SVG opened on its own would run its scripts as this site, able to read the saved token.
+    // Inside an <img> it is only a picture, so the tab gets a small page holding one.
+    const name = Shell.escape( path.split( '/' ).pop() );
+    const picture = `<!DOCTYPE html><meta charset="UTF-8"><title>${ name }</title><img src="${ copy }" alt="${ name }">`;
+    return type === 'image/svg+xml' ? URL.createObjectURL( new Blob( [ picture ], { type: 'text/html' } ) ) : copy;
   },
 
   open: async ( requested, heading = '' ) => {
