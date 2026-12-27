@@ -101,3 +101,13 @@ The notice needs a numbered release and a newer one to point at. To fake that:
 
 - [x] **One install via `file://`:** copy the settings block from a real install (e.g. `theo-armour-sandbox/index.html`) into a copy of the build, open it, and check its branding (theme color, heading font, subtitle). If the block holds a retired setting (`view`, `sourceRepoUrl`), About lists it as ignored.
 - [x] **One install on Pages:** the same copy served from a Pages site (or the pilot, Stage 7) browses its repo with no URL parameters, and its HTML files open as the published pages. (2026-11-23: the sandbox on r3 browses its 509 files, and `sample-page.html` opens at its published URL; 14 installs serve r3.)
+
+## Added in r10
+
+Open `build/index.html?owner=pushme-pullyou&repo=tootoo` and choose Browse GitHub.
+
+- [ ] **An SVG in a new tab:** open `examples/svg/logo.svg` and press **↗ New tab**. The picture shows at a `blob:` address, and the tab's source (Ctrl+U) is a short page with one `<img>`, not the SVG itself. With **Raw** on, the tab shows the SVG's source as text.
+- [ ] **The filter keeps the open file in sight:** type part of a name in a closed folder, click the match, then press Escape in the filter box. The file's folder stays open with the file highlighted.
+- [ ] **An empty Save keeps the token:** save a token, open **⚙️** again, and press **Save** with the box empty. Nothing happens. **Remove** still removes it.
+- [ ] **The token pop-up points to GitHub:** open `build/index.html?owner=pushme-pullyou&repo=no-such-repo`. The pop-up opens with the reason and "You can always read the files on GitHub itself", with a link.
+- [ ] **`?branch=`, after the release is live:** on the workshop page, add `?branch=main` and open `examples/html/sample-page.html`. It runs as a copy; without `?branch=` it is the published page.
