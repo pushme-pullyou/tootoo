@@ -103,6 +103,17 @@ javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean
 
 ## Changelog
 
+### 2026-12-27
+
+* **r10:** six fixes from a review of the source.
+* **An SVG in a new tab is only a picture:** a copy of an SVG no longer opens on its own, where a script inside it could run as the site and read the saved GitHub token. The tab holds it in an `<img>`.
+* **Clearer GitHub errors:** with a token saved, a 403 is no longer reported as "60 requests an hour used up". The token pop-up also links to the repo on GitHub, where the files can always be read.
+* **The filter keeps the open file in sight** when it is cleared.
+* **Save with an empty box** no longer removes the saved token.
+* **A failed update check** is tried again on the next page load, not a day later.
+* **`?branch=`** shows that branch's HTML files as copies, not the published page.
+* Images read with a token are freed from memory when the next file opens.
+
 ### 2026-12-13
 
 * **r9:** the two changes below.

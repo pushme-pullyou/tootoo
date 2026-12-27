@@ -1288,3 +1288,11 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   purpose: the tab needs its copy for as long as it is open (a reload, a
   video seeking), and TooToo can't tell when a tab closes. SPEC.md §6
   already says the copy lasts until TooToo is closed.
+* **r10 built** (2026-12-27 11:07): the six fixes above. Gate: suite
+  101 and 105 pass; `tests/live.html` 5 pass (headless from `file://`,
+  no token). `tests/CHECKLIST.md` gained "Added in r10": Theo did its
+  first four boxes by hand in Chrome. The fifth (`?branch=` on the live
+  site) can only be done once r10 is published, and stays open.
+* **Not checked by hand:** the three 403 messages. Nothing easy gives a
+  real 403, so they are tested against canned responses only.
+* **Installs:** all still on r9 until `update` is run for each.

@@ -106,8 +106,8 @@ The notice needs a numbered release and a newer one to point at. To fake that:
 
 Open `build/index.html?owner=pushme-pullyou&repo=tootoo` and choose Browse GitHub.
 
-- [ ] **An SVG in a new tab:** open `examples/svg/logo.svg` and press **↗ New tab**. The picture shows at a `blob:` address, and the tab's source (Ctrl+U) is a short page with one `<img>`, not the SVG itself. With **Raw** on, the tab shows the SVG's source as text.
-- [ ] **The filter keeps the open file in sight:** type part of a name in a closed folder, click the match, then press Escape in the filter box. The file's folder stays open with the file highlighted.
-- [ ] **An empty Save keeps the token:** save a token, open **⚙️** again, and press **Save** with the box empty. Nothing happens. **Remove** still removes it.
-- [ ] **The token pop-up points to GitHub:** open `build/index.html?owner=pushme-pullyou&repo=no-such-repo`. The pop-up opens with the reason and "You can always read the files on GitHub itself", with a link.
+- [x] **An SVG in a new tab:** open `examples/svg/logo.svg` and press **↗ New tab**. The picture shows at a `blob:` address, and the tab's source (Ctrl+U) is a short page with one `<img>`, not the SVG itself. With **Raw** on, the tab shows the SVG's source as text.
+- [x] **The filter keeps the open file in sight:** type part of a name in a closed folder, click the match, then press Escape in the filter box. The file's folder stays open with the file highlighted.
+- [x] **An empty Save keeps the token:** save a token, open **⚙️** again, and press **Save** with the box empty. Nothing happens. **Remove** still removes it.
+- [x] **The token pop-up points to GitHub:** open `build/index.html?owner=pushme-pullyou&repo=no-such-repo`. The pop-up opens with the reason and "You can always read the files on GitHub itself", with a link.
 - [ ] **`?branch=`, after the release is live:** on the workshop page, add `?branch=main` and open `examples/html/sample-page.html`. It runs as a copy; without `?branch=` it is the published page.
