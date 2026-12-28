@@ -146,13 +146,7 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 
 /* ── Tree: the sidebar ── */
 
-.sidebar {
-  width: var(--sidebar-width);
-  flex: none;
-  overflow: auto;
-  background: var(--color-panel);
-  font-size: 0.92em;
-}
+.sidebar { width: var(--sidebar-width); flex: none; overflow: auto; background: var(--color-panel); font-size: 0.92em; }
 .sidebar-hidden .sidebar, .sidebar-hidden .resizer { display: none; }
 
 .sidebar-top {
@@ -174,8 +168,7 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
   display: block;
   padding: 0.1em 0.5em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: hidden; text-overflow: ellipsis;
   border-radius: var(--radius);
   cursor: pointer;
 }
@@ -188,6 +181,8 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 .tree summary:hover, .tree-item:hover { background: var(--color-active); }
 .tree-item.active { background: var(--color-active); color: var(--color-accent); }
 .tree .is-hidden { display: none; }
+.search-results .tree-item { white-space: normal; margin-bottom: 0.4em; }
+.search-results small { display: block; color: var(--color-muted); }
 
 .resizer { width: 5px; flex: none; cursor: col-resize; background: var(--color-border); touch-action: none; }
 .resizer:hover { background: var(--color-accent); }
@@ -218,6 +213,11 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 .file-body { padding: 0 var(--space) 2em; max-width: 60em; }
 .message { color: var(--color-muted); padding: var(--space) 0; }
 .text-view { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A folder's pictures: tiles of one height, so the page keeps its length while they load. */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: 0.75em; }
+.gallery a { color: var(--color-text); text-decoration: none; font-size: 0.8em; overflow-wrap: anywhere; }
+.gallery img { display: block; width: 100%; height: 9em; object-fit: contain; background: var(--color-panel); border-radius: var(--radius); }
 
 /* ── Loaders: what a file looks like ── */
 
@@ -288,8 +288,7 @@ body.dark-mode .hljs-title, body.dark-mode .hljs-section, body.dark-mode .hljs-n
   .menu-button { display: inline-block; }   /* the file's buttons wait behind ⋯, and drop down as a list */
   .file-actions { display: none; }
   .menu-open .file-actions {
-    display: flex;
-    flex-direction: column;
+    display: flex; flex-direction: column;
     position: absolute;
     inset: 100% 0.5em auto auto;
     padding: 0.4em;

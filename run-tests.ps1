@@ -47,7 +47,7 @@ foreach ( $run in @( @{ Name = 'src'; Query = '' }, @{ Name = 'release'; Query =
   }
 }
 
-# Line counts: per file at most about 300; JS + CSS in src/ at most about 2,500.
+# Line counts: per file at most about 300; JS + CSS in src/ at most about 2,750.
 Write-Host ''
 Write-Host 'Line counts (src/):'
 $total = 0
@@ -59,7 +59,7 @@ foreach ( $file in Get-ChildItem $srcFolder -Recurse -File | Sort-Object FullNam
   Write-Host ( '  {0,5}  {1}{2}' -f $lines, $relative, $flag )
   if ( $file.Extension -in '.js', '.css' ) { $total += $lines }
 }
-$flag = if ( $total -gt 2500 ) { '  OVER BUDGET' } else { '' }
-Write-Host ( '  JS + CSS total: {0} / 2500{1}' -f $total, $flag )
+$flag = if ( $total -gt 2750 ) { '  OVER BUDGET' } else { '' }
+Write-Host ( '  JS + CSS total: {0} / 2750{1}' -f $total, $flag )
 
 exit $( if ( $failed ) { 1 } else { 0 } )

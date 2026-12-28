@@ -64,7 +64,7 @@ What drives the rebuild:
 | 20 | **Classic scripts, inlined for release.** `src/index.html` loads plain `<script src>` files in order: shared globals, one namespace object per file. The assembler only inlines those tags (and the stylesheet) into the release file. There is no dev/production split. | The source runs straight from `file://` in any browser, with no flag. The assembler stays trivial. |
 | 21 | **State + events.** One `state` object with one writer per field (today's rule), plus a tiny `on` / `emit` that parts react to. | Views subscribe instead of being wired in by hand, which Hub and Gallery will need. |
 | 22 | **Libraries:** marked and DOMPurify load at startup. highlight.js, PDF, CSV and the rest load the first time a file needs them. All are pinned CDN versions. | Nearly every page shows a README; everything else stays off the startup path. |
-| 23 | **Size budget:** at most about 300 lines per source file, and about 2,500 lines for all of v1 (JS + CSS). Today it's about 6,000. | A student can read any file in one sitting, and the whole app in an afternoon. |
+| 23 | **Size budget:** at most about 300 lines per source file, and about 2,750 lines for all of v1 (JS + CSS). Today it's about 6,000. Raised from 2,500 on 2026-12-27, to make room for search and the gallery, each in a file of its own. | A student can read any file in one sitting, and the whole app in an afternoon. |
 | 24 | **One test page + a mock source:** `tests/index.html` loads `src/` directly, uses a homemade `test` / `assert`, and runs against `tests/mock-source.js` (§9). | Offline, no API quota, no framework. One place to look. |
 | 25 | **Agents verify with headless Chrome** (`--dump-dom`) and read the `PASS n / FAIL n` line. | The build prompt's stages can check themselves, with no installs. |
 | 26 | **Live GitHub tests on a separate smoke page**, run by hand before a release. | Real-world coverage without spending quota on every run. |
@@ -97,6 +97,8 @@ src/
     shell.js            header, footer, theme, A−/A+, About
     get.js              "Get TooToo for your repo": the pop-up and the file it builds (§6)
     tree.js             sidebar tree, filter, keyboard, resize / collapse
+    search.js           search inside the Markdown pages: reads them once, lists and marks matches
+    gallery.js          a folder's pictures as a page of thumbnails
     content.js          file header (breadcrumbs, actions) + hands the file to a loader
   loaders/
     index.js            extension → loader table; loads libraries on demand
@@ -216,7 +218,7 @@ Agreed 2026-11-21. Drawn from today's build (`pushme-pullyou-tootoo/README.md` f
 | | Standalone component preview pages | **Drop** |
 | | Config editor tool, header preview editor | **Drop for v1** (decision 15) |
 | **Views** | Browser | **v1** |
-| | Hub, Gallery | **Later**, the first views after v1 |
+| | Hub, Gallery | **Later**, the first views after v1. (A folder's pictures as a page, inside the Browser view, was built 2026-12-27: see "Gallery: a folder's pictures".) |
 
 ### Header
 
@@ -333,6 +335,56 @@ Settled 2026-12-27, from a review of the app on koudacheff.github.io (agenda 202
 - **The tab names a Markdown page by its own first `#` heading:** "Prince Sergei Vladimirovich Kudashev · Koudacheff", not the file name. Other types, a page with no such heading, and Raw keep the file name.
 - **A long word or web address wraps** in a Markdown page, so it can't make the page slide sideways on a phone.
 - **On a narrow screen (700px or less) the file's buttons wait behind one ⋯ button** at the end of the bar, so the bar takes one line, not three. ⋯ drops Raw, Copy, New tab and Download down as a list. Choosing one shuts the list (Copy stays long enough to say "Copied"); so does ⋯ again, a tap elsewhere, or opening another file. Wider screens show the buttons as before.
+
+### At GitHub's hourly limit: the last file list
+
+Settled 2026-12-27 (agenda 2026-12-25, job 3).
+
+- **The problem:** without a token GitHub allows one internet connection 60 requests an hour, and listing the files uses one or two of them. Past that, a reader got the token pop-up instead of the page.
+- **The rule:** each good listing is kept in the browser (`<storagePrefix>:tree:<owner>/<repo>:<branch asked for>`, with the branch it was listed from). When GitHub answers that the hourly limit is used up, with or without a token, TooToo uses the kept list and opens the page that was asked for. Files still load, because without a token they come from the raw address, which has no limit.
+- **Only for the limit.** A refused token, a private or missing repo, a missing branch and "too large" still say so. A reader who has never opened the repo in this browser has no kept list, and still gets the token pop-up.
+- **The kept list can be out of date**, and nothing on the page says so: files added since the last good visit are missing until the limit lifts.
+- **Branch:** one list is kept per branch asked for, and one for "no branch asked" (the default branch). A look at another branch with `?branch=` neither uses nor replaces the default branch's list.
+- **Size:** a list over about 500,000 characters is not kept, so one large repo can't fill the storage that every install on the same site shares.
+- **A setting that helps:** `branch` in the config block saves the request that asks for the default branch, so each visit uses one request, not two.
+
+### Search inside the pages
+
+Proposed and settled 2026-12-27 (agenda 2026-12-25, job 1); built the same day. Ships in the next release.
+
+- **The problem:** the filter box looks only at file names. On koudacheff.github.io "Rasputin" finds nothing, though six pages mention him. And the filter wants the words side by side: "Sergei Kudashev" finds one file, because "Vladimirovich" sits between the words in the others.
+- **Two steps, one box.** Typing filters file names, as today. Pressing Enter searches the text of the pages for the same words. The box says so: "Filter, or Enter to search".
+- **Words match separately, in both steps.** Every word must be there, in any order and anywhere: in the name for the filter, in the page for the search. Capitals don't count, and neither do accents ("Helene" finds "Hélène"). Hyphens and spaces still count as the same in file names.
+- **What is searched:** the Markdown files the tree shows. Hidden files and folders, and dated backups, are left out. The text searched is the Markdown as written, so a word inside a link's address also counts.
+- **The first search reads every page once**, six at a time, and the sidebar says how far it is: "Reading 120 of 340 pages…". The pages are kept until the tab closes, so every later search is immediate. Without a token the pages come from the raw address, which has no hourly limit. With a token each page is one request of the token's 5,000 an hour. A local folder is read from disk.
+- **No limit on the number of pages, for now.** Theo will try it on real repos first; a limit (1,000 Markdown files was proposed) comes back if a big repo makes the wait too long.
+- **Results** take the tree's place in the sidebar, under a line such as "6 pages mention Rasputin". Each result is the page's own first heading (the file name when it has none), then one line of the text around the first match, with the words in bold. Pages with the most matches come first; at most 50 are listed, with a line saying how many more there are.
+- **Opening a result** opens the page as usual, scrolled to the first place a searched word appears, clear of the bar, with the words marked on the page. The marks last until another page opens. The address is the page's ordinary address: the search is not part of it, so a shared link opens the page at the top.
+- **Leaving:** Escape, or emptying the box, brings the tree back as it was. Typing again goes back to filtering names.
+- **No match:** "No page mentions …", and the tree stays one Escape away.
+- **Where the code is:** `src/ui/search.js`, 153 lines. It listens to the filter box itself; `tree.js` changed only to match words separately.
+- **Tests:** on the mock source: words in any order; accents; the count line and the order; a result opens the page with the words marked; no match; Escape restores the tree.
+
+Decided 2026-12-27:
+
+- **Enter, not as you type,** so that nothing is downloaded until the reader asks.
+- **Only Markdown.** Text and HTML files could follow if they turn out to matter.
+- **The limit waits** for some trying out (above).
+
+### Gallery: a folder's pictures
+
+Proposed and built 2026-12-27 (agenda 2026-12-25, job 7). Ships in the next release. Theo tries it before it counts as settled.
+
+- **The problem:** koudacheff.github.io has about 200 pictures, and the tree shows them only as file names.
+- **Per folder.** A folder with two or more pictures right inside it gets a **🖼 Gallery** row, first in its list in the tree. Pictures in its subfolders belong to those folders' own galleries. The top level of the repo has no row.
+- **What it opens:** a page of thumbnails in the place of the file, A to Z, each with its file name under it, and a count above ("38 pictures"). A click on a thumbnail opens that picture as the tree would. Back returns to the gallery, at the place left.
+- **Which files:** the picture types the media loader shows (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO, SVG), and only those the tree shows: a hidden folder has no gallery.
+- **Its address** is the folder's path with a slash on the end, e.g. `#photos/`. It can be linked and bookmarked. The same address for a folder with no pictures says "Not found", as before.
+- **Loading:** a thumbnail is the picture itself, scaled down by the browser; there are no smaller copies. Each is fetched only when its tile comes near the screen, so a folder of 200 pictures doesn't fetch 200 at once. The tiles are all one height, so the page keeps its length while they load. Each picture shows whole inside its tile, not cropped to fill it: the gallery is for checking the pictures (Theo compared the two, 2026-12-27).
+- **The bar and the tab** say "🖼 Gallery" and "🖼 photos". Raw, Copy, New tab and Download are left out: a gallery is not a file.
+- **Not the Gallery view of decisions 5 and 9.** That is a whole-page view an install would choose in place of the Browser view, and it stays "Later". This is a page inside the Browser view.
+- **Code:** `src/ui/gallery.js` (49 lines); `tree.js` adds the row, `content.js` hands the page over.
+- **Tests:** on the mock: the row for the folder with two pictures and none elsewhere; the row is not counted as a file; the tiles; the bar and the tab; a picture is fetched only once near; a folder without pictures has no gallery.
 
 ### Get TooToo for your repo
 

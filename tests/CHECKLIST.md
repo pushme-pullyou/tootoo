@@ -111,3 +111,19 @@ Open `build/index.html?owner=pushme-pullyou&repo=tootoo` and choose Browse GitHu
 - [x] **An empty Save keeps the token:** save a token, open **⚙️** again, and press **Save** with the box empty. Nothing happens. **Remove** still removes it.
 - [x] **The token pop-up points to GitHub:** open `build/index.html?owner=pushme-pullyou&repo=no-such-repo`. The pop-up opens with the reason and "You can always read the files on GitHub itself", with a link.
 - [ ] **`?branch=`, after the release is live:** on the workshop page, add `?branch=main` and open `examples/html/sample-page.html`. It runs as a copy; without `?branch=` it is the published page.
+
+## Added in r11
+
+Open `build/index.html?owner=koudacheff&repo=koudacheff.github.io` and choose Browse GitHub. For the phone checks, use a phone once the release is live, or narrow the Chrome window to under 700px (or DevTools' phone view).
+
+- [x] **Search inside the pages:** the filter box reads "Filter, or Enter to search". Type `Rasputin` and press Enter. "Reading … pages…" counts up, then the tree gives way to a list of pages, each with its heading and a line of text with the word marked. A second search is immediate.
+- [x] **A result opens at the match:** click a result. The page opens scrolled to the first match, just below the bar, with the word marked. Escape in the filter box brings the tree back with its folders as they were.
+- [x] **Words in any order, no accents:** type `Sergei Kudashev` (no Enter): the names with "Vladimirovich" between show. A name with an accent is found without typing the accent.
+- [x] **A jump to a heading:** on a long page, click a link to a heading in the same page. The heading stops just below the bar, not under it.
+- [x] **Back returns to the place:** scroll well down a page, click a link to another page, then press the browser's Back. The first page comes back at the place you left, not at the top.
+- [x] **The tab names the page:** open a person's README. The browser tab shows the page's own heading and the site's name, not the file name. An image or CSV file still shows its file name.
+- [x] **Long addresses wrap:** on a narrow screen, open a page with a long web address in its text (Olga Paley's). The page doesn't slide sideways.
+- [x] **One button on a phone:** on a narrow screen, the file's bar shows **⋯** in place of Raw, Copy, New tab and Download. ⋯ drops them down as a list, readable in light and dark mode and not hidden behind the page. Choosing one, or tapping elsewhere, shuts the list. On a wide window the four buttons show as before.
+- [x] **Gallery:** a folder with two or more pictures has a **🖼 Gallery** row first in its list. It opens a page of thumbnails, each picture whole with its file name. Scroll down: the lower pictures appear as they come into view. Click one: the picture opens. Back returns to the gallery where you left it.
+- [x] **Gallery, the bar and the tab:** the bar reads "folder / 🖼 Gallery" with no file buttons, and the tab reads "🖼 folder". A folder with one picture or none has no Gallery row.
+- [ ] **The kept file list (optional, hard to stage):** it shows only when GitHub's 60 requests an hour are used up: the tree and the page still load, with no token pop-up. Tested with canned answers only.

@@ -13,7 +13,7 @@ const BrowserView = {
     <div class="app-body">
       <nav class="sidebar" aria-label="Files">
         <div class="sidebar-top">
-          <input class="tree-filter" type="search" placeholder="Filter files  ( / )" aria-label="Filter files">
+          <input class="tree-filter" type="search" placeholder="Filter, or Enter to search" title="Type to filter file names. Press Enter to search inside the pages. The / key comes here." aria-label="Filter file names, or press Enter to search inside the pages">
           <span class="tree-count"></span>
         </div>
         <div class="tree"></div>
@@ -47,6 +47,7 @@ const BrowserView = {
     BrowserView.unmounts = [
       Shell.mount( { header: find( '.app-header' ), footer: find( '.app-footer' ), panel: find( '.panel' ) } ),
       Tree.mount( element ),
+      Search.mount(),
       Content.mount( find( '.file-view' ) ),
       Update.mount( find( '.update-notice' ) ),
     ];

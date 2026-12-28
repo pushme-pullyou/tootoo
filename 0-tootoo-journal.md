@@ -1365,3 +1365,116 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
 * **Not tested by hand:** the test covers open and shut, not the look.
   The headless window is wider than 700px, so the narrow layout itself
   has not been seen.
+
+### The last file list, for GitHub's hourly limit (agenda 2026-12-25, job 3)
+
+* **What:** `github.js` keeps each good file list in the browser. When
+  GitHub says the hourly limit is used up, `listTree` returns the kept
+  list and the page asked for opens; no token pop-up.
+* **Only the limit:** `rate-limit` and `token-limit`. Every other error
+  is reported as before. A first-time reader has nothing kept.
+* **Chosen, not asked:** the kept list is a fallback only. It is not
+  shown first and refreshed after, because a second listing redraws
+  the tree and shuts its folders, and `tree.js` is at its cap.
+* **Not shown:** nothing tells the reader the list may be out of date.
+* **Where:** `github.js` (`treeKey`, `remember`, `remembered`,
+  `listTree`, `fetchTree`), one test in `test-sources.js`, SPEC §6
+  "At GitHub's hourly limit".
+* **Not tested against real GitHub:** canned answers only.
+
+### Budget raised to 2,750; search proposed
+
+* **Budget:** Theo raised the total from 2,500 to 2,750 lines of JS +
+  CSS, for search and the gallery, each in its own file. The 300 lines
+  per file stays. Changed in AGENTS.md, SPEC.md (decision 23),
+  README.md and `run-tests.ps1`.
+* **Search (agenda 2026-12-25, job 1):** a proposal is in SPEC §6,
+  "Search inside the pages". Not settled, not built: Theo reads it
+  first. Three points are left open there.
+* **Checked:** nothing run; no source changed, only the two numbers in
+  `run-tests.ps1`.
+
+### Search inside the pages built (agenda 2026-12-25, job 1)
+
+* **Decided by Theo:** Enter starts the search; Markdown only; no
+  page limit until it has been tried on real repos.
+* **What:** Enter in the filter box reads every Markdown page the tree
+  shows, once, six at a time, and lists the pages holding all the
+  words: heading, a line around the first match, most matches first,
+  50 at most. A result opens its page with the words marked, scrolled
+  to the first. Escape, or typing again, brings the tree back.
+* **Name filter too:** words now match one by one in any order, and
+  accents don't count, so "Sergei Kudashev" finds the names with
+  "Vladimirovich" between.
+* **Where:** new `src/ui/search.js` (153 lines); one line each in
+  `tree.js`, `browser.js`, `src/index.html`, `tests/index.html`; two
+  rules in `styles.css` (still 300, two older rules joined up); two
+  tests; SPEC §6 "Search inside the pages", now settled.
+* **Checked:** `src PASS 107 / FAIL 0`, `release PASS 111 / FAIL 0`;
+  2,577 of 2,750.
+* **Not tried on a real repo:** only the mock's handful of pages. The
+  wait on koudacheff's pages, the look of the results and the marks,
+  and a phone are all unseen.
+
+### Gallery: a folder's pictures (agenda 2026-12-25, job 7)
+
+* **Decided:** Theo said "do the gallery" after my proposal: per
+  folder, opened from a 🖼 Gallery row in the tree. The details below
+  are mine; he tries it before it counts as settled.
+* **What:** a folder with two or more pictures gets a 🖼 Gallery row,
+  first in its list. It opens a page of thumbnails with file names;
+  a click opens the picture; Back returns to the place left.
+* **Address:** the folder's path plus a slash, `#photos/`.
+* **Loading:** thumbnails are the pictures themselves, fetched only as
+  their tiles come near the screen.
+* **Not the Gallery view** of decisions 5 and 9: that stays "Later".
+* **Where:** new `src/ui/gallery.js` (49 lines); `tree.js` (the row,
+  and the file count leaves it out); `content.js` (hands the page
+  over, names the bar, hides the file buttons); three rules in
+  `styles.css` (299: the `.sidebar` rule went onto one line); one
+  test; SPEC §6 "Gallery: a folder's pictures".
+* **Checked:** `src PASS 108 / FAIL 0`, `release PASS 112 / FAIL 0`;
+  2,628 of 2,750.
+* **Not seen:** the page itself. The test checks what is on it, not
+  how it looks, and the lazy loading was tested by calling it, not by
+  scrolling. Not tried on koudacheff's 200 pictures or with a token.
+* **Whole, not cropped** (Theo, same day): each thumbnail shows the
+  whole picture inside its tile. The gallery is for checking pictures.
+* **Cropped again** (Theo, same day): put back so he can compare the
+  two. Whole or cropped is still open.
+* **Whole it is** (Theo, same day, after comparing): settled.
+
+### Review before r11
+
+* **Read:** everything in `src/` changed since r10, plus the two new
+  files.
+* **Fixed:** the kept file list had one slot per repo, so a visit with
+  `?branch=` replaced it, and at the limit a reader who asked for no
+  branch could be shown that other branch. Now one list per branch
+  asked for. Test extended; SPEC corrected.
+* **Left for Theo:** the filter box doesn't say Enter searches the
+  pages; arrow keys moving down a folder now land on 🖼 Gallery first
+  and open it; with a token, each gallery thumbnail and each page read
+  by search is one request.
+* **Not verified:** SPEC says GitHub's raw address has no hourly limit.
+  It is not counted against the 60 an hour, but whether it throttles
+  heavy use was not checked.
+* **The box says so** (Theo): the filter's placeholder is now "Filter,
+  or Enter to search"; the `/` key hint moved to its tooltip.
+* **CHECKLIST:** "Added in r11" written: eleven hand checks.
+
+### r11 built (2026-12-27 19:43)
+
+* **In it:** search inside the pages; the word-by-word name filter;
+  the folder gallery; heading jumps and Back; tab titles; wrapping;
+  the phone menu; the kept file list; the per-branch fix from the
+  review.
+* **Gate:** suites `src PASS 108 / FAIL 0`, `release PASS 112 / FAIL 0`;
+  `tests/live.html` `PASS 5 / FAIL 0`; Theo: "checks pass". Ten of the
+  eleven r11 boxes ticked; the optional kept-file-list box is left
+  open, as it can't be staged by hand.
+* **Written:** `releases/r11/index.html` (134,630 bytes, stamped r11),
+  `releases/latest.json`, README changelog.
+* **Installs:** all 29 stay on r10 until `update`.
+* **Agenda updated:** a 2026-12-27 section with what is left, and a
+  "Done in r11" line under each finished job of 2026-12-25.

@@ -97,13 +97,23 @@ javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean
 
 ## Test it
 
-* `pwsh -File run-tests.ps1` builds, then runs the suite in headless Chrome twice: on `src/`, and inside `build/index.html`. Each run prints `PASS n / FAIL n`, followed by line counts against the 2,500-line budget. The CDN libraries need the network.
+* `pwsh -File run-tests.ps1` builds, then runs the suite in headless Chrome twice: on `src/`, and inside `build/index.html`. Each run prints `PASS n / FAIL n`, followed by line counts against the 2,750-line budget. The CDN libraries need the network.
 * Or open [tests/index.html](tests/index.html) (`?release=1` for the build) in Chrome.
 * Before a release: [tests/live.html](tests/live.html) against the real GitHub API, and [tests/CHECKLIST.md](tests/CHECKLIST.md) by hand.
 
 ## Changelog
 
 ### 2026-12-27
+
+* **r11:** search inside the pages, a gallery for picture folders, and reader fixes from a review of the app on koudacheff.github.io.
+* **Search inside the pages:** type words in the filter box and press Enter. TooToo reads the Markdown pages once and lists those that hold all the words, each with a line of text around the match. A result opens its page at the match, with the words marked. Escape brings the file list back.
+* **The filter matches words one by one,** in any order, whatever the capitals or accents: "Sergei Kudashev" finds "Sergei-Vladimirovich-Kudashev".
+* **Gallery:** a folder with two or more pictures gets a 🖼 Gallery row, which opens a page of thumbnails. Pictures load as they scroll into view.
+* **A jump to a heading** stops just below the bar, and the browser's Back returns to the place you left.
+* **The tab names a Markdown page by its own heading,** not its file name.
+* **Phones:** Raw, Copy, New tab and Download wait behind one ⋯ button, and long web addresses wrap.
+* **At GitHub's hourly limit** a returning reader gets the last file list and the page asked for, not a request for a token.
+* With a saved token, each page read by search and each gallery thumbnail is one request of the token's 5,000 an hour.
 
 * **r10:** six fixes from a review of the source.
 * **An SVG in a new tab is only a picture:** a copy of an SVG no longer opens on its own, where a script inside it could run as the site and read the saved GitHub token. The tab holds it in an `<img>`.

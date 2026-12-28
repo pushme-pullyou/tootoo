@@ -79,8 +79,37 @@ const GitHub = {
 
   // ── The four functions ──
 
-  // The whole tree in one call. An empty branch is first set to the repo's default branch.
+  // The last good file list is kept in this browser. When GitHub's hourly limit is used up, the reader
+  // gets that list (files come from raw, which has no limit) and not a request for a token.
+  // One list per branch asked for ('' = the default branch), so a look at another branch can't replace it.
+  treeKey: ( asked ) => `${ CONFIG.storagePrefix }:tree:${ GitHub.repoName() }:${ asked }`,
+
+  remember: ( tree, asked ) => {
+    const text = JSON.stringify( { branch: state.branch, tree } );
+    try { if ( text.length < 500000 ) { GitHub.storage().setItem( GitHub.treeKey( asked ), text ); } } catch ( error ) { /* blocked or full: nothing kept */ }
+  },
+
+  // The kept list for the branch asked for: { branch, tree }, or null.
+  remembered: ( asked ) => {
+    try { return JSON.parse( GitHub.storage().getItem( GitHub.treeKey( asked ) ) ); } catch ( error ) { return null; }
+  },
+
   listTree: async () => {
+    const asked = state.branch;
+    try {
+      const tree = await GitHub.fetchTree();
+      GitHub.remember( tree, asked );
+      return tree;
+    } catch ( error ) {
+      const kept = [ 'rate-limit', 'token-limit' ].includes( error.kind ) && GitHub.remembered( asked );
+      if ( ! kept ) { throw error; }
+      state.branch = kept.branch;
+      return kept.tree;
+    }
+  },
+
+  // The whole tree in one call. An empty branch is first set to the repo's default branch.
+  fetchTree: async () => {
     const detail = { repo: GitHub.repoName(), branch: state.branch };
     try {
       if ( ! state.branch ) { state.branch = ( await GitHub.api() ).default_branch; }

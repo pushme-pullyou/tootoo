@@ -119,7 +119,7 @@ const Tree = {
     const path = Shell.escape( node.path );
     if ( node.type === 'folder' ) {
       const blog = node.mode === 'blog' ? ` data-blog data-latest="${ Shell.escape( Tree.latestPost( node ) ) }"` : '';
-      return `<details data-path="${ path }"${ blog }><summary class="tree-folder">📁 ${ Tree.label( node.name ) }</summary>${ Tree.html( node.children ) }</details>`;
+      return `<details data-path="${ path }"${ blog }><summary class="tree-folder">📁 ${ Tree.label( node.name ) }</summary>${ Gallery.rowFor( node ) }${ Tree.html( node.children ) }</details>`;
     }
     const readme = Tree.readme.test( node.name ) ? ' readme' : '';
     return `<a class="tree-item${ readme }" href="#${ Shell.escape( Router.encodePath( node.path ) ) }" data-path="${ path }">${ Tree.iconFor( node.name ) } ${ Tree.label( node.name ) }</a>`;
@@ -127,7 +127,7 @@ const Tree = {
 
   render: () => {
     Tree.el.tree.innerHTML = Tree.html( Tree.build( state.tree ) );
-    Tree.files = Tree.el.tree.querySelectorAll( '.tree-item' ).length;
+    Tree.files = Tree.el.tree.querySelectorAll( '.tree-item:not(.gallery-row)' ).length;
     Tree.openBefore = null;
     Tree.runFilter();
   },
@@ -160,10 +160,10 @@ const Tree = {
     if ( target ) { Tree.go( target ); }
   },
 
-  // ── Filter: matches file names; hyphens and spaces count as the same ──
+  // ── Filter: matches file names, word by word in any order; hyphens and spaces count as the same ──
 
   normalize: ( text ) => text.toLowerCase().replace( /[-\s]+/g, ' ' ).trim(),
-  matches: ( name, query ) => Tree.normalize( name ).includes( Tree.normalize( query ) ),
+  matches: ( name, query ) => Search.hasAll( name, Search.words( query ) ),
 
   runFilter: () => {
     const { tree, filter, count } = Tree.el;

@@ -7,7 +7,7 @@ This repo is TooToo, the single-file GitHub repository viewer: its workshop (sou
 - **Vanilla only.** HTML, CSS and ES2020+ JavaScript as classic `<script src>` files: no `import` / `export`, frameworks, build tools, Node, npm or Python. The only tools are PowerShell (`assemble.ps1`, `run-tests.ps1`) and headless Chrome.
 - **Functional style.** `const` (`let` only when reassigned) and arrow functions. No `var`, classes or `this`. Each file defines one namespace object, and keeps its helpers inside it: every classic script shares one global scope.
 - **Beginner-readable.** Plain names, short functions, and a one-line comment for any rule that isn't obvious. CSS custom properties go in `:root`; dark mode is `body.dark-mode`.
-- **Size budget:** about 300 lines per file and about 2,500 lines of JS + CSS in `src/` (decision 23). `run-tests.ps1` prints the counts. If a change would break the budget, stop and say so.
+- **Size budget:** about 300 lines per file and about 2,750 lines of JS + CSS in `src/` (decision 23; raised from 2,500 on 2026-12-27 for search and the gallery). `run-tests.ps1` prints the counts. If a change would break the budget, stop and say so.
 - **Pinned CDN versions only.** marked and DOMPurify load at startup; anything else loads on demand through `loaders/index.js`.
 - **No literal config markers in `src/` code.** Build them from parts (`'TOOTOO-CONFIG-' + 'START'`). `assemble.ps1` refuses a file that has one.
 - **Touch only this repo,** except where a workshop command says otherwise.

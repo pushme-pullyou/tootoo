@@ -191,6 +191,29 @@ test( 'github: with a token, a 403 is a refused token unless the limit is used u
   assertEqual( ( await errorFrom( GitHub.listTree() ) ).kind, 'token-limit' );
 }, 'abc' ) );
 
+test( 'github: at the hourly limit, the last file list is used (agenda 2026-12-25, job 3)', async () => {
+  let limited = false;
+  const answer = ( body ) => () => ( limited ? canned( 403 ) : canned( 200, body ) )();
+  await withFakeGitHub( [
+    [ repoRoute, answer( { default_branch: 'main' } ) ],
+    [ treeRoute, answer( { truncated: false, tree: [ { path: 'a.md', type: 'blob', size: 3 } ] } ) ],
+  ], async () => {
+    const tree = await GitHub.listTree();
+    limited = true;
+    state.branch = '';
+    assertEqual( await GitHub.listTree(), tree, 'the list kept from the last good visit:' );
+    assertEqual( state.branch, 'main', 'and its branch, so files can be read:' );
+    state.branch = 'draft';
+    assertEqual( ( await errorFrom( GitHub.listTree() ) ).kind, 'rate-limit', 'another branch has no kept list:' );
+    limited = false;
+    await GitHub.listTree();   // a look at the draft branch, while GitHub answers
+    limited = true;
+    state.branch = '';
+    await GitHub.listTree();
+    assertEqual( state.branch, 'main', 'and looking at another branch leaves the default branch\'s list alone:' );
+  } );
+} );
+
 test( 'github: a missing branch in a readable repo says so', () => withFakeGitHub( [
   [ treeRoute, canned( 404 ) ], [ repoRoute, canned( 200, { default_branch: 'main' } ) ],
 ], async () => {

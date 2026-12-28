@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TooToo dev, built 2026-12-27 18:20. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
+<!-- TooToo dev, built 2026-12-27 19:43. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +7,7 @@
 <title>TooToo</title>
 <meta name="description" content="Content brought to you by TooToo, the single-file GitHub repository viewer.">
 <meta name="tootoo-release" content="dev">
-<meta name="tootoo-built" content="2026-12-27 18:20">
+<meta name="tootoo-built" content="2026-12-27 19:43">
 
 <!-- TOOTOO-CONFIG-START: your settings. Updates carry this block forward unchanged. -->
 <script>
@@ -198,13 +198,7 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 
 /* ── Tree: the sidebar ── */
 
-.sidebar {
-  width: var(--sidebar-width);
-  flex: none;
-  overflow: auto;
-  background: var(--color-panel);
-  font-size: 0.92em;
-}
+.sidebar { width: var(--sidebar-width); flex: none; overflow: auto; background: var(--color-panel); font-size: 0.92em; }
 .sidebar-hidden .sidebar, .sidebar-hidden .resizer { display: none; }
 
 .sidebar-top {
@@ -226,8 +220,7 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
   display: block;
   padding: 0.1em 0.5em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: hidden; text-overflow: ellipsis;
   border-radius: var(--radius);
   cursor: pointer;
 }
@@ -240,6 +233,8 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 .tree summary:hover, .tree-item:hover { background: var(--color-active); }
 .tree-item.active { background: var(--color-active); color: var(--color-accent); }
 .tree .is-hidden { display: none; }
+.search-results .tree-item { white-space: normal; margin-bottom: 0.4em; }
+.search-results small { display: block; color: var(--color-muted); }
 
 .resizer { width: 5px; flex: none; cursor: col-resize; background: var(--color-border); touch-action: none; }
 .resizer:hover { background: var(--color-accent); }
@@ -270,6 +265,11 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 .file-body { padding: 0 var(--space) 2em; max-width: 60em; }
 .message { color: var(--color-muted); padding: var(--space) 0; }
 .text-view { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A folder's pictures: tiles of one height, so the page keeps its length while they load. */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: 0.75em; }
+.gallery a { color: var(--color-text); text-decoration: none; font-size: 0.8em; overflow-wrap: anywhere; }
+.gallery img { display: block; width: 100%; height: 9em; object-fit: contain; background: var(--color-panel); border-radius: var(--radius); }
 
 /* ── Loaders: what a file looks like ── */
 
@@ -340,8 +340,7 @@ body.dark-mode .hljs-title, body.dark-mode .hljs-section, body.dark-mode .hljs-n
   .menu-button { display: inline-block; }   /* the file's buttons wait behind ⋯, and drop down as a list */
   .file-actions { display: none; }
   .menu-open .file-actions {
-    display: flex;
-    flex-direction: column;
+    display: flex; flex-direction: column;
     position: absolute;
     inset: 100% 0.5em auto auto;
     padding: 0.4em;
@@ -795,8 +794,37 @@ const GitHub = {
 
   // ── The four functions ──
 
-  // The whole tree in one call. An empty branch is first set to the repo's default branch.
+  // The last good file list is kept in this browser. When GitHub's hourly limit is used up, the reader
+  // gets that list (files come from raw, which has no limit) and not a request for a token.
+  // One list per branch asked for ('' = the default branch), so a look at another branch can't replace it.
+  treeKey: ( asked ) => `${ CONFIG.storagePrefix }:tree:${ GitHub.repoName() }:${ asked }`,
+
+  remember: ( tree, asked ) => {
+    const text = JSON.stringify( { branch: state.branch, tree } );
+    try { if ( text.length < 500000 ) { GitHub.storage().setItem( GitHub.treeKey( asked ), text ); } } catch ( error ) { /* blocked or full: nothing kept */ }
+  },
+
+  // The kept list for the branch asked for: { branch, tree }, or null.
+  remembered: ( asked ) => {
+    try { return JSON.parse( GitHub.storage().getItem( GitHub.treeKey( asked ) ) ); } catch ( error ) { return null; }
+  },
+
   listTree: async () => {
+    const asked = state.branch;
+    try {
+      const tree = await GitHub.fetchTree();
+      GitHub.remember( tree, asked );
+      return tree;
+    } catch ( error ) {
+      const kept = [ 'rate-limit', 'token-limit' ].includes( error.kind ) && GitHub.remembered( asked );
+      if ( ! kept ) { throw error; }
+      state.branch = kept.branch;
+      return kept.tree;
+    }
+  },
+
+  // The whole tree in one call. An empty branch is first set to the repo's default branch.
+  fetchTree: async () => {
     const detail = { repo: GitHub.repoName(), branch: state.branch };
     try {
       if ( ! state.branch ) { state.branch = ( await GitHub.api() ).default_branch; }
@@ -1994,7 +2022,7 @@ const Tree = {
     const path = Shell.escape( node.path );
     if ( node.type === 'folder' ) {
       const blog = node.mode === 'blog' ? ` data-blog data-latest="${ Shell.escape( Tree.latestPost( node ) ) }"` : '';
-      return `<details data-path="${ path }"${ blog }><summary class="tree-folder">📁 ${ Tree.label( node.name ) }</summary>${ Tree.html( node.children ) }</details>`;
+      return `<details data-path="${ path }"${ blog }><summary class="tree-folder">📁 ${ Tree.label( node.name ) }</summary>${ Gallery.rowFor( node ) }${ Tree.html( node.children ) }</details>`;
     }
     const readme = Tree.readme.test( node.name ) ? ' readme' : '';
     return `<a class="tree-item${ readme }" href="#${ Shell.escape( Router.encodePath( node.path ) ) }" data-path="${ path }">${ Tree.iconFor( node.name ) } ${ Tree.label( node.name ) }</a>`;
@@ -2002,7 +2030,7 @@ const Tree = {
 
   render: () => {
     Tree.el.tree.innerHTML = Tree.html( Tree.build( state.tree ) );
-    Tree.files = Tree.el.tree.querySelectorAll( '.tree-item' ).length;
+    Tree.files = Tree.el.tree.querySelectorAll( '.tree-item:not(.gallery-row)' ).length;
     Tree.openBefore = null;
     Tree.runFilter();
   },
@@ -2035,10 +2063,10 @@ const Tree = {
     if ( target ) { Tree.go( target ); }
   },
 
-  // ── Filter: matches file names; hyphens and spaces count as the same ──
+  // ── Filter: matches file names, word by word in any order; hyphens and spaces count as the same ──
 
   normalize: ( text ) => text.toLowerCase().replace( /[-\s]+/g, ' ' ).trim(),
-  matches: ( name, query ) => Tree.normalize( name ).includes( Tree.normalize( query ) ),
+  matches: ( name, query ) => Search.hasAll( name, Search.words( query ) ),
 
   runFilter: () => {
     const { tree, filter, count } = Tree.el;
@@ -2167,8 +2195,214 @@ const Tree = {
 
 };
 </script>
+<script>/* src/ui/search.js */
+// search.js: search inside the Markdown pages (SPEC.md §6). Enter in the filter box reads every
+// Markdown page the tree shows, once, and lists the pages that hold all the words. The list takes
+// the tree's place; a result opens its page at the first match, with the words marked.
+
+const Search = {
+
+  pages: new Map(),   // path → text, kept until the tab closes or another file list loads
+  ticket: 0,          // counts searches, so a slow one can't replace a newer one
+  target: null,       // { path, words }: the result just chosen, marked once its page is drawn
+
+  // Capitals and accents don't count. The length stays the same, so a place in the folded
+  // text is the same place in the text itself.
+  fold: ( text ) => {
+    const plain = text.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase();
+    return plain.length === text.length ? plain : text.toLowerCase();
+  },
+
+  // 'Sergei  Kudashev' → [ 'sergei', 'kudashev' ]. Hyphens split words too, as in file names.
+  words: ( query ) => Search.fold( query ).split( /[-\s]+/ ).filter( Boolean ),
+
+  hasAll: ( text, words ) => { const folded = Search.fold( text ); return words.every( ( word ) => folded.includes( word ) ); },
+
+  // Every place a word starts in the text: [ from, to ] pairs, in order, none inside another.
+  places: ( text, words ) => {
+    const folded = Search.fold( text );
+    const found = [];
+    words.forEach( ( word ) => {
+      for ( let at = folded.indexOf( word ); at !== -1; at = folded.indexOf( word, at + word.length ) ) { found.push( [ at, at + word.length ] ); }
+    } );
+    found.sort( ( a, b ) => a[ 0 ] - b[ 0 ] );
+    return found.filter( ( place, i ) => i === 0 || place[ 0 ] >= found[ i - 1 ][ 1 ] );
+  },
+
+  // The text as HTML, with each word inside <mark>.
+  markHtml: ( text, words ) => {
+    let at = 0;
+    const parts = Search.places( text, words ).map( ( [ from, to ] ) => {
+      const part = `${ Shell.escape( text.slice( at, from ) ) }<mark>${ Shell.escape( text.slice( from, to ) ) }</mark>`;
+      at = to;
+      return part;
+    } );
+    return parts.join( '' ) + Shell.escape( text.slice( at ) );
+  },
+
+  // One page's result, or null: its own first heading, how often the words appear, and the text around the first.
+  resultFor: ( path, text, words ) => {
+    if ( ! Search.hasAll( text, words ) ) { return null; }
+    const places = Search.places( text, words );
+    const from = Math.max( 0, places[ 0 ][ 0 ] - 40 );
+    const title = ( text.match( /^#\s+(.+?)\s*#*$/m ) || [] )[ 1 ] || path.split( '/' ).pop();
+    return { path, title, count: places.length, line: text.slice( from, from + 140 ).replace( /\s+/g, ' ' ) };
+  },
+
+  say: ( text ) => { Search.el.innerHTML = `<p class="tree-count">${ Shell.escape( text ) }</p>`; },
+
+  // Reads the pages not read yet, six at a time. A page that fails is left out, and tried again next time.
+  read: async ( paths, ticket ) => {
+    const todo = paths.filter( ( path ) => ! Search.pages.has( path ) );
+    const total = todo.length;
+    const worker = async () => {
+      while ( todo.length ) {
+        const path = todo.pop();
+        await state.source.readText( path ).then( ( text ) => Search.pages.set( path, text ), () => {} );
+        if ( ticket === Search.ticket ) { Search.say( `Reading ${ total - todo.length } of ${ total } pages…` ); }
+      }
+    };
+    await Promise.all( [ 1, 2, 3, 4, 5, 6 ].map( worker ) );
+  },
+
+  run: async ( query ) => {
+    const words = Search.words( query );
+    if ( ! words.length ) { return; }
+    Search.ticket += 1;
+    const ticket = Search.ticket;
+    const { tree, count } = Tree.el;
+    tree.hidden = true;
+    Search.el.hidden = false;
+    count.textContent = '';
+    const paths = [ ...tree.querySelectorAll( '.tree-item' ) ].map( ( item ) => item.dataset.path )
+      .filter( ( path ) => MarkdownLoader.extensions.includes( Loaders.extOf( path ) ) );
+    await Search.read( paths, ticket );
+    if ( ticket !== Search.ticket ) { return; }
+    const results = paths.map( ( path ) => Search.resultFor( path, Search.pages.get( path ) || '', words ) ).filter( Boolean )
+      .sort( ( a, b ) => b.count - a.count || a.path.localeCompare( b.path ) );
+    if ( ! results.length ) { Search.say( `No page mentions ${ query.trim() }` ); return; }
+    const more = results.length > 50 ? `<p class="tree-count">and ${ results.length - 50 } more</p>` : '';
+    Search.say( `${ results.length } page${ results.length === 1 ? ' mentions' : 's mention' } ${ query.trim() }` );
+    Search.el.insertAdjacentHTML( 'beforeend', results.slice( 0, 50 ).map( ( result ) => `
+      <a class="tree-item" href="#${ Shell.escape( Router.encodePath( result.path ) ) }" data-path="${ Shell.escape( result.path ) }" data-words="${ Shell.escape( words.join( ' ' ) ) }">
+        <strong>${ Shell.escape( result.title ) }</strong><small>… ${ Search.markHtml( result.line, words ) } …</small></a>` ).join( '' ) + more );
+  },
+
+  // Back to the tree, as it was.
+  close: () => {
+    if ( Search.el.hidden ) { return; }
+    Search.ticket += 1;
+    Search.el.hidden = true;
+    Tree.el.tree.hidden = false;
+    Tree.runFilter();
+  },
+
+  // A chosen result: its page is marked when it is drawn, or now if it is the page already open.
+  onPick: ( event ) => {
+    const link = event.target.closest( '.tree-item' );
+    if ( ! link ) { return; }
+    Search.target = { path: link.dataset.path, words: link.dataset.words.split( ' ' ) };
+    if ( link.dataset.path === state.currentPath ) { Search.showOnPage( { path: state.currentPath } ); }
+  },
+
+  // Marks the words on the open page and scrolls to the first, clear of the bar.
+  showOnPage: ( { path } ) => {
+    const { body, header } = Content.el;
+    body.querySelectorAll( 'mark.found' ).forEach( ( old ) => old.replaceWith( old.textContent ) );
+    const { words } = Search.target || {};
+    if ( ! words || Search.target.path !== path ) { return; }
+    Search.target = null;
+    const walker = document.createTreeWalker( body, NodeFilter.SHOW_TEXT );
+    const nodes = [];
+    while ( walker.nextNode() ) { if ( Search.places( walker.currentNode.data, words ).length ) { nodes.push( walker.currentNode ); } }
+    nodes.forEach( ( node ) => {
+      const holder = document.createElement( 'span' );
+      holder.innerHTML = Search.markHtml( node.data, words ).replace( /<mark>/g, '<mark class="found">' );
+      node.replaceWith( ...holder.childNodes );
+    } );
+    const first = body.querySelector( 'mark.found' );
+    if ( first ) { first.style.scrollMarginTop = `${ header.offsetHeight }px`; first.scrollIntoView(); }
+  },
+
+  onKey: ( event ) => {
+    if ( event.key === 'Enter' ) { Search.done = Search.run( Tree.el.filter.value ); }
+    if ( event.key === 'Escape' ) { Search.close(); }
+  },
+
+  forget: () => { Search.pages.clear(); Search.close(); },
+
+  // After Tree.mount: the results box goes right after the tree, and shares its looks.
+  mount: () => {
+    Search.el = document.createElement( 'div' );
+    Search.el.className = 'tree search-results';
+    Search.el.hidden = true;
+    Tree.el.tree.after( Search.el );
+    Search.el.addEventListener( 'click', Search.onPick );
+    Tree.el.filter.addEventListener( 'keydown', Search.onKey );
+    Tree.el.filter.addEventListener( 'input', Search.close );   // typing again filters names
+    Events.on( 'file-rendered', Search.showOnPage );
+    Events.on( 'tree-loaded', Search.forget );
+    return () => {
+      Events.off( 'file-rendered', Search.showOnPage );
+      Events.off( 'tree-loaded', Search.forget );
+    };
+  },
+
+};
+</script>
+<script>/* src/ui/gallery.js */
+// gallery.js: a folder's pictures as a page of thumbnails (SPEC.md §6).
+// Its address is the folder's path with a slash on the end: '#photos/'. The tree gives every
+// folder with two or more pictures a 🖼 Gallery row, and content.js draws the page through here.
+
+const Gallery = {
+
+  // Picture types: what the media loader shows, without sound and video.
+  isPicture: ( path ) => {
+    const ext = Loaders.extOf( path );
+    return MediaLoader.extensions.includes( ext ) && ! MediaLoader.audio.includes( ext ) && ! MediaLoader.video.includes( ext );
+  },
+
+  // 'photos/' is the gallery of the folder 'photos', when it holds a picture.
+  isGallery: ( path ) => path.endsWith( '/' ) && Gallery.picturesIn( path.slice( 0, -1 ) ).length > 0,
+  titleOf: ( path ) => ( Gallery.isGallery( path ) ? `🖼 ${ path.split( '/' ).slice( -2 )[ 0 ] }` : '' ),
+
+  // The pictures right inside a folder (not in its subfolders) that the tree shows, A to Z.
+  picturesIn: ( folder, items = state.tree || [] ) => items
+    .filter( ( item ) => item.type === 'file' && Gallery.isPicture( item.path ) && Tree.isVisible( item )
+      && item.path.split( '/' ).slice( 0, -1 ).join( '/' ) === folder )
+    .map( ( item ) => item.path )
+    .sort( ( a, b ) => a.localeCompare( b, undefined, { numeric: true } ) ),
+
+  // The tree's row for a folder's gallery, or '' when the folder (a tree node) has fewer than two pictures.
+  rowFor: ( node ) => ( node.children.filter( ( child ) => child.type !== 'folder' && Gallery.isPicture( child.path ) ).length < 2 ? ''
+    : `<a class="tree-item gallery-row" href="#${ Shell.escape( Router.encodePath( `${ node.path }/` ) ) }" data-path="${ Shell.escape( node.path ) }/">🖼 Gallery</a>` ),
+
+  // Draws the page. A picture is fetched only when its tile comes near the screen.
+  render: ( path, element ) => {
+    const pictures = Gallery.picturesIn( path.slice( 0, -1 ) );
+    if ( Gallery.watcher ) { Gallery.watcher.disconnect(); }
+    Gallery.watcher = new IntersectionObserver( Gallery.onNear, { root: Content.el.scroller, rootMargin: '400px' } );
+    const tile = ( picture ) => {
+      const name = Shell.escape( picture.split( '/' ).pop() );
+      return `<a href="#${ Shell.escape( Router.encodePath( picture ) ) }" title="${ name }"><img alt="" data-path="${ Shell.escape( picture ) }">${ name }</a>`;
+    };
+    element.innerHTML = `<p class="message">${ pictures.length } picture${ pictures.length === 1 ? '' : 's' }</p>
+      <div class="gallery">${ pictures.map( tile ).join( '' ) }</div>`;
+    element.querySelectorAll( '.gallery img' ).forEach( ( image ) => Gallery.watcher.observe( image ) );
+  },
+
+  onNear: ( entries ) => {
+    entries.filter( ( entry ) => entry.isIntersecting ).forEach( async ( { target } ) => {
+      Gallery.watcher.unobserve( target );
+      target.src = await Loaders.urlFor( state.source, target.dataset.path ).catch( () => '' );
+    } );
+  },
+
+};
+</script>
 <script>/* src/ui/content.js */
-// content.js: the open file. A header with breadcrumbs and actions (raw ↔ rendered, copy,
+// content.js: the open file, or a folder's gallery (gallery.js). A header with breadcrumbs and actions (raw ↔ rendered, copy,
 // new tab, download), then the file itself, drawn by Loaders.render.
 // Owns state.currentPath. Emits file-selected, then file-rendered.
 
@@ -2277,7 +2511,8 @@ const Content = {
 
   open: async ( requested, heading = '', top ) => {
     const path = Content.fileFor( requested );
-    const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
+    const gallery = Gallery.isGallery( path );   // 'photos/': the folder's pictures, drawn by gallery.js
+    const item = gallery ? { path } : ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
     if ( ! item ) {
       Content.showMessage( path ? `Not found: ${ path }` : 'No README here. Choose a file from the list.' );
       return;
@@ -2296,7 +2531,7 @@ const Content = {
     const file = Content.describe( item );
     const notice = ( text ) => { if ( ticket === Content.ticket ) { body.innerHTML = `<p class="message">${ Shell.escape( text ) }</p>`; } };
     try {
-      await Loaders.render( file, fresh, { raw: Content.isRaw( path ), notice } );
+      if ( gallery ) { Gallery.render( path, fresh ); } else { await Loaders.render( file, fresh, { raw: Content.isRaw( path ), notice } ); }
     } catch ( error ) {
       fresh.innerHTML = `<p class="message">Couldn't show ${ Shell.escape( path ) }: ${ Shell.escape( error.message ) }</p>`;
     }
@@ -2304,7 +2539,7 @@ const Content = {
     body.replaceChildren( ...fresh.childNodes );
     Content.scrollTo( heading, top );
     const h1 = body.querySelector( '.markdown-body h1' );   // a Markdown page's own heading names the tab
-    Events.emit( 'file-rendered', { path, title: h1 ? h1.textContent.trim() : '' } );
+    Events.emit( 'file-rendered', { path, title: h1 ? h1.textContent.trim() : Gallery.titleOf( path ) } );
   },
 
   // Keeps the address bar on the open file, without a new history entry or a hashchange.
@@ -2341,11 +2576,13 @@ const Content = {
       const readme = Tree.opensIn( parts.slice( 0, i + 1 ).join( '/' ) );
       return readme ? `<a href="#${ esc( Router.encodePath( readme ) ) }">${ esc( part ) }</a>` : `<span>${ esc( part ) }</span>`;
     } );
-    Content.el.crumbs.innerHTML = mark + [ ...folders, `<strong>${ esc( parts[ parts.length - 1 ] ) }</strong>` ].join( ' / ' );
+    Content.el.crumbs.innerHTML = mark + [ ...folders, `<strong>${ esc( parts[ parts.length - 1 ] || '🖼 Gallery' ) }</strong>` ].join( ' / ' );
     const { toggle } = Content.el;
     toggle.hidden = ! Loaders.canToggle( path );
     toggle.textContent = Content.isRaw( path ) ? '👁 Rendered' : '</> Raw';
     Content.el.header.querySelector( '[data-action=copy]' ).hidden = ! Loaders.isText( path );
+    // A gallery is not a file: nothing to copy, open or download.
+    [ '.file-actions', '.menu-button' ].forEach( ( part ) => { Content.el.header.querySelector( part ).style.display = Gallery.isGallery( path ) ? 'none' : ''; } );
     Content.setMenu( false );
     Content.el.header.hidden = false;
   },
@@ -2397,7 +2634,7 @@ const BrowserView = {
     <div class="app-body">
       <nav class="sidebar" aria-label="Files">
         <div class="sidebar-top">
-          <input class="tree-filter" type="search" placeholder="Filter files  ( / )" aria-label="Filter files">
+          <input class="tree-filter" type="search" placeholder="Filter, or Enter to search" title="Type to filter file names. Press Enter to search inside the pages. The / key comes here." aria-label="Filter file names, or press Enter to search inside the pages">
           <span class="tree-count"></span>
         </div>
         <div class="tree"></div>
@@ -2431,6 +2668,7 @@ const BrowserView = {
     BrowserView.unmounts = [
       Shell.mount( { header: find( '.app-header' ), footer: find( '.app-footer' ), panel: find( '.panel' ) } ),
       Tree.mount( element ),
+      Search.mount(),
       Content.mount( find( '.file-view' ) ),
       Update.mount( find( '.update-notice' ) ),
     ];

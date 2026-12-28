@@ -1,4 +1,4 @@
-// content.js: the open file. A header with breadcrumbs and actions (raw ↔ rendered, copy,
+// content.js: the open file, or a folder's gallery (gallery.js). A header with breadcrumbs and actions (raw ↔ rendered, copy,
 // new tab, download), then the file itself, drawn by Loaders.render.
 // Owns state.currentPath. Emits file-selected, then file-rendered.
 
@@ -107,7 +107,8 @@ const Content = {
 
   open: async ( requested, heading = '', top ) => {
     const path = Content.fileFor( requested );
-    const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
+    const gallery = Gallery.isGallery( path );   // 'photos/': the folder's pictures, drawn by gallery.js
+    const item = gallery ? { path } : ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
     if ( ! item ) {
       Content.showMessage( path ? `Not found: ${ path }` : 'No README here. Choose a file from the list.' );
       return;
@@ -126,7 +127,7 @@ const Content = {
     const file = Content.describe( item );
     const notice = ( text ) => { if ( ticket === Content.ticket ) { body.innerHTML = `<p class="message">${ Shell.escape( text ) }</p>`; } };
     try {
-      await Loaders.render( file, fresh, { raw: Content.isRaw( path ), notice } );
+      if ( gallery ) { Gallery.render( path, fresh ); } else { await Loaders.render( file, fresh, { raw: Content.isRaw( path ), notice } ); }
     } catch ( error ) {
       fresh.innerHTML = `<p class="message">Couldn't show ${ Shell.escape( path ) }: ${ Shell.escape( error.message ) }</p>`;
     }
@@ -134,7 +135,7 @@ const Content = {
     body.replaceChildren( ...fresh.childNodes );
     Content.scrollTo( heading, top );
     const h1 = body.querySelector( '.markdown-body h1' );   // a Markdown page's own heading names the tab
-    Events.emit( 'file-rendered', { path, title: h1 ? h1.textContent.trim() : '' } );
+    Events.emit( 'file-rendered', { path, title: h1 ? h1.textContent.trim() : Gallery.titleOf( path ) } );
   },
 
   // Keeps the address bar on the open file, without a new history entry or a hashchange.
@@ -171,11 +172,13 @@ const Content = {
       const readme = Tree.opensIn( parts.slice( 0, i + 1 ).join( '/' ) );
       return readme ? `<a href="#${ esc( Router.encodePath( readme ) ) }">${ esc( part ) }</a>` : `<span>${ esc( part ) }</span>`;
     } );
-    Content.el.crumbs.innerHTML = mark + [ ...folders, `<strong>${ esc( parts[ parts.length - 1 ] ) }</strong>` ].join( ' / ' );
+    Content.el.crumbs.innerHTML = mark + [ ...folders, `<strong>${ esc( parts[ parts.length - 1 ] || '🖼 Gallery' ) }</strong>` ].join( ' / ' );
     const { toggle } = Content.el;
     toggle.hidden = ! Loaders.canToggle( path );
     toggle.textContent = Content.isRaw( path ) ? '👁 Rendered' : '</> Raw';
     Content.el.header.querySelector( '[data-action=copy]' ).hidden = ! Loaders.isText( path );
+    // A gallery is not a file: nothing to copy, open or download.
+    [ '.file-actions', '.menu-button' ].forEach( ( part ) => { Content.el.header.querySelector( part ).style.display = Gallery.isGallery( path ) ? 'none' : ''; } );
     Content.setMenu( false );
     Content.el.header.hidden = false;
   },

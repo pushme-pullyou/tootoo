@@ -284,6 +284,65 @@ test( 'view: the ⋯ button opens and shuts the file\'s buttons (agenda 2026-12-
   view.done();
 } );
 
+test( 'search: words match one by one, whatever the capitals or accents (agenda 2026-12-25, job 1)', () => {
+  assert( Tree.matches( 'README-Sergei-Vladimirovich-Kudashev-1863-1933.md', 'Sergei Kudashev' ), 'a name with a word between the two' );
+  assert( Tree.matches( 'Hélène-Koudacheff.md', 'koudacheff helene' ), 'any order, no accents' );
+  assert( ! Tree.matches( 'Hélène-Koudacheff.md', 'helene rasputin' ), 'every word must be there' );
+  assertEqual( Search.markHtml( 'Chère Hélène & Co', [ 'helene' ] ), 'Chère <mark>Hélène</mark> &amp; Co', 'marked in the text as written:' );
+  const result = Search.resultFor( 'a/b.md', 'Intro\n\n# The   title #\n\nOne two one.', [ 'one' ] );
+  assertEqual( [ result.title, result.count ], [ 'The   title', 2 ], 'the page\'s own heading, and the count:' );
+} );
+
+test( 'view: Enter searches the pages, a result opens at the match, Escape restores the tree (agenda 2026-12-25, job 1)', async () => {
+  const view = await mountMock();
+  const filter = view.find( '.tree-filter' );
+  const results = view.find( '.search-results' );
+  const search = async ( query ) => {
+    filter.value = query;
+    filter.dispatchEvent( new Event( 'input' ) );
+    filter.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Enter' } ) );
+    await Search.done;
+  };
+  await search( 'docs' );
+  assertEqual( [ view.find( '.tree' ).hidden, results.hidden ], [ true, false ], 'the results take the tree\'s place:' );
+  assertEqual( results.querySelector( '.tree-count' ).textContent, '2 pages mention docs' );
+  assertEqual( [ ...results.querySelectorAll( '.tree-item' ) ].map( ( item ) => item.dataset.path ), [ 'docs/README.md', 'README.md' ], 'most matches first:' );
+  await search( 'INSTALL nothing' );
+  const link = results.querySelector( '.tree-item' );
+  assertEqual( [ link.dataset.path, link.querySelector( 'strong' ).textContent, link.querySelectorAll( 'mark' ).length ], [ 'docs/guide.md', 'Guide', 3 ], 'the heading and the marked line:' );
+  const drawn = new Promise( ( resolve ) => { const once = () => { Events.off( 'file-rendered', once ); resolve(); }; Events.on( 'file-rendered', once ); } );
+  link.click();
+  await drawn;
+  const marks = [ ...view.box.querySelectorAll( '.file-body mark.found' ) ].map( ( mark ) => mark.textContent );
+  assertEqual( [ state.currentPath, marks ], [ 'docs/guide.md', [ 'Install', 'Nothing', 'install' ] ], 'the page opens with the words marked:' );
+  await search( 'zebra' );
+  assertEqual( results.textContent.trim(), 'No page mentions zebra' );
+  filter.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape' } ) );
+  assertEqual( [ view.find( '.tree' ).hidden, results.hidden, view.find( '.tree-count' ).textContent ], [ false, true, '17 files' ], 'Escape brings the tree back:' );
+  view.done();
+} );
+
+test( 'view: a folder with pictures has a gallery (agenda 2026-12-25, job 7)', async () => {
+  const view = await mountMock();
+  const rows = [ ...view.box.querySelectorAll( '.gallery-row' ) ].map( ( row ) => row.dataset.path );
+  assertEqual( [ rows, view.find( '.tree-count' ).textContent ], [ [ 'media/' ], '17 files' ], 'one row, for the folder with two pictures, and not counted as a file:' );
+  await Content.open( 'media/' );
+  const tiles = [ ...view.box.querySelectorAll( '.gallery a' ) ];
+  assertEqual( tiles.map( ( tile ) => tile.getAttribute( 'href' ) ), [ '#media/logo.svg', '#media/pixel.png' ], 'the pictures, not the video:' );
+  assertEqual( [ view.find( '.breadcrumbs strong' ).textContent, document.title, view.find( '.file-actions' ).style.display ],
+    [ '🖼 Gallery', `🖼 media · ${ CONFIG.appName }`, 'none' ], 'the bar and the tab name it; no file buttons:' );
+  const image = tiles[ 1 ].querySelector( 'img' );
+  assertEqual( image.getAttribute( 'src' ), null, 'not fetched until it comes near:' );
+  Gallery.onNear( [ { isIntersecting: true, target: image } ] );
+  await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+  assert( image.src.startsWith( 'blob:' ), `fetched once near (${ image.src })` );
+  await Content.open( 'media/pixel.png' );
+  assertEqual( view.find( '.file-actions' ).style.display, '', 'a file has its buttons back:' );
+  await Content.open( 'docs/' );
+  assertEqual( view.find( '.file-body' ).textContent, 'Not found: docs/', 'a folder without pictures has none:' );
+  view.done();
+} );
+
 test( 'view: a missing file says so', async () => {
   const view = await mountMock();
   await Content.open( 'no/such.md' );
