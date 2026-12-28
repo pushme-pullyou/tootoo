@@ -12,7 +12,8 @@ test( 'assertThrows checks the error message', () => {
 if ( ! releaseMode ) {
   test( 'tests/index.html loads the same src/ scripts as src/index.html, in order', async () => {
     const html = await ( await fetch( '../src/index.html' ) ).text();
-    const inApp = [ ...html.matchAll( /<script src="(?!https?:|\/\/)([^"]+)"/g ) ].map( ( m ) => `../src/${ m[ 1 ] }` );
+    // lib/ holds the two startup libraries, which tests/index.html loads in its own <head>.
+    const inApp = [ ...html.matchAll( /<script src="(?!https?:|\/\/|lib\/)([^"]+)"/g ) ].map( ( m ) => `../src/${ m[ 1 ] }` );
     assertEqual( appScripts, inApp );
   } );
 }

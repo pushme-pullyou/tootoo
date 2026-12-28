@@ -105,6 +105,8 @@ javascript:(()=>{const[o,r,k,b,...p]=location.pathname.split('/').filter(Boolean
 
 ### 2026-12-27
 
+* **r12:** marked and DOMPurify, the two libraries every Markdown page needs, are now inside the file. Pages show even if the CDN they came from is gone or blocked. The file grows from about 135 KB to 195 KB. Other libraries (such as highlight.js) still load from the CDN the first time a file needs them.
+
 * **r11:** search inside the pages, a gallery for picture folders, and reader fixes from a review of the app on koudacheff.github.io.
 * **Search inside the pages:** type words in the filter box and press Enter. TooToo reads the Markdown pages once and lists those that hold all the words, each with a line of text around the match. A result opens its page at the match, with the words marked. Escape brings the file list back.
 * **The filter matches words one by one,** in any order, whatever the capitals or accents: "Sergei Kudashev" finds "Sergei-Vladimirovich-Kudashev".

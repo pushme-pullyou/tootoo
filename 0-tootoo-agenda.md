@@ -3,12 +3,12 @@
 
 ## 2026-12-27
 
-r11 is out. It does six of the seven jobs of 2026-12-25; each is marked below.
+r11 and r12 are out. r11 does six of the seven jobs of 2026-12-25, and r12 the small half of job 6; each is marked below.
 
 Still to do:
 
-* Update the 29 installs to r11: they stay on r10 until `update`
-* Job 6, both halves: copy marked and DOMPurify into the file; find out whether search engines see each page
+* Update the 29 installs to r12: they are on r11
+* Job 6, the large half: tested 2026-12-27. Search engines see one page per site, the start page; see the journal. To decide: write a plain HTML page per Markdown file plus a sitemap, turn Jekyll back on, or leave it. The small half (marked and DOMPurify copied into the file) is done in r12
 * Search: decide on a page limit after trying it on bigger repos (1,000 Markdown files was proposed)
 * Search: only Markdown for now; text and HTML files could follow
 * The kept file list is a fallback only. Showing it first and refreshing after would make return visits faster, but needs room in `tree.js`
@@ -57,7 +57,7 @@ Seven separate jobs. The first six come from a review of the app on koudacheff.g
 
 * Small: copy the two code libraries (marked and DOMPurify) into the file, so pages still show if the site they come from is gone
 * Large: help search engines see each page, because they probably see the whole site as one page (not tested)
-* **Not started**
+* **Small: done in r12. Large: tested 2026-12-27: they see only the start page. What to do about it is not decided**
 
 ### 7. Gallery view for images
 

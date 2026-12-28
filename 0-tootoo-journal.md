@@ -1495,3 +1495,65 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   on Google Drive today.
 * **Left alone:** an uncommitted `README.md` edit of Theo's in
   `koudacheff-github-io`.
+
+### marked and DOMPurify copied into the file (agenda 2026-12-25, job 6, the small half)
+
+* **What:** the two startup libraries are no longer fetched from
+  jsDelivr. Their published files are in `src/lib/` and
+  `assemble.ps1` inlines them like any other source file, so a
+  Markdown page shows even if the CDN is gone or blocked.
+* **Versions, unchanged:** marked 12.0.2 (35,479 bytes) and DOMPurify
+  3.4.1 (24,823 bytes), downloaded 2026-12-27 from the same jsDelivr
+  addresses the page used. Never edit them; a new version is a new
+  download. Their licence banners are kept.
+* **Cost:** the build grows from about 135 KB to 195 KB.
+* **Still from the CDN, on demand:** highlight.js and the other
+  libraries a file type needs.
+* **Where:** `src/lib/` (new), `src/index.html`, `tests/index.html`,
+  `tests/test-scaffold.js` (the script-list test skips `lib/`),
+  `run-tests.ps1` (`lib/` is listed but not counted in the budget),
+  AGENTS.md and SPEC.md (decision 22, §2, source layout).
+* **Checked:** `src PASS 108 / FAIL 0`, `release PASS 112 / FAIL 0`;
+  the build holds both libraries and has no jsDelivr tag for them.
+* **Not checked:** a page load with the network off.
+
+### Do search engines see each page? (agenda 2026-12-25, job 6, the large half)
+
+* **Answer: no. They see one page per site.** A web search limited to
+  koudacheff.github.io returned exactly one result:
+  `https://koudacheff.github.io/#README.md`, titled "README.md ·
+  Koudacheff", with the README's text. None of the other 260 Markdown
+  pages. The same search on theo-armour.github.io returned one TooToo
+  page per install, never a second page of an install.
+* **Why:** every page's address is the site's address plus `#path`.
+  Google's own guidance says Search generally doesn't support the part
+  after `#`: all of a site's pages are one address to it. It does run
+  the script, so it sees the start page with its README.
+* **Nothing else is there to find:** without scripts the page body is
+  empty; koudacheff has `.nojekyll`, so no Markdown file is turned
+  into an HTML page; there is no `sitemap.xml` or `robots.txt`.
+* **Limits of the test:** the search tool is not Google itself. Google
+  Search Console, or typing `site:koudacheff.github.io` into Google,
+  is the definitive check, and only Theo can do it.
+* **Ways out, none built:** (1) a script that writes one plain HTML
+  page per Markdown file plus a `sitemap.xml`, run before each push;
+  (2) turn Jekyll back on so GitHub makes the pages; (3) leave it:
+  the site is found through its start page only.
+* **Checked without the CDN** (same day): the dev page on the mock
+  source, opened headless with `cdn.jsdelivr.net` pointed at nothing,
+  still draws the README as Markdown.
+* **Search engines and the Archive:** Theo: cover it later. The
+  findings are above; the sitemap experiment and the archive.org
+  upload are not started.
+* **CHECKLIST:** "Added in r12" written: one hand check.
+
+### r12 built (2026-12-27 20:26)
+
+* **In it:** marked and DOMPurify inside the file. Nothing else.
+* **Gate:** suites `src PASS 108 / FAIL 0`, `release PASS 112 / FAIL 0`;
+  `tests/live.html` `PASS 5 / FAIL 0`; the dev page draws Markdown
+  with the CDN blocked. Theo: "go". The one r12 hand check is not
+  ticked: it was not done by hand on a real repo.
+* **Written:** `releases/r12/index.html` (194,855 bytes, stamped r12),
+  `releases/latest.json`, README changelog.
+* **Installs:** all 29 stay on r11 until `update`.

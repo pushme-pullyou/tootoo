@@ -1,0 +1,2717 @@
+<!doctype html>
+<!-- TooToo r12, built 2026-12-27 20:26. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TooToo</title>
+<meta name="description" content="Content brought to you by TooToo, the single-file GitHub repository viewer.">
+<meta name="tootoo-release" content="r12">
+<meta name="tootoo-built" content="2026-12-27 20:26">
+
+<!-- TOOTOO-CONFIG-START: your settings. Updates carry this block forward unchanged. -->
+<script>
+window.TOOTOO_CONFIG = {
+  // Settings go here, e.g. owner: 'theo-armour', repo: 'pages',
+  // The list: https://github.com/pushme-pullyou/tootoo#settings
+};
+</script>
+<!-- TOOTOO-CONFIG-END -->
+
+<script>/* src/lib/marked.min.js */
+/**
+ * marked v12.0.2 - a markdown parser
+ * Copyright (c) 2011-2024, Christopher Jeffrey. (MIT Licensed)
+ * https://github.com/markedjs/marked
+ */
+!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t((e="undefined"!=typeof globalThis?globalThis:e||self).marked={})}(this,(function(e){"use strict";function t(){return{async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null}}function n(t){e.defaults=t}e.defaults={async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null};const s=/[&<>"']/,r=new RegExp(s.source,"g"),i=/[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/,l=new RegExp(i.source,"g"),o={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"},a=e=>o[e];function c(e,t){if(t){if(s.test(e))return e.replace(r,a)}else if(i.test(e))return e.replace(l,a);return e}const h=/&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/gi;function p(e){return e.replace(h,((e,t)=>"colon"===(t=t.toLowerCase())?":":"#"===t.charAt(0)?"x"===t.charAt(1)?String.fromCharCode(parseInt(t.substring(2),16)):String.fromCharCode(+t.substring(1)):""))}const u=/(^|[^\[])\^/g;function k(e,t){let n="string"==typeof e?e:e.source;t=t||"";const s={replace:(e,t)=>{let r="string"==typeof t?t:t.source;return r=r.replace(u,"$1"),n=n.replace(e,r),s},getRegex:()=>new RegExp(n,t)};return s}function g(e){try{e=encodeURI(e).replace(/%25/g,"%")}catch(e){return null}return e}const f={exec:()=>null};function d(e,t){const n=e.replace(/\|/g,((e,t,n)=>{let s=!1,r=t;for(;--r>=0&&"\\"===n[r];)s=!s;return s?"|":" |"})).split(/ \|/);let s=0;if(n[0].trim()||n.shift(),n.length>0&&!n[n.length-1].trim()&&n.pop(),t)if(n.length>t)n.splice(t);else for(;n.length<t;)n.push("");for(;s<n.length;s++)n[s]=n[s].trim().replace(/\\\|/g,"|");return n}function x(e,t,n){const s=e.length;if(0===s)return"";let r=0;for(;r<s;){const i=e.charAt(s-r-1);if(i!==t||n){if(i===t||!n)break;r++}else r++}return e.slice(0,s-r)}function b(e,t,n,s){const r=t.href,i=t.title?c(t.title):null,l=e[1].replace(/\\([\[\]])/g,"$1");if("!"!==e[0].charAt(0)){s.state.inLink=!0;const e={type:"link",raw:n,href:r,title:i,text:l,tokens:s.inlineTokens(l)};return s.state.inLink=!1,e}return{type:"image",raw:n,href:r,title:i,text:c(l)}}class w{options;rules;lexer;constructor(t){this.options=t||e.defaults}space(e){const t=this.rules.block.newline.exec(e);if(t&&t[0].length>0)return{type:"space",raw:t[0]}}code(e){const t=this.rules.block.code.exec(e);if(t){const e=t[0].replace(/^ {1,4}/gm,"");return{type:"code",raw:t[0],codeBlockStyle:"indented",text:this.options.pedantic?e:x(e,"\n")}}}fences(e){const t=this.rules.block.fences.exec(e);if(t){const e=t[0],n=function(e,t){const n=e.match(/^(\s+)(?:```)/);if(null===n)return t;const s=n[1];return t.split("\n").map((e=>{const t=e.match(/^\s+/);if(null===t)return e;const[n]=t;return n.length>=s.length?e.slice(s.length):e})).join("\n")}(e,t[3]||"");return{type:"code",raw:e,lang:t[2]?t[2].trim().replace(this.rules.inline.anyPunctuation,"$1"):t[2],text:n}}}heading(e){const t=this.rules.block.heading.exec(e);if(t){let e=t[2].trim();if(/#$/.test(e)){const t=x(e,"#");this.options.pedantic?e=t.trim():t&&!/ $/.test(t)||(e=t.trim())}return{type:"heading",raw:t[0],depth:t[1].length,text:e,tokens:this.lexer.inline(e)}}}hr(e){const t=this.rules.block.hr.exec(e);if(t)return{type:"hr",raw:t[0]}}blockquote(e){const t=this.rules.block.blockquote.exec(e);if(t){let e=t[0].replace(/\n {0,3}((?:=+|-+) *)(?=\n|$)/g,"\n    $1");e=x(e.replace(/^ *>[ \t]?/gm,""),"\n");const n=this.lexer.state.top;this.lexer.state.top=!0;const s=this.lexer.blockTokens(e);return this.lexer.state.top=n,{type:"blockquote",raw:t[0],tokens:s,text:e}}}list(e){let t=this.rules.block.list.exec(e);if(t){let n=t[1].trim();const s=n.length>1,r={type:"list",raw:"",ordered:s,start:s?+n.slice(0,-1):"",loose:!1,items:[]};n=s?`\\d{1,9}\\${n.slice(-1)}`:`\\${n}`,this.options.pedantic&&(n=s?n:"[*+-]");const i=new RegExp(`^( {0,3}${n})((?:[\t ][^\\n]*)?(?:\\n|$))`);let l="",o="",a=!1;for(;e;){let n=!1;if(!(t=i.exec(e)))break;if(this.rules.block.hr.test(e))break;l=t[0],e=e.substring(l.length);let s=t[2].split("\n",1)[0].replace(/^\t+/,(e=>" ".repeat(3*e.length))),c=e.split("\n",1)[0],h=0;this.options.pedantic?(h=2,o=s.trimStart()):(h=t[2].search(/[^ ]/),h=h>4?1:h,o=s.slice(h),h+=t[1].length);let p=!1;if(!s&&/^ *$/.test(c)&&(l+=c+"\n",e=e.substring(c.length+1),n=!0),!n){const t=new RegExp(`^ {0,${Math.min(3,h-1)}}(?:[*+-]|\\d{1,9}[.)])((?:[ \t][^\\n]*)?(?:\\n|$))`),n=new RegExp(`^ {0,${Math.min(3,h-1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`),r=new RegExp(`^ {0,${Math.min(3,h-1)}}(?:\`\`\`|~~~)`),i=new RegExp(`^ {0,${Math.min(3,h-1)}}#`);for(;e;){const a=e.split("\n",1)[0];if(c=a,this.options.pedantic&&(c=c.replace(/^ {1,4}(?=( {4})*[^ ])/g,"  ")),r.test(c))break;if(i.test(c))break;if(t.test(c))break;if(n.test(e))break;if(c.search(/[^ ]/)>=h||!c.trim())o+="\n"+c.slice(h);else{if(p)break;if(s.search(/[^ ]/)>=4)break;if(r.test(s))break;if(i.test(s))break;if(n.test(s))break;o+="\n"+c}p||c.trim()||(p=!0),l+=a+"\n",e=e.substring(a.length+1),s=c.slice(h)}}r.loose||(a?r.loose=!0:/\n *\n *$/.test(l)&&(a=!0));let u,k=null;this.options.gfm&&(k=/^\[[ xX]\] /.exec(o),k&&(u="[ ] "!==k[0],o=o.replace(/^\[[ xX]\] +/,""))),r.items.push({type:"list_item",raw:l,task:!!k,checked:u,loose:!1,text:o,tokens:[]}),r.raw+=l}r.items[r.items.length-1].raw=l.trimEnd(),r.items[r.items.length-1].text=o.trimEnd(),r.raw=r.raw.trimEnd();for(let e=0;e<r.items.length;e++)if(this.lexer.state.top=!1,r.items[e].tokens=this.lexer.blockTokens(r.items[e].text,[]),!r.loose){const t=r.items[e].tokens.filter((e=>"space"===e.type)),n=t.length>0&&t.some((e=>/\n.*\n/.test(e.raw)));r.loose=n}if(r.loose)for(let e=0;e<r.items.length;e++)r.items[e].loose=!0;return r}}html(e){const t=this.rules.block.html.exec(e);if(t){return{type:"html",block:!0,raw:t[0],pre:"pre"===t[1]||"script"===t[1]||"style"===t[1],text:t[0]}}}def(e){const t=this.rules.block.def.exec(e);if(t){const e=t[1].toLowerCase().replace(/\s+/g," "),n=t[2]?t[2].replace(/^<(.*)>$/,"$1").replace(this.rules.inline.anyPunctuation,"$1"):"",s=t[3]?t[3].substring(1,t[3].length-1).replace(this.rules.inline.anyPunctuation,"$1"):t[3];return{type:"def",tag:e,raw:t[0],href:n,title:s}}}table(e){const t=this.rules.block.table.exec(e);if(!t)return;if(!/[:|]/.test(t[2]))return;const n=d(t[1]),s=t[2].replace(/^\||\| *$/g,"").split("|"),r=t[3]&&t[3].trim()?t[3].replace(/\n[ \t]*$/,"").split("\n"):[],i={type:"table",raw:t[0],header:[],align:[],rows:[]};if(n.length===s.length){for(const e of s)/^ *-+: *$/.test(e)?i.align.push("right"):/^ *:-+: *$/.test(e)?i.align.push("center"):/^ *:-+ *$/.test(e)?i.align.push("left"):i.align.push(null);for(const e of n)i.header.push({text:e,tokens:this.lexer.inline(e)});for(const e of r)i.rows.push(d(e,i.header.length).map((e=>({text:e,tokens:this.lexer.inline(e)}))));return i}}lheading(e){const t=this.rules.block.lheading.exec(e);if(t)return{type:"heading",raw:t[0],depth:"="===t[2].charAt(0)?1:2,text:t[1],tokens:this.lexer.inline(t[1])}}paragraph(e){const t=this.rules.block.paragraph.exec(e);if(t){const e="\n"===t[1].charAt(t[1].length-1)?t[1].slice(0,-1):t[1];return{type:"paragraph",raw:t[0],text:e,tokens:this.lexer.inline(e)}}}text(e){const t=this.rules.block.text.exec(e);if(t)return{type:"text",raw:t[0],text:t[0],tokens:this.lexer.inline(t[0])}}escape(e){const t=this.rules.inline.escape.exec(e);if(t)return{type:"escape",raw:t[0],text:c(t[1])}}tag(e){const t=this.rules.inline.tag.exec(e);if(t)return!this.lexer.state.inLink&&/^<a /i.test(t[0])?this.lexer.state.inLink=!0:this.lexer.state.inLink&&/^<\/a>/i.test(t[0])&&(this.lexer.state.inLink=!1),!this.lexer.state.inRawBlock&&/^<(pre|code|kbd|script)(\s|>)/i.test(t[0])?this.lexer.state.inRawBlock=!0:this.lexer.state.inRawBlock&&/^<\/(pre|code|kbd|script)(\s|>)/i.test(t[0])&&(this.lexer.state.inRawBlock=!1),{type:"html",raw:t[0],inLink:this.lexer.state.inLink,inRawBlock:this.lexer.state.inRawBlock,block:!1,text:t[0]}}link(e){const t=this.rules.inline.link.exec(e);if(t){const e=t[2].trim();if(!this.options.pedantic&&/^</.test(e)){if(!/>$/.test(e))return;const t=x(e.slice(0,-1),"\\");if((e.length-t.length)%2==0)return}else{const e=function(e,t){if(-1===e.indexOf(t[1]))return-1;let n=0;for(let s=0;s<e.length;s++)if("\\"===e[s])s++;else if(e[s]===t[0])n++;else if(e[s]===t[1]&&(n--,n<0))return s;return-1}(t[2],"()");if(e>-1){const n=(0===t[0].indexOf("!")?5:4)+t[1].length+e;t[2]=t[2].substring(0,e),t[0]=t[0].substring(0,n).trim(),t[3]=""}}let n=t[2],s="";if(this.options.pedantic){const e=/^([^'"]*[^\s])\s+(['"])(.*)\2/.exec(n);e&&(n=e[1],s=e[3])}else s=t[3]?t[3].slice(1,-1):"";return n=n.trim(),/^</.test(n)&&(n=this.options.pedantic&&!/>$/.test(e)?n.slice(1):n.slice(1,-1)),b(t,{href:n?n.replace(this.rules.inline.anyPunctuation,"$1"):n,title:s?s.replace(this.rules.inline.anyPunctuation,"$1"):s},t[0],this.lexer)}}reflink(e,t){let n;if((n=this.rules.inline.reflink.exec(e))||(n=this.rules.inline.nolink.exec(e))){const e=t[(n[2]||n[1]).replace(/\s+/g," ").toLowerCase()];if(!e){const e=n[0].charAt(0);return{type:"text",raw:e,text:e}}return b(n,e,n[0],this.lexer)}}emStrong(e,t,n=""){let s=this.rules.inline.emStrongLDelim.exec(e);if(!s)return;if(s[3]&&n.match(/[\p{L}\p{N}]/u))return;if(!(s[1]||s[2]||"")||!n||this.rules.inline.punctuation.exec(n)){const n=[...s[0]].length-1;let r,i,l=n,o=0;const a="*"===s[0][0]?this.rules.inline.emStrongRDelimAst:this.rules.inline.emStrongRDelimUnd;for(a.lastIndex=0,t=t.slice(-1*e.length+n);null!=(s=a.exec(t));){if(r=s[1]||s[2]||s[3]||s[4]||s[5]||s[6],!r)continue;if(i=[...r].length,s[3]||s[4]){l+=i;continue}if((s[5]||s[6])&&n%3&&!((n+i)%3)){o+=i;continue}if(l-=i,l>0)continue;i=Math.min(i,i+l+o);const t=[...s[0]][0].length,a=e.slice(0,n+s.index+t+i);if(Math.min(n,i)%2){const e=a.slice(1,-1);return{type:"em",raw:a,text:e,tokens:this.lexer.inlineTokens(e)}}const c=a.slice(2,-2);return{type:"strong",raw:a,text:c,tokens:this.lexer.inlineTokens(c)}}}}codespan(e){const t=this.rules.inline.code.exec(e);if(t){let e=t[2].replace(/\n/g," ");const n=/[^ ]/.test(e),s=/^ /.test(e)&&/ $/.test(e);return n&&s&&(e=e.substring(1,e.length-1)),e=c(e,!0),{type:"codespan",raw:t[0],text:e}}}br(e){const t=this.rules.inline.br.exec(e);if(t)return{type:"br",raw:t[0]}}del(e){const t=this.rules.inline.del.exec(e);if(t)return{type:"del",raw:t[0],text:t[2],tokens:this.lexer.inlineTokens(t[2])}}autolink(e){const t=this.rules.inline.autolink.exec(e);if(t){let e,n;return"@"===t[2]?(e=c(t[1]),n="mailto:"+e):(e=c(t[1]),n=e),{type:"link",raw:t[0],text:e,href:n,tokens:[{type:"text",raw:e,text:e}]}}}url(e){let t;if(t=this.rules.inline.url.exec(e)){let e,n;if("@"===t[2])e=c(t[0]),n="mailto:"+e;else{let s;do{s=t[0],t[0]=this.rules.inline._backpedal.exec(t[0])?.[0]??""}while(s!==t[0]);e=c(t[0]),n="www."===t[1]?"http://"+t[0]:t[0]}return{type:"link",raw:t[0],text:e,href:n,tokens:[{type:"text",raw:e,text:e}]}}}inlineText(e){const t=this.rules.inline.text.exec(e);if(t){let e;return e=this.lexer.state.inRawBlock?t[0]:c(t[0]),{type:"text",raw:t[0],text:e}}}}const m=/^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/,y=/(?:[*+-]|\d{1,9}[.)])/,$=k(/^(?!bull |blockCode|fences|blockquote|heading|html)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html))+?)\n {0,3}(=+|-+) *(?:\n+|$)/).replace(/bull/g,y).replace(/blockCode/g,/ {4}/).replace(/fences/g,/ {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g,/ {0,3}>/).replace(/heading/g,/ {0,3}#{1,6}/).replace(/html/g,/ {0,3}<[^\n>]+>\n/).getRegex(),z=/^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/,T=/(?!\s*\])(?:\\.|[^\[\]\\])+/,R=k(/^ {0,3}\[(label)\]: *(?:\n *)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n *)?| *\n *)(title))? *(?:\n+|$)/).replace("label",T).replace("title",/(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex(),_=k(/^( {0,3}bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g,y).getRegex(),A="address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul",S=/<!--(?:-?>|[\s\S]*?(?:-->|$))/,I=k("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n *)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$))","i").replace("comment",S).replace("tag",A).replace("attribute",/ +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex(),E=k(z).replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("|table","").replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex(),q={blockquote:k(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph",E).getRegex(),code:/^( {4}[^\n]+(?:\n(?: *(?:\n|$))*)?)+/,def:R,fences:/^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/,heading:/^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/,hr:m,html:I,lheading:$,list:_,newline:/^(?: *(?:\n|$))+/,paragraph:E,table:f,text:/^[^\n]+/},Z=k("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("blockquote"," {0,3}>").replace("code"," {4}[^\\n]").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex(),L={...q,table:Z,paragraph:k(z).replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("table",Z).replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex()},P={...q,html:k("^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:\"[^\"]*\"|'[^']*'|\\s[^'\"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))").replace("comment",S).replace(/tag/g,"(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),def:/^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/,heading:/^(#{1,6})(.*)(?:\n+|$)/,fences:f,lheading:/^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/,paragraph:k(z).replace("hr",m).replace("heading"," *#{1,6} *[^\n]").replace("lheading",$).replace("|table","").replace("blockquote"," {0,3}>").replace("|fences","").replace("|list","").replace("|html","").replace("|tag","").getRegex()},Q=/^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/,v=/^( {2,}|\\)\n(?!\s*$)/,B="\\p{P}\\p{S}",C=k(/^((?![*_])[\spunctuation])/,"u").replace(/punctuation/g,B).getRegex(),M=k(/^(?:\*+(?:((?!\*)[punct])|[^\s*]))|^_+(?:((?!_)[punct])|([^\s_]))/,"u").replace(/punct/g,B).getRegex(),O=k("^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)[punct](\\*+)(?=[\\s]|$)|[^punct\\s](\\*+)(?!\\*)(?=[punct\\s]|$)|(?!\\*)[punct\\s](\\*+)(?=[^punct\\s])|[\\s](\\*+)(?!\\*)(?=[punct])|(?!\\*)[punct](\\*+)(?!\\*)(?=[punct])|[^punct\\s](\\*+)(?=[^punct\\s])","gu").replace(/punct/g,B).getRegex(),D=k("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)[punct](_+)(?=[\\s]|$)|[^punct\\s](_+)(?!_)(?=[punct\\s]|$)|(?!_)[punct\\s](_+)(?=[^punct\\s])|[\\s](_+)(?!_)(?=[punct])|(?!_)[punct](_+)(?!_)(?=[punct])","gu").replace(/punct/g,B).getRegex(),j=k(/\\([punct])/,"gu").replace(/punct/g,B).getRegex(),H=k(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme",/[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email",/[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(),U=k(S).replace("(?:--\x3e|$)","--\x3e").getRegex(),X=k("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment",U).replace("attribute",/\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(),F=/(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/,N=k(/^!?\[(label)\]\(\s*(href)(?:\s+(title))?\s*\)/).replace("label",F).replace("href",/<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/).replace("title",/"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex(),G=k(/^!?\[(label)\]\[(ref)\]/).replace("label",F).replace("ref",T).getRegex(),J=k(/^!?\[(ref)\](?:\[\])?/).replace("ref",T).getRegex(),K={_backpedal:f,anyPunctuation:j,autolink:H,blockSkip:/\[[^[\]]*?\]\([^\(\)]*?\)|`[^`]*?`|<[^<>]*?>/g,br:v,code:/^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/,del:f,emStrongLDelim:M,emStrongRDelimAst:O,emStrongRDelimUnd:D,escape:Q,link:N,nolink:J,punctuation:C,reflink:G,reflinkSearch:k("reflink|nolink(?!\\()","g").replace("reflink",G).replace("nolink",J).getRegex(),tag:X,text:/^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/,url:f},V={...K,link:k(/^!?\[(label)\]\((.*?)\)/).replace("label",F).getRegex(),reflink:k(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label",F).getRegex()},W={...K,escape:k(Q).replace("])","~|])").getRegex(),url:k(/^((?:ftp|https?):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/,"i").replace("email",/[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(),_backpedal:/(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/,del:/^(~~?)(?=[^\s~])([\s\S]*?[^\s~])\1(?=[^~]|$)/,text:/^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|https?:\/\/|ftp:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/},Y={...W,br:k(v).replace("{2,}","*").getRegex(),text:k(W.text).replace("\\b_","\\b_| {2,}\\n").replace(/\{2,\}/g,"*").getRegex()},ee={normal:q,gfm:L,pedantic:P},te={normal:K,gfm:W,breaks:Y,pedantic:V};class ne{tokens;options;state;tokenizer;inlineQueue;constructor(t){this.tokens=[],this.tokens.links=Object.create(null),this.options=t||e.defaults,this.options.tokenizer=this.options.tokenizer||new w,this.tokenizer=this.options.tokenizer,this.tokenizer.options=this.options,this.tokenizer.lexer=this,this.inlineQueue=[],this.state={inLink:!1,inRawBlock:!1,top:!0};const n={block:ee.normal,inline:te.normal};this.options.pedantic?(n.block=ee.pedantic,n.inline=te.pedantic):this.options.gfm&&(n.block=ee.gfm,this.options.breaks?n.inline=te.breaks:n.inline=te.gfm),this.tokenizer.rules=n}static get rules(){return{block:ee,inline:te}}static lex(e,t){return new ne(t).lex(e)}static lexInline(e,t){return new ne(t).inlineTokens(e)}lex(e){e=e.replace(/\r\n|\r/g,"\n"),this.blockTokens(e,this.tokens);for(let e=0;e<this.inlineQueue.length;e++){const t=this.inlineQueue[e];this.inlineTokens(t.src,t.tokens)}return this.inlineQueue=[],this.tokens}blockTokens(e,t=[]){let n,s,r,i;for(e=this.options.pedantic?e.replace(/\t/g,"    ").replace(/^ +$/gm,""):e.replace(/^( *)(\t+)/gm,((e,t,n)=>t+"    ".repeat(n.length)));e;)if(!(this.options.extensions&&this.options.extensions.block&&this.options.extensions.block.some((s=>!!(n=s.call({lexer:this},e,t))&&(e=e.substring(n.raw.length),t.push(n),!0)))))if(n=this.tokenizer.space(e))e=e.substring(n.raw.length),1===n.raw.length&&t.length>0?t[t.length-1].raw+="\n":t.push(n);else if(n=this.tokenizer.code(e))e=e.substring(n.raw.length),s=t[t.length-1],!s||"paragraph"!==s.type&&"text"!==s.type?t.push(n):(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue[this.inlineQueue.length-1].src=s.text);else if(n=this.tokenizer.fences(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.heading(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.hr(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.blockquote(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.list(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.html(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.def(e))e=e.substring(n.raw.length),s=t[t.length-1],!s||"paragraph"!==s.type&&"text"!==s.type?this.tokens.links[n.tag]||(this.tokens.links[n.tag]={href:n.href,title:n.title}):(s.raw+="\n"+n.raw,s.text+="\n"+n.raw,this.inlineQueue[this.inlineQueue.length-1].src=s.text);else if(n=this.tokenizer.table(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.lheading(e))e=e.substring(n.raw.length),t.push(n);else{if(r=e,this.options.extensions&&this.options.extensions.startBlock){let t=1/0;const n=e.slice(1);let s;this.options.extensions.startBlock.forEach((e=>{s=e.call({lexer:this},n),"number"==typeof s&&s>=0&&(t=Math.min(t,s))})),t<1/0&&t>=0&&(r=e.substring(0,t+1))}if(this.state.top&&(n=this.tokenizer.paragraph(r)))s=t[t.length-1],i&&"paragraph"===s.type?(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue.pop(),this.inlineQueue[this.inlineQueue.length-1].src=s.text):t.push(n),i=r.length!==e.length,e=e.substring(n.raw.length);else if(n=this.tokenizer.text(e))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===s.type?(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue.pop(),this.inlineQueue[this.inlineQueue.length-1].src=s.text):t.push(n);else if(e){const t="Infinite loop on byte: "+e.charCodeAt(0);if(this.options.silent){console.error(t);break}throw new Error(t)}}return this.state.top=!0,t}inline(e,t=[]){return this.inlineQueue.push({src:e,tokens:t}),t}inlineTokens(e,t=[]){let n,s,r,i,l,o,a=e;if(this.tokens.links){const e=Object.keys(this.tokens.links);if(e.length>0)for(;null!=(i=this.tokenizer.rules.inline.reflinkSearch.exec(a));)e.includes(i[0].slice(i[0].lastIndexOf("[")+1,-1))&&(a=a.slice(0,i.index)+"["+"a".repeat(i[0].length-2)+"]"+a.slice(this.tokenizer.rules.inline.reflinkSearch.lastIndex))}for(;null!=(i=this.tokenizer.rules.inline.blockSkip.exec(a));)a=a.slice(0,i.index)+"["+"a".repeat(i[0].length-2)+"]"+a.slice(this.tokenizer.rules.inline.blockSkip.lastIndex);for(;null!=(i=this.tokenizer.rules.inline.anyPunctuation.exec(a));)a=a.slice(0,i.index)+"++"+a.slice(this.tokenizer.rules.inline.anyPunctuation.lastIndex);for(;e;)if(l||(o=""),l=!1,!(this.options.extensions&&this.options.extensions.inline&&this.options.extensions.inline.some((s=>!!(n=s.call({lexer:this},e,t))&&(e=e.substring(n.raw.length),t.push(n),!0)))))if(n=this.tokenizer.escape(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.tag(e))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===n.type&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(n=this.tokenizer.link(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.reflink(e,this.tokens.links))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===n.type&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(n=this.tokenizer.emStrong(e,a,o))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.codespan(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.br(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.del(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.autolink(e))e=e.substring(n.raw.length),t.push(n);else if(this.state.inLink||!(n=this.tokenizer.url(e))){if(r=e,this.options.extensions&&this.options.extensions.startInline){let t=1/0;const n=e.slice(1);let s;this.options.extensions.startInline.forEach((e=>{s=e.call({lexer:this},n),"number"==typeof s&&s>=0&&(t=Math.min(t,s))})),t<1/0&&t>=0&&(r=e.substring(0,t+1))}if(n=this.tokenizer.inlineText(r))e=e.substring(n.raw.length),"_"!==n.raw.slice(-1)&&(o=n.raw.slice(-1)),l=!0,s=t[t.length-1],s&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(e){const t="Infinite loop on byte: "+e.charCodeAt(0);if(this.options.silent){console.error(t);break}throw new Error(t)}}else e=e.substring(n.raw.length),t.push(n);return t}}class se{options;constructor(t){this.options=t||e.defaults}code(e,t,n){const s=(t||"").match(/^\S*/)?.[0];return e=e.replace(/\n$/,"")+"\n",s?'<pre><code class="language-'+c(s)+'">'+(n?e:c(e,!0))+"</code></pre>\n":"<pre><code>"+(n?e:c(e,!0))+"</code></pre>\n"}blockquote(e){return`<blockquote>\n${e}</blockquote>\n`}html(e,t){return e}heading(e,t,n){return`<h${t}>${e}</h${t}>\n`}hr(){return"<hr>\n"}list(e,t,n){const s=t?"ol":"ul";return"<"+s+(t&&1!==n?' start="'+n+'"':"")+">\n"+e+"</"+s+">\n"}listitem(e,t,n){return`<li>${e}</li>\n`}checkbox(e){return"<input "+(e?'checked="" ':"")+'disabled="" type="checkbox">'}paragraph(e){return`<p>${e}</p>\n`}table(e,t){return t&&(t=`<tbody>${t}</tbody>`),"<table>\n<thead>\n"+e+"</thead>\n"+t+"</table>\n"}tablerow(e){return`<tr>\n${e}</tr>\n`}tablecell(e,t){const n=t.header?"th":"td";return(t.align?`<${n} align="${t.align}">`:`<${n}>`)+e+`</${n}>\n`}strong(e){return`<strong>${e}</strong>`}em(e){return`<em>${e}</em>`}codespan(e){return`<code>${e}</code>`}br(){return"<br>"}del(e){return`<del>${e}</del>`}link(e,t,n){const s=g(e);if(null===s)return n;let r='<a href="'+(e=s)+'"';return t&&(r+=' title="'+t+'"'),r+=">"+n+"</a>",r}image(e,t,n){const s=g(e);if(null===s)return n;let r=`<img src="${e=s}" alt="${n}"`;return t&&(r+=` title="${t}"`),r+=">",r}text(e){return e}}class re{strong(e){return e}em(e){return e}codespan(e){return e}del(e){return e}html(e){return e}text(e){return e}link(e,t,n){return""+n}image(e,t,n){return""+n}br(){return""}}class ie{options;renderer;textRenderer;constructor(t){this.options=t||e.defaults,this.options.renderer=this.options.renderer||new se,this.renderer=this.options.renderer,this.renderer.options=this.options,this.textRenderer=new re}static parse(e,t){return new ie(t).parse(e)}static parseInline(e,t){return new ie(t).parseInline(e)}parse(e,t=!0){let n="";for(let s=0;s<e.length;s++){const r=e[s];if(this.options.extensions&&this.options.extensions.renderers&&this.options.extensions.renderers[r.type]){const e=r,t=this.options.extensions.renderers[e.type].call({parser:this},e);if(!1!==t||!["space","hr","heading","code","table","blockquote","list","html","paragraph","text"].includes(e.type)){n+=t||"";continue}}switch(r.type){case"space":continue;case"hr":n+=this.renderer.hr();continue;case"heading":{const e=r;n+=this.renderer.heading(this.parseInline(e.tokens),e.depth,p(this.parseInline(e.tokens,this.textRenderer)));continue}case"code":{const e=r;n+=this.renderer.code(e.text,e.lang,!!e.escaped);continue}case"table":{const e=r;let t="",s="";for(let t=0;t<e.header.length;t++)s+=this.renderer.tablecell(this.parseInline(e.header[t].tokens),{header:!0,align:e.align[t]});t+=this.renderer.tablerow(s);let i="";for(let t=0;t<e.rows.length;t++){const n=e.rows[t];s="";for(let t=0;t<n.length;t++)s+=this.renderer.tablecell(this.parseInline(n[t].tokens),{header:!1,align:e.align[t]});i+=this.renderer.tablerow(s)}n+=this.renderer.table(t,i);continue}case"blockquote":{const e=r,t=this.parse(e.tokens);n+=this.renderer.blockquote(t);continue}case"list":{const e=r,t=e.ordered,s=e.start,i=e.loose;let l="";for(let t=0;t<e.items.length;t++){const n=e.items[t],s=n.checked,r=n.task;let o="";if(n.task){const e=this.renderer.checkbox(!!s);i?n.tokens.length>0&&"paragraph"===n.tokens[0].type?(n.tokens[0].text=e+" "+n.tokens[0].text,n.tokens[0].tokens&&n.tokens[0].tokens.length>0&&"text"===n.tokens[0].tokens[0].type&&(n.tokens[0].tokens[0].text=e+" "+n.tokens[0].tokens[0].text)):n.tokens.unshift({type:"text",text:e+" "}):o+=e+" "}o+=this.parse(n.tokens,i),l+=this.renderer.listitem(o,r,!!s)}n+=this.renderer.list(l,t,s);continue}case"html":{const e=r;n+=this.renderer.html(e.text,e.block);continue}case"paragraph":{const e=r;n+=this.renderer.paragraph(this.parseInline(e.tokens));continue}case"text":{let i=r,l=i.tokens?this.parseInline(i.tokens):i.text;for(;s+1<e.length&&"text"===e[s+1].type;)i=e[++s],l+="\n"+(i.tokens?this.parseInline(i.tokens):i.text);n+=t?this.renderer.paragraph(l):l;continue}default:{const e='Token with "'+r.type+'" type was not found.';if(this.options.silent)return console.error(e),"";throw new Error(e)}}}return n}parseInline(e,t){t=t||this.renderer;let n="";for(let s=0;s<e.length;s++){const r=e[s];if(this.options.extensions&&this.options.extensions.renderers&&this.options.extensions.renderers[r.type]){const e=this.options.extensions.renderers[r.type].call({parser:this},r);if(!1!==e||!["escape","html","link","image","strong","em","codespan","br","del","text"].includes(r.type)){n+=e||"";continue}}switch(r.type){case"escape":{const e=r;n+=t.text(e.text);break}case"html":{const e=r;n+=t.html(e.text);break}case"link":{const e=r;n+=t.link(e.href,e.title,this.parseInline(e.tokens,t));break}case"image":{const e=r;n+=t.image(e.href,e.title,e.text);break}case"strong":{const e=r;n+=t.strong(this.parseInline(e.tokens,t));break}case"em":{const e=r;n+=t.em(this.parseInline(e.tokens,t));break}case"codespan":{const e=r;n+=t.codespan(e.text);break}case"br":n+=t.br();break;case"del":{const e=r;n+=t.del(this.parseInline(e.tokens,t));break}case"text":{const e=r;n+=t.text(e.text);break}default:{const e='Token with "'+r.type+'" type was not found.';if(this.options.silent)return console.error(e),"";throw new Error(e)}}}return n}}class le{options;constructor(t){this.options=t||e.defaults}static passThroughHooks=new Set(["preprocess","postprocess","processAllTokens"]);preprocess(e){return e}postprocess(e){return e}processAllTokens(e){return e}}class oe{defaults={async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null};options=this.setOptions;parse=this.#e(ne.lex,ie.parse);parseInline=this.#e(ne.lexInline,ie.parseInline);Parser=ie;Renderer=se;TextRenderer=re;Lexer=ne;Tokenizer=w;Hooks=le;constructor(...e){this.use(...e)}walkTokens(e,t){let n=[];for(const s of e)switch(n=n.concat(t.call(this,s)),s.type){case"table":{const e=s;for(const s of e.header)n=n.concat(this.walkTokens(s.tokens,t));for(const s of e.rows)for(const e of s)n=n.concat(this.walkTokens(e.tokens,t));break}case"list":{const e=s;n=n.concat(this.walkTokens(e.items,t));break}default:{const e=s;this.defaults.extensions?.childTokens?.[e.type]?this.defaults.extensions.childTokens[e.type].forEach((s=>{const r=e[s].flat(1/0);n=n.concat(this.walkTokens(r,t))})):e.tokens&&(n=n.concat(this.walkTokens(e.tokens,t)))}}return n}use(...e){const t=this.defaults.extensions||{renderers:{},childTokens:{}};return e.forEach((e=>{const n={...e};if(n.async=this.defaults.async||n.async||!1,e.extensions&&(e.extensions.forEach((e=>{if(!e.name)throw new Error("extension name required");if("renderer"in e){const n=t.renderers[e.name];t.renderers[e.name]=n?function(...t){let s=e.renderer.apply(this,t);return!1===s&&(s=n.apply(this,t)),s}:e.renderer}if("tokenizer"in e){if(!e.level||"block"!==e.level&&"inline"!==e.level)throw new Error("extension level must be 'block' or 'inline'");const n=t[e.level];n?n.unshift(e.tokenizer):t[e.level]=[e.tokenizer],e.start&&("block"===e.level?t.startBlock?t.startBlock.push(e.start):t.startBlock=[e.start]:"inline"===e.level&&(t.startInline?t.startInline.push(e.start):t.startInline=[e.start]))}"childTokens"in e&&e.childTokens&&(t.childTokens[e.name]=e.childTokens)})),n.extensions=t),e.renderer){const t=this.defaults.renderer||new se(this.defaults);for(const n in e.renderer){if(!(n in t))throw new Error(`renderer '${n}' does not exist`);if("options"===n)continue;const s=n,r=e.renderer[s],i=t[s];t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n||""}}n.renderer=t}if(e.tokenizer){const t=this.defaults.tokenizer||new w(this.defaults);for(const n in e.tokenizer){if(!(n in t))throw new Error(`tokenizer '${n}' does not exist`);if(["options","rules","lexer"].includes(n))continue;const s=n,r=e.tokenizer[s],i=t[s];t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n}}n.tokenizer=t}if(e.hooks){const t=this.defaults.hooks||new le;for(const n in e.hooks){if(!(n in t))throw new Error(`hook '${n}' does not exist`);if("options"===n)continue;const s=n,r=e.hooks[s],i=t[s];le.passThroughHooks.has(n)?t[s]=e=>{if(this.defaults.async)return Promise.resolve(r.call(t,e)).then((e=>i.call(t,e)));const n=r.call(t,e);return i.call(t,n)}:t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n}}n.hooks=t}if(e.walkTokens){const t=this.defaults.walkTokens,s=e.walkTokens;n.walkTokens=function(e){let n=[];return n.push(s.call(this,e)),t&&(n=n.concat(t.call(this,e))),n}}this.defaults={...this.defaults,...n}})),this}setOptions(e){return this.defaults={...this.defaults,...e},this}lexer(e,t){return ne.lex(e,t??this.defaults)}parser(e,t){return ie.parse(e,t??this.defaults)}#e(e,t){return(n,s)=>{const r={...s},i={...this.defaults,...r};!0===this.defaults.async&&!1===r.async&&(i.silent||console.warn("marked(): The async option was set to true by an extension. The async: false option sent to parse will be ignored."),i.async=!0);const l=this.#t(!!i.silent,!!i.async);if(null==n)return l(new Error("marked(): input parameter is undefined or null"));if("string"!=typeof n)return l(new Error("marked(): input parameter is of type "+Object.prototype.toString.call(n)+", string expected"));if(i.hooks&&(i.hooks.options=i),i.async)return Promise.resolve(i.hooks?i.hooks.preprocess(n):n).then((t=>e(t,i))).then((e=>i.hooks?i.hooks.processAllTokens(e):e)).then((e=>i.walkTokens?Promise.all(this.walkTokens(e,i.walkTokens)).then((()=>e)):e)).then((e=>t(e,i))).then((e=>i.hooks?i.hooks.postprocess(e):e)).catch(l);try{i.hooks&&(n=i.hooks.preprocess(n));let s=e(n,i);i.hooks&&(s=i.hooks.processAllTokens(s)),i.walkTokens&&this.walkTokens(s,i.walkTokens);let r=t(s,i);return i.hooks&&(r=i.hooks.postprocess(r)),r}catch(e){return l(e)}}}#t(e,t){return n=>{if(n.message+="\nPlease report this to https://github.com/markedjs/marked.",e){const e="<p>An error occurred:</p><pre>"+c(n.message+"",!0)+"</pre>";return t?Promise.resolve(e):e}if(t)return Promise.reject(n);throw n}}}const ae=new oe;function ce(e,t){return ae.parse(e,t)}ce.options=ce.setOptions=function(e){return ae.setOptions(e),ce.defaults=ae.defaults,n(ce.defaults),ce},ce.getDefaults=t,ce.defaults=e.defaults,ce.use=function(...e){return ae.use(...e),ce.defaults=ae.defaults,n(ce.defaults),ce},ce.walkTokens=function(e,t){return ae.walkTokens(e,t)},ce.parseInline=ae.parseInline,ce.Parser=ie,ce.parser=ie.parse,ce.Renderer=se,ce.TextRenderer=re,ce.Lexer=ne,ce.lexer=ne.lex,ce.Tokenizer=w,ce.Hooks=le,ce.parse=ce;const he=ce.options,pe=ce.setOptions,ue=ce.use,ke=ce.walkTokens,ge=ce.parseInline,fe=ce,de=ie.parse,xe=ne.lex;e.Hooks=le,e.Lexer=ne,e.Marked=oe,e.Parser=ie,e.Renderer=se,e.TextRenderer=re,e.Tokenizer=w,e.getDefaults=t,e.lexer=xe,e.marked=ce,e.options=he,e.parse=fe,e.parseInline=ge,e.parser=de,e.setOptions=pe,e.use=ue,e.walkTokens=ke}));
+</script>
+<script>/* src/lib/purify.min.js */
+/*! @license DOMPurify 3.4.1 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.1/LICENSE */
+!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?module.exports=t():"function"==typeof define&&define.amd?define(t):(e="undefined"!=typeof globalThis?globalThis:e||self).DOMPurify=t()}(this,function(){"use strict";const{entries:e,setPrototypeOf:t,isFrozen:n,getPrototypeOf:o,getOwnPropertyDescriptor:r}=Object;let{freeze:i,seal:a,create:l}=Object,{apply:c,construct:s}="undefined"!=typeof Reflect&&Reflect;i||(i=function(e){return e}),a||(a=function(e){return e}),c||(c=function(e,t){for(var n=arguments.length,o=new Array(n>2?n-2:0),r=2;r<n;r++)o[r-2]=arguments[r];return e.apply(t,o)}),s||(s=function(e){for(var t=arguments.length,n=new Array(t>1?t-1:0),o=1;o<t;o++)n[o-1]=arguments[o];return new e(...n)});const u=L(Array.prototype.forEach),m=L(Array.prototype.lastIndexOf),f=L(Array.prototype.pop),p=L(Array.prototype.push),d=L(Array.prototype.splice),h=Array.isArray,T=L(String.prototype.toLowerCase),g=L(String.prototype.toString),y=L(String.prototype.match),A=L(String.prototype.replace),E=L(String.prototype.indexOf),_=L(String.prototype.trim),S=L(Number.prototype.toString),b=L(Boolean.prototype.toString),N="undefined"==typeof BigInt?null:L(BigInt.prototype.toString),R="undefined"==typeof Symbol?null:L(Symbol.prototype.toString),D=L(Object.prototype.hasOwnProperty),O=L(Object.prototype.toString),I=L(RegExp.prototype.test),w=(C=TypeError,function(){for(var e=arguments.length,t=new Array(e),n=0;n<e;n++)t[n]=arguments[n];return s(C,t)});var C;function L(e){return function(t){t instanceof RegExp&&(t.lastIndex=0);for(var n=arguments.length,o=new Array(n>1?n-1:0),r=1;r<n;r++)o[r-1]=arguments[r];return c(e,t,o)}}function k(e,o){let r=arguments.length>2&&void 0!==arguments[2]?arguments[2]:T;if(t&&t(e,null),!h(o))return e;let i=o.length;for(;i--;){let t=o[i];if("string"==typeof t){const e=r(t);e!==t&&(n(o)||(o[i]=e),t=e)}e[t]=!0}return e}function x(e){for(let t=0;t<e.length;t++){D(e,t)||(e[t]=null)}return e}function v(t){const n=l(null);for(const[o,r]of e(t)){D(t,o)&&(h(r)?n[o]=x(r):r&&"object"==typeof r&&r.constructor===Object?n[o]=v(r):n[o]=r)}return n}function M(e,t){for(;null!==e;){const n=r(e,t);if(n){if(n.get)return L(n.get);if("function"==typeof n.value)return L(n.value)}e=o(e)}return function(){return null}}const P=i(["a","abbr","acronym","address","area","article","aside","audio","b","bdi","bdo","big","blink","blockquote","body","br","button","canvas","caption","center","cite","code","col","colgroup","content","data","datalist","dd","decorator","del","details","dfn","dialog","dir","div","dl","dt","element","em","fieldset","figcaption","figure","font","footer","form","h1","h2","h3","h4","h5","h6","head","header","hgroup","hr","html","i","img","input","ins","kbd","label","legend","li","main","map","mark","marquee","menu","menuitem","meter","nav","nobr","ol","optgroup","option","output","p","picture","pre","progress","q","rp","rt","ruby","s","samp","search","section","select","shadow","slot","small","source","spacer","span","strike","strong","style","sub","summary","sup","table","tbody","td","template","textarea","tfoot","th","thead","time","tr","track","tt","u","ul","var","video","wbr"]),U=i(["svg","a","altglyph","altglyphdef","altglyphitem","animatecolor","animatemotion","animatetransform","circle","clippath","defs","desc","ellipse","enterkeyhint","exportparts","filter","font","g","glyph","glyphref","hkern","image","inputmode","line","lineargradient","marker","mask","metadata","mpath","part","path","pattern","polygon","polyline","radialgradient","rect","stop","style","switch","symbol","text","textpath","title","tref","tspan","view","vkern"]),z=i(["feBlend","feColorMatrix","feComponentTransfer","feComposite","feConvolveMatrix","feDiffuseLighting","feDisplacementMap","feDistantLight","feDropShadow","feFlood","feFuncA","feFuncB","feFuncG","feFuncR","feGaussianBlur","feImage","feMerge","feMergeNode","feMorphology","feOffset","fePointLight","feSpecularLighting","feSpotLight","feTile","feTurbulence"]),F=i(["animate","color-profile","cursor","discard","font-face","font-face-format","font-face-name","font-face-src","font-face-uri","foreignobject","hatch","hatchpath","mesh","meshgradient","meshpatch","meshrow","missing-glyph","script","set","solidcolor","unknown","use"]),H=i(["math","menclose","merror","mfenced","mfrac","mglyph","mi","mlabeledtr","mmultiscripts","mn","mo","mover","mpadded","mphantom","mroot","mrow","ms","mspace","msqrt","mstyle","msub","msup","msubsup","mtable","mtd","mtext","mtr","munder","munderover","mprescripts"]),B=i(["maction","maligngroup","malignmark","mlongdiv","mscarries","mscarry","msgroup","mstack","msline","msrow","semantics","annotation","annotation-xml","mprescripts","none"]),G=i(["#text"]),W=i(["accept","action","align","alt","autocapitalize","autocomplete","autopictureinpicture","autoplay","background","bgcolor","border","capture","cellpadding","cellspacing","checked","cite","class","clear","color","cols","colspan","controls","controlslist","coords","crossorigin","datetime","decoding","default","dir","disabled","disablepictureinpicture","disableremoteplayback","download","draggable","enctype","enterkeyhint","exportparts","face","for","headers","height","hidden","high","href","hreflang","id","inert","inputmode","integrity","ismap","kind","label","lang","list","loading","loop","low","max","maxlength","media","method","min","minlength","multiple","muted","name","nonce","noshade","novalidate","nowrap","open","optimum","part","pattern","placeholder","playsinline","popover","popovertarget","popovertargetaction","poster","preload","pubdate","radiogroup","readonly","rel","required","rev","reversed","role","rows","rowspan","spellcheck","scope","selected","shape","size","sizes","slot","span","srclang","start","src","srcset","step","style","summary","tabindex","title","translate","type","usemap","valign","value","width","wrap","xmlns"]),j=i(["accent-height","accumulate","additive","alignment-baseline","amplitude","ascent","attributename","attributetype","azimuth","basefrequency","baseline-shift","begin","bias","by","class","clip","clippathunits","clip-path","clip-rule","color","color-interpolation","color-interpolation-filters","color-profile","color-rendering","cx","cy","d","dx","dy","diffuseconstant","direction","display","divisor","dur","edgemode","elevation","end","exponent","fill","fill-opacity","fill-rule","filter","filterunits","flood-color","flood-opacity","font-family","font-size","font-size-adjust","font-stretch","font-style","font-variant","font-weight","fx","fy","g1","g2","glyph-name","glyphref","gradientunits","gradienttransform","height","href","id","image-rendering","in","in2","intercept","k","k1","k2","k3","k4","kerning","keypoints","keysplines","keytimes","lang","lengthadjust","letter-spacing","kernelmatrix","kernelunitlength","lighting-color","local","marker-end","marker-mid","marker-start","markerheight","markerunits","markerwidth","maskcontentunits","maskunits","max","mask","mask-type","media","method","mode","min","name","numoctaves","offset","operator","opacity","order","orient","orientation","origin","overflow","paint-order","path","pathlength","patterncontentunits","patterntransform","patternunits","points","preservealpha","preserveaspectratio","primitiveunits","r","rx","ry","radius","refx","refy","repeatcount","repeatdur","restart","result","rotate","scale","seed","shape-rendering","slope","specularconstant","specularexponent","spreadmethod","startoffset","stddeviation","stitchtiles","stop-color","stop-opacity","stroke-dasharray","stroke-dashoffset","stroke-linecap","stroke-linejoin","stroke-miterlimit","stroke-opacity","stroke","stroke-width","style","surfacescale","systemlanguage","tabindex","tablevalues","targetx","targety","transform","transform-origin","text-anchor","text-decoration","text-rendering","textlength","type","u1","u2","unicode","values","viewbox","visibility","version","vert-adv-y","vert-origin-x","vert-origin-y","width","word-spacing","wrap","writing-mode","xchannelselector","ychannelselector","x","x1","x2","xmlns","y","y1","y2","z","zoomandpan"]),Y=i(["accent","accentunder","align","bevelled","close","columnalign","columnlines","columnspacing","columnspan","denomalign","depth","dir","display","displaystyle","encoding","fence","frame","height","href","id","largeop","length","linethickness","lquote","lspace","mathbackground","mathcolor","mathsize","mathvariant","maxsize","minsize","movablelimits","notation","numalign","open","rowalign","rowlines","rowspacing","rowspan","rspace","rquote","scriptlevel","scriptminsize","scriptsizemultiplier","selection","separator","separators","stretchy","subscriptshift","supscriptshift","symmetric","voffset","width","xmlns"]),X=i(["xlink:href","xml:id","xlink:title","xml:space","xmlns:xlink"]),q=a(/\{\{[\w\W]*|[\w\W]*\}\}/gm),$=a(/<%[\w\W]*|[\w\W]*%>/gm),K=a(/\$\{[\w\W]*/gm),V=a(/^data-[\-\w.\u00B7-\uFFFF]+$/),Z=a(/^aria-[\-\w]+$/),J=a(/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i),Q=a(/^(?:\w+script|data):/i),ee=a(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g),te=a(/^html$/i),ne=a(/^[a-z][.\w]*(-[.\w]+)+$/i);var oe=Object.freeze({__proto__:null,ARIA_ATTR:Z,ATTR_WHITESPACE:ee,CUSTOM_ELEMENT:ne,DATA_ATTR:V,DOCTYPE_NAME:te,ERB_EXPR:$,IS_ALLOWED_URI:J,IS_SCRIPT_OR_DATA:Q,MUSTACHE_EXPR:q,TMPLIT_EXPR:K});const re=1,ie=3,ae=7,le=8,ce=9,se=function(){return"undefined"==typeof window?null:window};var ue=function t(){let n=arguments.length>0&&void 0!==arguments[0]?arguments[0]:se();const o=e=>t(e);if(o.version="3.4.1",o.removed=[],!n||!n.document||n.document.nodeType!==ce||!n.Element)return o.isSupported=!1,o;let{document:r}=n;const a=r,c=a.currentScript,{DocumentFragment:s,HTMLTemplateElement:C,Node:L,Element:x,NodeFilter:q,NamedNodeMap:$=n.NamedNodeMap||n.MozNamedAttrMap,HTMLFormElement:K,DOMParser:V,trustedTypes:Z}=n,Q=x.prototype,ee=M(Q,"cloneNode"),ne=M(Q,"remove"),ue=M(Q,"nextSibling"),me=M(Q,"childNodes"),fe=M(Q,"parentNode");if("function"==typeof C){const e=r.createElement("template");e.content&&e.content.ownerDocument&&(r=e.content.ownerDocument)}let pe,de="";const{implementation:he,createNodeIterator:Te,createDocumentFragment:ge,getElementsByTagName:ye}=r,{importNode:Ae}=a;let Ee={afterSanitizeAttributes:[],afterSanitizeElements:[],afterSanitizeShadowDOM:[],beforeSanitizeAttributes:[],beforeSanitizeElements:[],beforeSanitizeShadowDOM:[],uponSanitizeAttribute:[],uponSanitizeElement:[],uponSanitizeShadowNode:[]};o.isSupported="function"==typeof e&&"function"==typeof fe&&he&&void 0!==he.createHTMLDocument;const{MUSTACHE_EXPR:_e,ERB_EXPR:Se,TMPLIT_EXPR:be,DATA_ATTR:Ne,ARIA_ATTR:Re,IS_SCRIPT_OR_DATA:De,ATTR_WHITESPACE:Oe,CUSTOM_ELEMENT:Ie}=oe;let{IS_ALLOWED_URI:we}=oe,Ce=null;const Le=k({},[...P,...U,...z,...H,...G]);let ke=null;const xe=k({},[...W,...j,...Y,...X]);let ve=Object.seal(l(null,{tagNameCheck:{writable:!0,configurable:!1,enumerable:!0,value:null},attributeNameCheck:{writable:!0,configurable:!1,enumerable:!0,value:null},allowCustomizedBuiltInElements:{writable:!0,configurable:!1,enumerable:!0,value:!1}})),Me=null,Pe=null;const Ue=Object.seal(l(null,{tagCheck:{writable:!0,configurable:!1,enumerable:!0,value:null},attributeCheck:{writable:!0,configurable:!1,enumerable:!0,value:null}}));let ze=!0,Fe=!0,He=!1,Be=!0,Ge=!1,We=!0,je=!1,Ye=!1,Xe=!1,qe=!1,$e=!1,Ke=!1,Ve=!0,Ze=!1;const Je="user-content-";let Qe=!0,et=!1,tt={},nt=null;const ot=k({},["annotation-xml","audio","colgroup","desc","foreignobject","head","iframe","math","mi","mn","mo","ms","mtext","noembed","noframes","noscript","plaintext","script","style","svg","template","thead","title","video","xmp"]);let rt=null;const it=k({},["audio","video","img","source","image","track"]);let at=null;const lt=k({},["alt","class","for","id","label","name","pattern","placeholder","role","summary","title","value","style","xmlns"]),ct="http://www.w3.org/1998/Math/MathML",st="http://www.w3.org/2000/svg",ut="http://www.w3.org/1999/xhtml";let mt=ut,ft=!1,pt=null;const dt=k({},[ct,st,ut],g);let ht=k({},["mi","mo","mn","ms","mtext"]),Tt=k({},["annotation-xml"]);const gt=k({},["title","style","font","a","script"]);let yt=null;const At=["application/xhtml+xml","text/html"];let Et=null,_t=null;const St=r.createElement("form"),bt=function(e){return e instanceof RegExp||e instanceof Function},Nt=function(){let e=arguments.length>0&&void 0!==arguments[0]?arguments[0]:{};if(_t&&_t===e)return;e&&"object"==typeof e||(e={}),e=v(e),yt=-1===At.indexOf(e.PARSER_MEDIA_TYPE)?"text/html":e.PARSER_MEDIA_TYPE,Et="application/xhtml+xml"===yt?g:T,Ce=D(e,"ALLOWED_TAGS")&&h(e.ALLOWED_TAGS)?k({},e.ALLOWED_TAGS,Et):Le,ke=D(e,"ALLOWED_ATTR")&&h(e.ALLOWED_ATTR)?k({},e.ALLOWED_ATTR,Et):xe,pt=D(e,"ALLOWED_NAMESPACES")&&h(e.ALLOWED_NAMESPACES)?k({},e.ALLOWED_NAMESPACES,g):dt,at=D(e,"ADD_URI_SAFE_ATTR")&&h(e.ADD_URI_SAFE_ATTR)?k(v(lt),e.ADD_URI_SAFE_ATTR,Et):lt,rt=D(e,"ADD_DATA_URI_TAGS")&&h(e.ADD_DATA_URI_TAGS)?k(v(it),e.ADD_DATA_URI_TAGS,Et):it,nt=D(e,"FORBID_CONTENTS")&&h(e.FORBID_CONTENTS)?k({},e.FORBID_CONTENTS,Et):ot,Me=D(e,"FORBID_TAGS")&&h(e.FORBID_TAGS)?k({},e.FORBID_TAGS,Et):v({}),Pe=D(e,"FORBID_ATTR")&&h(e.FORBID_ATTR)?k({},e.FORBID_ATTR,Et):v({}),tt=!!D(e,"USE_PROFILES")&&(e.USE_PROFILES&&"object"==typeof e.USE_PROFILES?v(e.USE_PROFILES):e.USE_PROFILES),ze=!1!==e.ALLOW_ARIA_ATTR,Fe=!1!==e.ALLOW_DATA_ATTR,He=e.ALLOW_UNKNOWN_PROTOCOLS||!1,Be=!1!==e.ALLOW_SELF_CLOSE_IN_ATTR,Ge=e.SAFE_FOR_TEMPLATES||!1,We=!1!==e.SAFE_FOR_XML,je=e.WHOLE_DOCUMENT||!1,qe=e.RETURN_DOM||!1,$e=e.RETURN_DOM_FRAGMENT||!1,Ke=e.RETURN_TRUSTED_TYPE||!1,Xe=e.FORCE_BODY||!1,Ve=!1!==e.SANITIZE_DOM,Ze=e.SANITIZE_NAMED_PROPS||!1,Qe=!1!==e.KEEP_CONTENT,et=e.IN_PLACE||!1,we=function(e){try{return I(e,""),!0}catch(e){return!1}}(e.ALLOWED_URI_REGEXP)?e.ALLOWED_URI_REGEXP:J,mt="string"==typeof e.NAMESPACE?e.NAMESPACE:ut,ht=D(e,"MATHML_TEXT_INTEGRATION_POINTS")&&e.MATHML_TEXT_INTEGRATION_POINTS&&"object"==typeof e.MATHML_TEXT_INTEGRATION_POINTS?v(e.MATHML_TEXT_INTEGRATION_POINTS):k({},["mi","mo","mn","ms","mtext"]),Tt=D(e,"HTML_INTEGRATION_POINTS")&&e.HTML_INTEGRATION_POINTS&&"object"==typeof e.HTML_INTEGRATION_POINTS?v(e.HTML_INTEGRATION_POINTS):k({},["annotation-xml"]);const t=D(e,"CUSTOM_ELEMENT_HANDLING")&&e.CUSTOM_ELEMENT_HANDLING&&"object"==typeof e.CUSTOM_ELEMENT_HANDLING?v(e.CUSTOM_ELEMENT_HANDLING):l(null);if(ve=l(null),D(t,"tagNameCheck")&&bt(t.tagNameCheck)&&(ve.tagNameCheck=t.tagNameCheck),D(t,"attributeNameCheck")&&bt(t.attributeNameCheck)&&(ve.attributeNameCheck=t.attributeNameCheck),D(t,"allowCustomizedBuiltInElements")&&"boolean"==typeof t.allowCustomizedBuiltInElements&&(ve.allowCustomizedBuiltInElements=t.allowCustomizedBuiltInElements),Ge&&(Fe=!1),$e&&(qe=!0),tt&&(Ce=k({},G),ke=l(null),!0===tt.html&&(k(Ce,P),k(ke,W)),!0===tt.svg&&(k(Ce,U),k(ke,j),k(ke,X)),!0===tt.svgFilters&&(k(Ce,z),k(ke,j),k(ke,X)),!0===tt.mathMl&&(k(Ce,H),k(ke,Y),k(ke,X))),Ue.tagCheck=null,Ue.attributeCheck=null,D(e,"ADD_TAGS")&&("function"==typeof e.ADD_TAGS?Ue.tagCheck=e.ADD_TAGS:h(e.ADD_TAGS)&&(Ce===Le&&(Ce=v(Ce)),k(Ce,e.ADD_TAGS,Et))),D(e,"ADD_ATTR")&&("function"==typeof e.ADD_ATTR?Ue.attributeCheck=e.ADD_ATTR:h(e.ADD_ATTR)&&(ke===xe&&(ke=v(ke)),k(ke,e.ADD_ATTR,Et))),D(e,"ADD_URI_SAFE_ATTR")&&h(e.ADD_URI_SAFE_ATTR)&&k(at,e.ADD_URI_SAFE_ATTR,Et),D(e,"FORBID_CONTENTS")&&h(e.FORBID_CONTENTS)&&(nt===ot&&(nt=v(nt)),k(nt,e.FORBID_CONTENTS,Et)),D(e,"ADD_FORBID_CONTENTS")&&h(e.ADD_FORBID_CONTENTS)&&(nt===ot&&(nt=v(nt)),k(nt,e.ADD_FORBID_CONTENTS,Et)),Qe&&(Ce["#text"]=!0),je&&k(Ce,["html","head","body"]),Ce.table&&(k(Ce,["tbody"]),delete Me.tbody),e.TRUSTED_TYPES_POLICY){if("function"!=typeof e.TRUSTED_TYPES_POLICY.createHTML)throw w('TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.');if("function"!=typeof e.TRUSTED_TYPES_POLICY.createScriptURL)throw w('TRUSTED_TYPES_POLICY configuration option must provide a "createScriptURL" hook.');pe=e.TRUSTED_TYPES_POLICY,de=pe.createHTML("")}else void 0===pe&&(pe=function(e,t){if("object"!=typeof e||"function"!=typeof e.createPolicy)return null;let n=null;const o="data-tt-policy-suffix";t&&t.hasAttribute(o)&&(n=t.getAttribute(o));const r="dompurify"+(n?"#"+n:"");try{return e.createPolicy(r,{createHTML:e=>e,createScriptURL:e=>e})}catch(e){return console.warn("TrustedTypes policy "+r+" could not be created."),null}}(Z,c)),null!==pe&&"string"==typeof de&&(de=pe.createHTML(""));i&&i(e),_t=e},Rt=k({},[...U,...z,...F]),Dt=k({},[...H,...B]),Ot=function(e){p(o.removed,{element:e});try{fe(e).removeChild(e)}catch(t){ne(e)}},It=function(e,t){try{p(o.removed,{attribute:t.getAttributeNode(e),from:t})}catch(e){p(o.removed,{attribute:null,from:t})}if(t.removeAttribute(e),"is"===e)if(qe||$e)try{Ot(t)}catch(e){}else try{t.setAttribute(e,"")}catch(e){}},wt=function(e){let t=null,n=null;if(Xe)e="<remove></remove>"+e;else{const t=y(e,/^[\r\n\t ]+/);n=t&&t[0]}"application/xhtml+xml"===yt&&mt===ut&&(e='<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body>'+e+"</body></html>");const o=pe?pe.createHTML(e):e;if(mt===ut)try{t=(new V).parseFromString(o,yt)}catch(e){}if(!t||!t.documentElement){t=he.createDocument(mt,"template",null);try{t.documentElement.innerHTML=ft?de:o}catch(e){}}const i=t.body||t.documentElement;return e&&n&&i.insertBefore(r.createTextNode(n),i.childNodes[0]||null),mt===ut?ye.call(t,je?"html":"body")[0]:je?t.documentElement:i},Ct=function(e){return Te.call(e.ownerDocument||e,e,q.SHOW_ELEMENT|q.SHOW_COMMENT|q.SHOW_TEXT|q.SHOW_PROCESSING_INSTRUCTION|q.SHOW_CDATA_SECTION,null)},Lt=function(e){return e instanceof K&&("string"!=typeof e.nodeName||"string"!=typeof e.textContent||"function"!=typeof e.removeChild||!(e.attributes instanceof $)||"function"!=typeof e.removeAttribute||"function"!=typeof e.setAttribute||"string"!=typeof e.namespaceURI||"function"!=typeof e.insertBefore||"function"!=typeof e.hasChildNodes)},kt=function(e){return"function"==typeof L&&e instanceof L};function xt(e,t,n){u(e,e=>{e.call(o,t,n,_t)})}const vt=function(e){let t=null;if(xt(Ee.beforeSanitizeElements,e,null),Lt(e))return Ot(e),!0;const n=Et(e.nodeName);if(xt(Ee.uponSanitizeElement,e,{tagName:n,allowedTags:Ce}),We&&e.hasChildNodes()&&!kt(e.firstElementChild)&&I(/<[/\w!]/g,e.innerHTML)&&I(/<[/\w!]/g,e.textContent))return Ot(e),!0;if(We&&e.namespaceURI===ut&&"style"===n&&kt(e.firstElementChild))return Ot(e),!0;if(e.nodeType===ae)return Ot(e),!0;if(We&&e.nodeType===le&&I(/<[/\w]/g,e.data))return Ot(e),!0;if(Me[n]||!(Ue.tagCheck instanceof Function&&Ue.tagCheck(n))&&!Ce[n]){if(!Me[n]&&Ut(n)){if(ve.tagNameCheck instanceof RegExp&&I(ve.tagNameCheck,n))return!1;if(ve.tagNameCheck instanceof Function&&ve.tagNameCheck(n))return!1}if(Qe&&!nt[n]){const t=fe(e)||e.parentNode,n=me(e)||e.childNodes;if(n&&t){for(let o=n.length-1;o>=0;--o){const r=ee(n[o],!0);t.insertBefore(r,ue(e))}}}return Ot(e),!0}return e instanceof x&&!function(e){let t=fe(e);t&&t.tagName||(t={namespaceURI:mt,tagName:"template"});const n=T(e.tagName),o=T(t.tagName);return!!pt[e.namespaceURI]&&(e.namespaceURI===st?t.namespaceURI===ut?"svg"===n:t.namespaceURI===ct?"svg"===n&&("annotation-xml"===o||ht[o]):Boolean(Rt[n]):e.namespaceURI===ct?t.namespaceURI===ut?"math"===n:t.namespaceURI===st?"math"===n&&Tt[o]:Boolean(Dt[n]):e.namespaceURI===ut?!(t.namespaceURI===st&&!Tt[o])&&!(t.namespaceURI===ct&&!ht[o])&&!Dt[n]&&(gt[n]||!Rt[n]):!("application/xhtml+xml"!==yt||!pt[e.namespaceURI]))}(e)?(Ot(e),!0):"noscript"!==n&&"noembed"!==n&&"noframes"!==n||!I(/<\/no(script|embed|frames)/i,e.innerHTML)?(Ge&&e.nodeType===ie&&(t=e.textContent,u([_e,Se,be],e=>{t=A(t,e," ")}),e.textContent!==t&&(p(o.removed,{element:e.cloneNode()}),e.textContent=t)),xt(Ee.afterSanitizeElements,e,null),!1):(Ot(e),!0)},Mt=function(e,t,n){if(Pe[t])return!1;if(Ve&&("id"===t||"name"===t)&&(n in r||n in St))return!1;if(Fe&&!Pe[t]&&I(Ne,t));else if(ze&&I(Re,t));else if(Ue.attributeCheck instanceof Function&&Ue.attributeCheck(t,e));else if(!ke[t]||Pe[t]){if(!(Ut(e)&&(ve.tagNameCheck instanceof RegExp&&I(ve.tagNameCheck,e)||ve.tagNameCheck instanceof Function&&ve.tagNameCheck(e))&&(ve.attributeNameCheck instanceof RegExp&&I(ve.attributeNameCheck,t)||ve.attributeNameCheck instanceof Function&&ve.attributeNameCheck(t,e))||"is"===t&&ve.allowCustomizedBuiltInElements&&(ve.tagNameCheck instanceof RegExp&&I(ve.tagNameCheck,n)||ve.tagNameCheck instanceof Function&&ve.tagNameCheck(n))))return!1}else if(at[t]);else if(I(we,A(n,Oe,"")));else if("src"!==t&&"xlink:href"!==t&&"href"!==t||"script"===e||0!==E(n,"data:")||!rt[e]){if(He&&!I(De,A(n,Oe,"")));else if(n)return!1}else;return!0},Pt=k({},["annotation-xml","color-profile","font-face","font-face-format","font-face-name","font-face-src","font-face-uri","missing-glyph"]),Ut=function(e){return!Pt[T(e)]&&I(Ie,e)},zt=function(e){xt(Ee.beforeSanitizeAttributes,e,null);const{attributes:t}=e;if(!t||Lt(e))return;const n={attrName:"",attrValue:"",keepAttr:!0,allowedAttributes:ke,forceKeepAttr:void 0};let r=t.length;for(;r--;){const i=t[r],{name:a,namespaceURI:l,value:c}=i,s=Et(a),m=c;let p="value"===a?m:_(m);if(n.attrName=s,n.attrValue=p,n.keepAttr=!0,n.forceKeepAttr=void 0,xt(Ee.uponSanitizeAttribute,e,n),p=n.attrValue,!Ze||"id"!==s&&"name"!==s||0===E(p,Je)||(It(a,e),p=Je+p),We&&I(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i,p)){It(a,e);continue}if("attributename"===s&&y(p,"href")){It(a,e);continue}if(n.forceKeepAttr)continue;if(!n.keepAttr){It(a,e);continue}if(!Be&&I(/\/>/i,p)){It(a,e);continue}Ge&&u([_e,Se,be],e=>{p=A(p,e," ")});const d=Et(e.nodeName);if(Mt(d,s,p)){if(pe&&"object"==typeof Z&&"function"==typeof Z.getAttributeType)if(l);else switch(Z.getAttributeType(d,s)){case"TrustedHTML":p=pe.createHTML(p);break;case"TrustedScriptURL":p=pe.createScriptURL(p)}if(p!==m)try{l?e.setAttributeNS(l,a,p):e.setAttribute(a,p),Lt(e)?Ot(e):f(o.removed)}catch(t){It(a,e)}}else It(a,e)}xt(Ee.afterSanitizeAttributes,e,null)},Ft=function(e){let t=null;const n=Ct(e);for(xt(Ee.beforeSanitizeShadowDOM,e,null);t=n.nextNode();)xt(Ee.uponSanitizeShadowNode,t,null),vt(t),zt(t),t.content instanceof s&&Ft(t.content);xt(Ee.afterSanitizeShadowDOM,e,null)};return o.sanitize=function(e){let t=arguments.length>1&&void 0!==arguments[1]?arguments[1]:{},n=null,r=null,i=null,l=null;if(ft=!e,ft&&(e="\x3c!--\x3e"),"string"!=typeof e&&!kt(e)&&"string"!=typeof(e=function(e){switch(typeof e){case"string":return e;case"number":return S(e);case"boolean":return b(e);case"bigint":return N?N(e):"0";case"symbol":return R?R(e):"Symbol()";case"undefined":default:return O(e);case"function":case"object":{if(null===e)return O(e);const t=e,n=M(t,"toString");if("function"==typeof n){const e=n(t);return"string"==typeof e?e:O(e)}return O(e)}}}(e)))throw w("dirty is not a string, aborting");if(!o.isSupported)return e;if(Ye||Nt(t),o.removed=[],"string"==typeof e&&(et=!1),et){const t=e.nodeName;if("string"==typeof t){const e=Et(t);if(!Ce[e]||Me[e])throw w("root node is forbidden and cannot be sanitized in-place")}}else if(e instanceof L)n=wt("\x3c!----\x3e"),r=n.ownerDocument.importNode(e,!0),r.nodeType===re&&"BODY"===r.nodeName||"HTML"===r.nodeName?n=r:n.appendChild(r);else{if(!qe&&!Ge&&!je&&-1===e.indexOf("<"))return pe&&Ke?pe.createHTML(e):e;if(n=wt(e),!n)return qe?null:Ke?de:""}n&&Xe&&Ot(n.firstChild);const c=Ct(et?e:n);for(;i=c.nextNode();)vt(i),zt(i),i.content instanceof s&&Ft(i.content);if(et)return e;if(qe){if(Ge){n.normalize();let e=n.innerHTML;u([_e,Se,be],t=>{e=A(e,t," ")}),n.innerHTML=e}if($e)for(l=ge.call(n.ownerDocument);n.firstChild;)l.appendChild(n.firstChild);else l=n;return(ke.shadowroot||ke.shadowrootmode)&&(l=Ae.call(a,l,!0)),l}let m=je?n.outerHTML:n.innerHTML;return je&&Ce["!doctype"]&&n.ownerDocument&&n.ownerDocument.doctype&&n.ownerDocument.doctype.name&&I(te,n.ownerDocument.doctype.name)&&(m="<!DOCTYPE "+n.ownerDocument.doctype.name+">\n"+m),Ge&&u([_e,Se,be],e=>{m=A(m,e," ")}),pe&&Ke?pe.createHTML(m):m},o.setConfig=function(){Nt(arguments.length>0&&void 0!==arguments[0]?arguments[0]:{}),Ye=!0},o.clearConfig=function(){_t=null,Ye=!1},o.isValidAttribute=function(e,t,n){_t||Nt({});const o=Et(e),r=Et(t);return Mt(o,r,n)},o.addHook=function(e,t){"function"==typeof t&&p(Ee[e],t)},o.removeHook=function(e,t){if(void 0!==t){const n=m(Ee[e],t);return-1===n?void 0:d(Ee[e],n,1)[0]}return f(Ee[e])},o.removeHooks=function(e){Ee[e]=[]},o.removeAllHooks=function(){Ee={afterSanitizeAttributes:[],afterSanitizeElements:[],afterSanitizeShadowDOM:[],beforeSanitizeAttributes:[],beforeSanitizeElements:[],beforeSanitizeShadowDOM:[],uponSanitizeAttribute:[],uponSanitizeElement:[],uponSanitizeShadowNode:[]}},o}();return ue});
+//# sourceMappingURL=purify.min.js.map
+</script>
+<style>/* src/styles.css */
+/* styles.css: design tokens first, then one section per part. */
+
+/* The built-in heading face. It downloads only when used: CONFIG.headingFont or bodyFont replace it. */
+@font-face { font-family: "Windsor"; src: url("https://pushme-pullyou.github.io/assets/fonts/Windsor%20Regular.ttf"); font-display: swap; }
+
+:root {
+  --color-text: #222;
+  --color-muted: #666;
+  --color-background: #fff;
+  --color-panel: #f5f5f5;
+  --color-border: #ddd;
+  --color-accent: #2563eb;      /* CONFIG.themeColor overrides this */
+  --color-on-accent: #fff;
+  --color-active: rgba(37, 99, 235, 0.12);
+
+  --font-body: system-ui, sans-serif;
+  --font-heading: "Windsor", serif;   /* CONFIG.headingFont, else bodyFont, overrides this */
+  --font-mono: ui-monospace, Consolas, monospace;
+  --font-size: 16px;            /* A− / A+ change this */
+  --font-size-title: 1.4em;    /* app name and owner / repo in the header: one size, so the title doesn't jump */
+
+  --space: 1rem;
+  --radius: 4px;
+  --sidebar-width: 280px;       /* dragging the divider changes this */
+}
+
+body.dark-mode {
+  --color-text: #ddd;
+  --color-muted: #999;
+  --color-background: #1a1a1a;
+  --color-panel: #252525;
+  --color-border: #3a3a3a;
+  --color-accent: #3b82f6;
+  --color-active: rgba(59, 130, 246, 0.22);
+}
+
+/* ── Base ── */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* even on elements styled display: flex or inline-block */
+
+body {
+  margin: 0;
+  font: var(--font-size) / 1.5 var(--font-body);
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); line-height: 1.25; }
+a { color: var(--color-accent); }
+code, kbd, pre { font-family: var(--font-mono); font-size: 0.9em; }
+
+button, .button {
+  font: inherit;
+  font-size: 0.9em;
+  padding: 0.25em 0.6em;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button:hover, .button:hover { border-color: var(--color-accent); }
+button.primary, .button.primary { color: var(--color-on-accent); background: var(--color-accent); border-color: var(--color-accent); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
+/* ── Browser view layout: header / (sidebar | divider | content) / footer ── */
+
+.browser-view {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);   /* never wider than the screen */
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app-body { display: flex; min-height: 0; position: relative; }
+
+/* ── Shell: header, panels, footer ── */
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;   /* on a phone the buttons move to a second row */
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.4em 0.75em;
+  border-bottom: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent);
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-title);
+  line-height: 1.2;   /* bigger text, but no taller than the header buttons */
+  font-weight: bold;
+  color: var(--color-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.icon-link { display: flex; flex: none; color: var(--color-text); }
+.brand-icon { width: 1.75em; height: 1.75em; }
+.repo-links { white-space: nowrap; font-weight: bold; font-family: var(--font-heading); font-size: var(--font-size-title); line-height: 1.2; }   /* the titles share the heading font */
+.subtitle { color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 0; }
+.header-actions { display: flex; gap: 0.3em; margin-left: auto; flex: none; }
+.sidebar-toggle { flex: none; }
+
+/* About and the GitHub token: a pop-up over the page, so it shows wherever the page has scrolled to. */
+.panel {
+  position: fixed;
+  z-index: 30;
+  top: 4em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(36em, calc(100vw - 2 * var(--space)));
+  max-height: calc(100vh - 6em);
+  overflow: auto;
+  padding: 0.5em var(--space);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35), 0 8px 30px rgba(0, 0, 0, 0.4);   /* the first shadow dims the page behind */
+}
+.panel-close { position: absolute; top: 0.5em; right: 0.5em; }
+.update-notice { margin: var(--space) var(--space) 0; padding: 0.5em var(--space); border: 1px solid var(--color-accent); border-radius: var(--radius); }
+.update-status { display: block; }
+.panel .notice, .start-message:not(:empty) { padding: 0.5em; border-left: 3px solid var(--color-accent); background: var(--color-background); }
+.token-input { font: inherit; padding: 0.25em 0.5em; width: min(100%, 24em); }
+.get-input { font: inherit; padding: 0.25em 0.5em; width: 100%; box-sizing: border-box; }
+
+.app-footer {
+  padding: 0.3em 0.75em;
+  font-size: 0.85em;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-border);
+  display: flex;   /* the rights line on the left, the install's links on the right */
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25em 1em;
+}
+
+/* ── Tree: the sidebar ── */
+
+.sidebar { width: var(--sidebar-width); flex: none; overflow: auto; background: var(--color-panel); font-size: 0.92em; }
+.sidebar-hidden .sidebar, .sidebar-hidden .resizer { display: none; }
+
+.sidebar-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.5em;
+  background: var(--color-panel);
+  border-bottom: 1px solid var(--color-border);
+}
+.tree-filter { flex: 1; min-width: 0; font: inherit; padding: 0.2em 0.4em; }
+.tree-count { color: var(--color-muted); font-size: 0.85em; white-space: nowrap; }
+
+.tree { padding: 0.25em 0 1em; }
+.tree details > :not(summary) { margin-left: 1em; }
+.tree summary, .tree-item {
+  display: block;
+  padding: 0.1em 0.5em;
+  white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.tree summary { list-style: none; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree summary::before { content: '▸ '; color: var(--color-muted); }
+.tree details[open] > summary::before { content: '▾ '; }
+.tree-item { color: var(--color-text); text-decoration: none; }
+.tree-item.readme { font-weight: bold; }
+.tree summary:hover, .tree-item:hover { background: var(--color-active); }
+.tree-item.active { background: var(--color-active); color: var(--color-accent); }
+.tree .is-hidden { display: none; }
+.search-results .tree-item { white-space: normal; margin-bottom: 0.4em; }
+.search-results small { display: block; color: var(--color-muted); }
+
+.resizer { width: 5px; flex: none; cursor: col-resize; background: var(--color-border); touch-action: none; }
+.resizer:hover { background: var(--color-accent); }
+
+/* ── Content: the open file ── */
+
+.content { flex: 1; min-width: 0; overflow: auto; }
+
+.file-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.4em var(--space);
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9em;
+}
+.file-header[hidden] { display: none; }
+.breadcrumbs { flex: 1; min-width: 12em; overflow-wrap: anywhere; }
+.github-link { color: var(--color-text); }
+.github-link .brand-icon { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
+.file-actions { display: flex; flex-wrap: wrap; gap: 0.3em; }
+.menu-button { display: none; }
+
+.file-body { padding: 0 var(--space) 2em; max-width: 60em; }
+.message { color: var(--color-muted); padding: var(--space) 0; }
+.text-view { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A folder's pictures: tiles of one height, so the page keeps its length while they load. */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: 0.75em; }
+.gallery a { color: var(--color-text); text-decoration: none; font-size: 0.8em; overflow-wrap: anywhere; }
+.gallery img { display: block; width: 100%; height: 9em; object-fit: contain; background: var(--color-panel); border-radius: var(--radius); }
+
+/* ── Loaders: what a file looks like ── */
+
+/* A long word or web address wraps: it must not make the page slide sideways. */
+.markdown-body { overflow-wrap: break-word; }
+.markdown-body a { overflow-wrap: anywhere; }
+.markdown-body img, .media-view { max-width: 100%; }
+.markdown-body pre, .code-view { padding: 0.75em; overflow: auto; background: var(--color-panel); border-radius: var(--radius); }
+.markdown-body :not(pre) > code { padding: 0.1em 0.3em; background: var(--color-panel); border-radius: var(--radius); }
+.markdown-body blockquote { margin-left: 0; padding-left: 1em; color: var(--color-muted); border-left: 3px solid var(--color-border); }
+.markdown-body table, .table-view table { border-collapse: collapse; }
+.markdown-body th, .markdown-body td, .table-view th, .table-view td { padding: 0.25em 0.6em; border: 1px solid var(--color-border); text-align: left; }
+.table-view { overflow: auto; margin-top: var(--space); }
+.table-view th { position: sticky; top: 0; background: var(--color-panel); }
+.media-view { display: block; margin-top: var(--space); }
+.pdf-view, .html-view { display: block; width: 100%; height: 80vh; margin-top: var(--space); border: 1px solid var(--color-border); background: #fff; }
+
+/* highlight.js tokens, in this page's colors (so dark mode just works) */
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type { color: #a626a4; }
+.hljs-string, .hljs-attr, .hljs-symbol, .hljs-addition { color: #50a14f; }
+.hljs-number, .hljs-literal, .hljs-variable, .hljs-template-variable { color: #b76b01; }
+.hljs-title, .hljs-section, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: #4078f2; }
+.hljs-comment, .hljs-quote, .hljs-meta { color: var(--color-muted); font-style: italic; }
+.hljs-deletion { color: #e45649; }
+body.dark-mode .hljs-keyword, body.dark-mode .hljs-selector-tag, body.dark-mode .hljs-built_in, body.dark-mode .hljs-type { color: #c678dd; }
+body.dark-mode .hljs-string, body.dark-mode .hljs-attr, body.dark-mode .hljs-symbol, body.dark-mode .hljs-addition { color: #98c379; }
+body.dark-mode .hljs-number, body.dark-mode .hljs-literal, body.dark-mode .hljs-variable { color: #d19a66; }
+body.dark-mode .hljs-title, body.dark-mode .hljs-section, body.dark-mode .hljs-name { color: #61afef; }
+
+/* ── Back to top: a ↑ floating at the bottom of the files and of the open file ── */
+
+/* The holder sticks to the panel's bottom edge and takes no room; the button sits just above it. */
+.to-top-holder { position: sticky; bottom: 0; height: 0; z-index: 5; }
+.to-top {
+  position: absolute;
+  right: 1em;
+  bottom: 1em;
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Local: the file:// start panel ── */
+
+.start-panel { max-width: 36em; margin: 2em auto; padding: var(--space); }
+.start-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5em; }
+
+/* ── Narrow screens: the sidebar slides over the content ── */
+
+@media (max-width: 700px) {
+  .browser-view .sidebar {
+    position: absolute;
+    z-index: 10;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(85vw, 320px);
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.25);
+  }
+  .resizer, .subtitle { display: none; }
+  .header-actions { gap: 0.15em; }
+  .file-body { padding: 0 0.75em 2em; }
+  .menu-button { display: inline-block; }   /* the file's buttons wait behind ⋯, and drop down as a list */
+  .file-actions { display: none; }
+  .menu-open .file-actions {
+    display: flex; flex-direction: column;
+    position: absolute;
+    inset: 100% 0.5em auto auto;
+    padding: 0.4em;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<!-- App scripts in load order. tests/index.html loads the same list. -->
+<script>/* src/core/config.js */
+// config.js: the built-in defaults, merged with the page's config block (window.TOOTOO_CONFIG).
+//
+// - A missing key uses the default.
+// - A key the app doesn't know is ignored. Config.unknownKeys() lists them, for About.
+// - A key written twice in the block behaves as plain JavaScript: the last one wins.
+// - CONFIG is frozen: nothing changes the settings while the app runs.
+
+const Config = {
+
+  defaults: Object.freeze( {
+    owner: '', repo: '', branch: '', startFile: '',
+    appName: 'TooToo', subtitle: '', description: '',
+    themeColor: '', headingFontUrl: '', headingFont: '', bodyFont: '', darkMode: 'auto', faviconFile: '',
+    homeUrl: '',
+    storagePrefix: 'tootoo',
+    hiddenFolders: Object.freeze( [] ), hiddenFiles: Object.freeze( [] ),   // the tree always hides index.bak
+    hideDatedBackups: true, autoOpenFolderReadme: true,
+    rightsText: '', rightsOwners: null, links: Object.freeze( [] ),
+    noindex: false,
+    checkForUpdates: true, updateUrl: 'https://pushme-pullyou.github.io/tootoo/releases/latest.json',
+  } ),
+
+  // True when the app has a setting by this name (own keys only, so 'toString' is unknown).
+  isKnown: ( key ) => Object.hasOwn( Config.defaults, key ),
+
+  // Defaults overlaid with the user's known keys. Arrays are copied, and everything is frozen.
+  merge: ( user = {} ) => {
+    const settings = { ...Config.defaults };
+    for ( const [ key, value ] of Object.entries( user || {} ) ) {
+      if ( Config.isKnown( key ) && value !== undefined ) { settings[ key ] = value; }
+    }
+    for ( const [ key, value ] of Object.entries( settings ) ) {
+      if ( Array.isArray( value ) ) { settings[ key ] = Object.freeze( [ ...value ] ); }
+    }
+    return Object.freeze( settings );
+  },
+
+  // The keys in the user's block that the app ignores, e.g. retired 'faviconLetters'.
+  unknownKeys: ( user = window.TOOTOO_CONFIG ) => Object.keys( user || {} ).filter( ( key ) => ! Config.isKnown( key ) ),
+
+};
+
+// The settings every part reads.
+const CONFIG = Config.merge( window.TOOTOO_CONFIG );
+</script>
+<script>/* src/core/state.js */
+// state.js: the one shared state object, plus a tiny on / off / emit.
+//
+// One writer per field. Only the owner changes a field; every other part reads it
+// and listens for the owner's event.
+//
+//   Field                          Owner                        Event
+//   owner, repo, branch            router.js / sources/*        repo-changed
+//   source, tree                   the view (views/*), which picks the source and asks it for the tree
+//                                                               tree-loaded
+//   currentPath                    content.js                   file-selected, file-rendered
+//   release, latest                update.js                    update-available
+//
+// Also: theme-changed (shell.js), and open-requested (router.js: the hash asks for a file;
+// content.js opens it and then owns currentPath).
+
+const state = {
+  source: null,     // the active source: { listTree, readText, readBlob, fileUrl }
+  owner: '',
+  repo: '',
+  branch: '',
+  tree: null,       // [ { path, type: 'file' | 'folder', size } ]
+  currentPath: '',
+  release: '',      // this page's tootoo-release stamp
+  latest: null,     // the newest release found by the update check
+};
+
+const Events = {
+
+  // Every event name, so a typo throws instead of failing silently.
+  names: [ 'repo-changed', 'tree-loaded', 'file-selected', 'file-rendered',
+    'theme-changed', 'update-available', 'open-requested' ],
+
+  listeners: {},    // event name → [ fn, … ] in the order they were added
+
+  check: ( event ) => {
+    if ( ! Events.names.includes( event ) ) { throw new Error( `Unknown event "${ event }"` ); }
+  },
+
+  on: ( event, fn ) => {
+    Events.check( event );
+    Events.listeners[ event ] = [ ...( Events.listeners[ event ] || [] ), fn ];
+  },
+
+  off: ( event, fn ) => {
+    Events.check( event );
+    Events.listeners[ event ] = ( Events.listeners[ event ] || [] ).filter( ( f ) => f !== fn );
+  },
+
+  // Calls each listener in order. One listener's error is logged and doesn't stop the rest.
+  emit: ( event, detail ) => {
+    Events.check( event );
+    for ( const fn of Events.listeners[ event ] || [] ) {
+      try { fn( detail ); } catch ( error ) { console.error( `"${ event }" listener failed:`, error ); }
+    }
+  },
+
+};
+</script>
+<script>/* src/core/router.js */
+// router.js: the address bar.
+//
+//   index.html?owner=theo-armour&repo=pages&branch=main#docs/read%20me.md#getting-started
+//              └──────────── the repo (query) ────────┘ └─ file path ──┘ └─ heading ──┘
+//
+// Each path segment and the heading are percent-encoded, so a '#' inside a name
+// (%23) never splits the hash. Other query params (e.g. ?source=mock) are kept.
+
+const Router = {
+
+  // decodeURIComponent, but a broken escape gives the raw text instead of throwing.
+  decode: ( text ) => {
+    try { return decodeURIComponent( text ); } catch ( error ) { return text; }
+  },
+
+  // 'docs/read me.md' → 'docs/read%20me.md': each segment encoded, slashes kept.
+  encodePath: ( path ) => path.split( '/' ).map( encodeURIComponent ).join( '/' ),
+
+  // A URL string → { owner, repo, branch, path, heading }, with '' for anything missing.
+  parse: ( href ) => {
+    const url = new URL( href );
+    const get = ( name ) => url.searchParams.get( name ) || '';
+    const hash = url.hash.slice( 1 );
+    const split = hash.indexOf( '#' );
+    const path = split === -1 ? hash : hash.slice( 0, split );
+    const heading = split === -1 ? '' : hash.slice( split + 1 );
+    return { owner: get( 'owner' ), repo: get( 'repo' ), branch: get( 'branch' ),
+      path: Router.decode( path ), heading: Router.decode( heading ) };
+  },
+
+  // { owner, repo, branch, path, heading } → a URL string based on `base`.
+  // Empty parts are left out.
+  build: ( { owner = '', repo = '', branch = '', path = '', heading = '' }, base = location.href ) => {
+    const url = new URL( base );
+    for ( const [ name, value ] of Object.entries( { owner, repo, branch } ) ) {
+      if ( value ) { url.searchParams.set( name, value ); } else { url.searchParams.delete( name ); }
+    }
+    const encodedPath = Router.encodePath( path );
+    const fragment = heading ? `${ encodedPath }#${ encodeURIComponent( heading ) }` : encodedPath;
+    // The hash setter drops one leading '#', so add it ourselves: '##top' keeps an empty path.
+    url.hash = fragment ? `#${ fragment }` : '';
+    return url.href;
+  },
+
+  // The address bar right now, parsed. Content reads this after the tree loads, for deep links.
+  current: () => Router.parse( location.href ),
+
+  // Writes the repo fields and tells everyone.
+  setRepo: ( { owner = '', repo = '', branch = '' } ) => {
+    state.owner = owner;
+    state.repo = repo;
+    state.branch = branch;
+    Events.emit( 'repo-changed', { owner, repo, branch } );
+  },
+
+  // The hash changed (a link or the back button): ask content to open that file.
+  onHashChange: () => {
+    const { path, heading } = Router.current();
+    Events.emit( 'open-requested', { path, heading } );
+  },
+
+  // Called once at startup with the detected repo, e.g. Router.start( GitHub.detectRepo() ).
+  start: ( repo ) => {
+    window.addEventListener( 'hashchange', Router.onHashChange );
+    Router.setRepo( repo );
+  },
+
+};
+</script>
+<script>/* src/core/update.js */
+// update.js: "rN available" (SPEC.md §5, decisions 3, 13, 16–19).
+//
+// The check: on a numbered release, for a likely maintainer (the page is opened via file://,
+// or a GitHub token is saved), at most once a day, read CONFIG.updateUrl. The answer is
+// remembered, so the notice shows all day without asking again. Failures are silent.
+//
+// The swap: fetch rN's index.html and put this page's own config block in place of rN's,
+// markers included, as text: the block is never run or changed. The install's name and description
+// go into the new file's <title> and description tag. Then offer the file as a download.
+// Owns state.release and state.latest. Emits update-available.
+
+const Update = {
+
+  // Built from parts, so this file never holds a whole marker (assemble.ps1 checks for that).
+  START: '<!-- TOOTOO-CONFIG-' + 'START',
+  END: '<!-- TOOTOO-CONFIG-' + 'END -->',
+  DAY: 24 * 60 * 60 * 1000,
+
+  // ── Swappable for the tests ──
+  storage: () => window.localStorage,
+  request: ( url ) => fetch( url, { cache: 'no-cache' } ),
+  clock: () => Date.now(),
+  release: () => ( document.querySelector( 'meta[name="tootoo-release"]' ) || {} ).content || 'dev',
+  save: ( blob, name ) => {
+    const link = document.createElement( 'a' );
+    link.href = URL.createObjectURL( blob );
+    link.download = name;
+    link.click();
+    setTimeout( () => URL.revokeObjectURL( link.href ), 10000 );
+  },
+
+  // ── Releases ──
+
+  number: ( release ) => Number( ( /^r(\d+)$/.exec( release || '' ) || [] )[ 1 ] || 0 ),   // 'r10' → 10; 'dev' → 0
+  isNewer: ( latest, current ) => Update.number( latest ) > Update.number( current ),
+  isMaintainer: ( protocol = location.protocol, token = GitHub.getToken() ) => protocol === 'file:' || Boolean( token ),
+  isDue: ( checkedAt, now = Update.clock() ) => ! checkedAt || now - checkedAt >= Update.DAY,
+
+  // { checkedAt, latest }, kept per browser.
+  key: () => `${ CONFIG.storagePrefix }:update`,
+  recall: () => {
+    try { return JSON.parse( Update.storage().getItem( Update.key() ) ) || {}; } catch ( error ) { return {}; }
+  },
+  remember: ( memory ) => {
+    try { Update.storage().setItem( Update.key(), JSON.stringify( memory ) ); } catch ( error ) { /* not remembered */ }
+  },
+
+  // latest.json → { release, date, url, notes }, or null if it isn't one.
+  fetchLatest: async ( url ) => {
+    const response = await Update.request( url );
+    const latest = response.ok ? await response.json() : null;
+    return latest && /^r\d+$/.test( latest.release ) && latest.url ? latest : null;
+  },
+
+  // Called once at startup. Resolves to the newer release, or null.
+  check: async ( config = CONFIG ) => {
+    state.release = Update.release();
+    if ( ! config.checkForUpdates || ! Update.number( state.release ) || ! Update.isMaintainer() ) { return null; }
+    const memory = Update.recall();
+    const due = Update.isDue( memory.checkedAt );
+    const fetched = due ? await Update.fetchLatest( config.updateUrl ).catch( () => null ) : null;
+    // Only a real answer counts as checked: after a failure, the next page load tries again.
+    if ( fetched ) { Update.remember( { checkedAt: Update.clock(), latest: fetched } ); }
+    const latest = fetched || memory.latest;
+    if ( ! latest || ! Update.isNewer( latest.release, state.release ) ) { return null; }
+    state.latest = latest;
+    Events.emit( 'update-available', latest );
+    return latest;
+  },
+
+  // ── The swap ──
+
+  count: ( text, marker ) => text.split( marker ).length - 1,
+
+  // Where the block is in `text`: { start, end, block }. Anything but one clean block is an error.
+  blockOf: ( text, which ) => {
+    const starts = Update.count( text, Update.START );
+    const ends = Update.count( text, Update.END );
+    if ( starts !== 1 || ends !== 1 ) {
+      throw new Error( `${ which } needs each config marker exactly once; found START ${ starts } time(s) and END ${ ends } time(s).` );
+    }
+    const start = text.indexOf( Update.START );
+    const end = text.indexOf( Update.END ) + Update.END.length;
+    if ( end < start ) { throw new Error( `${ which }: the END marker comes before START.` ); }
+    return { start, end, block: text.slice( start, end ) };
+  },
+
+  // The new release's text, with its block replaced by the page's own, byte for byte.
+  swap: ( newText, ownText ) => {
+    const fresh = Update.blockOf( newText, 'The new release' );
+    const own = Update.blockOf( ownText, 'This page' );
+    return newText.slice( 0, fresh.start ) + own.block + newText.slice( fresh.end );
+  },
+
+  // The install's own name and description, written into the new file's <title> and description tag,
+  // so a link preview (which runs no script) shows them too. A setting left out keeps TooToo's.
+  withHead: ( text, own = window.TOOTOO_CONFIG || {} ) => {
+    const esc = Shell.escape;
+    const titled = own.appName ? text.replace( /<title>[^<]*<\/title>/, () => `<title>${ esc( own.appName ) }</title>` ) : text;
+    return own.description ? titled.replace( /(<meta name="description"\s+content=")[^"]*/, ( all, start ) => start + esc( own.description ) ) : titled;
+  },
+
+  // The page's block rebuilt from the DOM: its comments, the whitespace and the <script> between.
+  // (The browser has already turned any CRLF into LF.)
+  blockFromDom: ( doc = document ) => {
+    const walker = doc.createTreeWalker( doc, NodeFilter.SHOW_COMMENT );
+    const isStart = ( node ) => `<!--${ node.data }-->`.startsWith( Update.START );
+    let start = walker.nextNode();
+    while ( start && ! isStart( start ) ) { start = walker.nextNode(); }
+    if ( ! start ) { return ''; }
+    const parts = [];
+    for ( let node = start; node; node = node.nextSibling ) {
+      const html = node.nodeType === Node.COMMENT_NODE ? `<!--${ node.data }-->` : node.nodeType === Node.TEXT_NODE ? node.data : node.outerHTML;
+      parts.push( html );
+      if ( html === Update.END ) { break; }
+    }
+    return parts.join( '' );
+  },
+
+  // This page's own text: fetched, for exact bytes; or the block from the DOM when that's not allowed.
+  ownSource: async () => {
+    try {
+      const text = await ( await fetch( location.href.split( '#' )[ 0 ] ) ).text();
+      if ( text.includes( Update.START ) ) { return text; }
+    } catch ( error ) { /* file:// without file access: use the DOM */ }
+    return Update.blockFromDom();
+  },
+
+  download: async ( latest ) => {
+    const response = await Update.request( latest.url );
+    if ( ! response.ok ) { throw new Error( `${ latest.url } gave ${ response.status }` ); }
+    const merged = Update.withHead( Update.swap( await response.text(), await Update.ownSource() ) );
+    Update.save( new Blob( [ merged ], { type: 'text/html' } ), 'index.html' );
+  },
+
+  // ── The notice ──
+
+  noticeHtml: ( latest ) => {
+    const esc = Shell.escape;
+    const notes = latest.notes ? ` <a href="${ esc( latest.notes ) }" target="_blank" rel="noopener">What's new</a>` : '';
+    return `<strong>TooToo ${ esc( latest.release ) } available</strong> (this page has ${ esc( state.release ) }).${ notes }
+      <button type="button" class="primary" data-action="download-update">⬇ Download updated index.html</button>
+      <button type="button" data-action="dismiss-update" aria-label="Close">✕</button>
+      <span class="update-status" role="status"></span>`;
+  },
+
+  onClick: async ( event ) => {
+    const button = event.target.closest( '[data-action]' );
+    const notice = event.currentTarget;
+    const status = notice.querySelector( '.update-status' );
+    if ( button && button.dataset.action === 'dismiss-update' ) { notice.hidden = true; }
+    if ( ! button || button.dataset.action !== 'download-update' ) { return; }
+    status.textContent = 'Building it…';
+    try {
+      await Update.download( state.latest );
+      status.textContent = 'Downloaded, with your settings. Rename your old index.html to index.bak, then put the new file in its place.';
+    } catch ( error ) {
+      status.innerHTML = `Couldn't build it here (${ Shell.escape( error.message ) }). Instead, download
+        <a href="${ Shell.escape( state.latest.url ) }">${ Shell.escape( state.latest.release ) }</a> and copy your settings by hand:
+        everything between the two TOOTOO-CONFIG marker lines.`;
+    }
+  },
+
+  // element: where the notice shows. Starts the check. Returns the unmount function.
+  mount: ( element ) => {
+    const show = ( latest ) => {
+      element.innerHTML = Update.noticeHtml( latest );
+      element.hidden = false;
+    };
+    Events.on( 'update-available', show );
+    element.addEventListener( 'click', Update.onClick );
+    Update.check().catch( () => {} );
+    return () => {
+      Events.off( 'update-available', show );
+      element.removeEventListener( 'click', Update.onClick );
+    };
+  },
+
+};
+</script>
+<script>/* src/sources/github.js */
+// github.js: the GitHub source. The four-function contract (SPEC.md §4) over the REST API,
+// reading the repo from state.owner / repo / branch.
+//
+// Errors carry a `kind`, so the UI can say the right thing:
+//   rate-limit, token-limit, forbidden, private, bad-token
+//                                    → error.needsToken is true: open the token panel
+//   missing-branch                   → the repo is readable, the branch isn't there
+//   too-large                        → the tree is over GitHub's listing limit
+//   not-found, http                  → a single file failed
+//
+// Without a token, files come from raw.githubusercontent.com (no API quota). With one,
+// they come through the Contents API, which also serves private repos.
+
+const GitHub = {
+
+  name: 'github',
+
+  messages: {
+    'rate-limit': 'GitHub\'s limit of 60 requests an hour without a token is used up. Add a token for 5,000 an hour.',
+    'token-limit': 'GitHub\'s hourly limit for the saved token is used up. Try again within the hour.',
+    forbidden: 'GitHub refused the saved token for {repo}. It may not have access to this repository. Replace it or remove it.',
+    'bad-token': 'GitHub refused the saved token. Replace it or remove it.',
+    private: 'Repository not found. Check the owner and repository names. If it\'s private, add a token with read access.',
+    'missing-branch': 'Branch "{branch}" not found in {repo}.',
+    'too-large': '{repo} is over GitHub\'s limit for one tree listing (100,000 files or 7 MB), so it can\'t be browsed here.',
+  },
+
+  // A clear error. `detail` fills the {branch} and {repo} blanks.
+  errorFor: ( kind, message = GitHub.messages[ kind ], detail = {} ) => Object.assign(
+    new Error( message.replace( /\{(\w+)\}/g, ( blank, name ) => detail[ name ] || '' ) ),
+    { kind, needsToken: [ 'rate-limit', 'token-limit', 'forbidden', 'private', 'bad-token' ].includes( kind ) } ),
+
+  // ── The token: optional, saved in this browser under storagePrefix ──
+
+  storage: () => window.localStorage,   // tests swap in a fake
+  tokenKey: () => `${ CONFIG.storagePrefix }:githubToken`,
+
+  getToken: () => {
+    try { return GitHub.storage().getItem( GitHub.tokenKey() ) || ''; } catch ( error ) { return ''; }
+  },
+
+  setToken: ( token ) => {
+    try {
+      if ( token ) { GitHub.storage().setItem( GitHub.tokenKey(), token ); } else { GitHub.storage().removeItem( GitHub.tokenKey() ); }
+    } catch ( error ) { /* storage blocked: the token lasts until the page closes */ }
+  },
+
+  // ── Requests ──
+
+  request: ( url, options ) => fetch( url, options ),   // tests swap in canned responses
+
+  headers: () => {
+    const token = GitHub.getToken();
+    return token ? { Accept: 'application/vnd.github+json', Authorization: `token ${ token }` } : { Accept: 'application/vnd.github+json' };
+  },
+
+  // Passes an OK response through; anything else becomes a clear error.
+  check: ( response, what ) => {
+    if ( response.ok ) { return response; }
+    if ( response.status === 401 ) { throw GitHub.errorFor( 'bad-token' ); }
+    if ( response.status === 403 || response.status === 429 ) {
+      // With a token, a 403 is a used-up limit only when GitHub says 0 requests are left: else the token was refused.
+      const usedUp = response.status === 429 || response.headers.get( 'x-ratelimit-remaining' ) === '0';
+      const kind = ! GitHub.getToken() ? 'rate-limit' : usedUp ? 'token-limit' : 'forbidden';
+      throw GitHub.errorFor( kind, undefined, { repo: GitHub.repoName() } );
+    }
+    if ( response.status === 404 ) { throw GitHub.errorFor( 'not-found', `Not found: ${ what }` ); }
+    throw GitHub.errorFor( 'http', `GitHub error ${ response.status } for ${ what }` );
+  },
+
+  repoName: () => `${ state.owner }/${ state.repo }`,
+  apiUrl: ( rest = '' ) => `https://api.github.com/repos/${ encodeURIComponent( state.owner ) }/${ encodeURIComponent( state.repo ) }${ rest }`,
+  rawUrl: ( path ) => `https://raw.githubusercontent.com/${ encodeURIComponent( state.owner ) }/${ encodeURIComponent( state.repo ) }/${ encodeURIComponent( state.branch ) }/${ Router.encodePath( path ) }`,
+
+  api: async ( rest = '' ) => {
+    const response = await GitHub.request( GitHub.apiUrl( rest ), { headers: GitHub.headers() } );
+    return GitHub.check( response, GitHub.repoName() ).json();
+  },
+
+  // ── The four functions ──
+
+  // The last good file list is kept in this browser. When GitHub's hourly limit is used up, the reader
+  // gets that list (files come from raw, which has no limit) and not a request for a token.
+  // One list per branch asked for ('' = the default branch), so a look at another branch can't replace it.
+  treeKey: ( asked ) => `${ CONFIG.storagePrefix }:tree:${ GitHub.repoName() }:${ asked }`,
+
+  remember: ( tree, asked ) => {
+    const text = JSON.stringify( { branch: state.branch, tree } );
+    try { if ( text.length < 500000 ) { GitHub.storage().setItem( GitHub.treeKey( asked ), text ); } } catch ( error ) { /* blocked or full: nothing kept */ }
+  },
+
+  // The kept list for the branch asked for: { branch, tree }, or null.
+  remembered: ( asked ) => {
+    try { return JSON.parse( GitHub.storage().getItem( GitHub.treeKey( asked ) ) ); } catch ( error ) { return null; }
+  },
+
+  listTree: async () => {
+    const asked = state.branch;
+    try {
+      const tree = await GitHub.fetchTree();
+      GitHub.remember( tree, asked );
+      return tree;
+    } catch ( error ) {
+      const kept = [ 'rate-limit', 'token-limit' ].includes( error.kind ) && GitHub.remembered( asked );
+      if ( ! kept ) { throw error; }
+      state.branch = kept.branch;
+      return kept.tree;
+    }
+  },
+
+  // The whole tree in one call. An empty branch is first set to the repo's default branch.
+  fetchTree: async () => {
+    const detail = { repo: GitHub.repoName(), branch: state.branch };
+    try {
+      if ( ! state.branch ) { state.branch = ( await GitHub.api() ).default_branch; }
+      const data = await GitHub.api( `/git/trees/${ encodeURIComponent( state.branch ) }?recursive=1` );
+      if ( data.truncated ) { throw GitHub.errorFor( 'too-large', undefined, detail ); }
+      return data.tree
+        .filter( ( item ) => item.type === 'blob' || item.type === 'tree' )   // skip submodules
+        .map( ( item ) => ( { path: item.path, type: item.type === 'tree' ? 'folder' : 'file', size: item.size || 0 } ) );
+    } catch ( error ) {
+      if ( error.kind !== 'not-found' ) { throw error; }
+      // A tree 404 means a missing or private repo, or only a bad branch in a readable repo.
+      const readable = await GitHub.api().then( () => true, () => false );
+      throw GitHub.errorFor( readable ? 'missing-branch' : 'private', undefined, detail );
+    }
+  },
+
+  fetchFile: async ( path ) => {
+    const token = GitHub.getToken();
+    const response = token
+      ? await GitHub.request( GitHub.apiUrl( `/contents/${ Router.encodePath( path ) }?ref=${ encodeURIComponent( state.branch ) }` ),
+        { headers: { ...GitHub.headers(), Accept: 'application/vnd.github.raw+json' } } )
+      : await GitHub.request( GitHub.rawUrl( path ) );
+    return GitHub.check( response, path );
+  },
+
+  // Text is cached for the session: the last 50 files, per owner / repo / branch.
+  cache: new Map(),
+
+  readText: async ( path ) => {
+    const key = `${ GitHub.repoName() }/${ state.branch }/${ path }`;
+    if ( ! GitHub.cache.has( key ) ) {
+      GitHub.cache.set( key, await ( await GitHub.fetchFile( path ) ).text() );
+      if ( GitHub.cache.size > 50 ) { GitHub.cache.delete( GitHub.cache.keys().next().value ); }
+    }
+    return GitHub.cache.get( key );
+  },
+
+  readBlob: async ( path ) => ( await GitHub.fetchFile( path ) ).blob(),
+
+  // A public raw URL, or with a token (maybe a private repo) a blob URL of the file.
+  fileUrl: async ( path ) => GitHub.getToken() ? URL.createObjectURL( await GitHub.readBlob( path ) ) : GitHub.rawUrl( path ),
+
+  // ── Which repo to show ──
+
+  // ?owner=&repo= first, then CONFIG, then the *.github.io address it's served from.
+  // ?branch= applies to any of them.
+  detectRepo: ( href = location.href, config = CONFIG ) => {
+    const url = new URL( href );
+    const param = ( name ) => url.searchParams.get( name ) || '';
+    const branch = param( 'branch' );
+    if ( param( 'owner' ) && param( 'repo' ) ) { return { owner: param( 'owner' ), repo: param( 'repo' ), branch }; }
+    if ( config.owner && config.repo ) { return { owner: config.owner, repo: config.repo, branch: branch || config.branch }; }
+    if ( url.hostname.endsWith( '.github.io' ) ) {
+      // theo-armour.github.io/pages/… → theo-armour/pages; the root site → theo-armour/theo-armour.github.io
+      const owner = url.hostname.split( '.' )[ 0 ];
+      const first = url.pathname.split( '/' ).filter( Boolean )[ 0 ] || '';
+      return { owner, repo: first && ! /\.html?$/i.test( first ) ? first : url.hostname, branch };
+    }
+    return { owner: '', repo: '', branch: '' };
+  },
+
+};
+</script>
+<script>/* src/sources/local.js */
+// local.js: the local source. The same four functions over a folder on disk (decision 10):
+//   - the File System Access picker (Chrome, Edge), whose folder can be reopened next visit;
+//   - or, when the picker is missing or fails, <input type="file" webkitdirectory>: same tree, no memory.
+//
+// Also the file:// start panel (decision 32): Reopen <folder> / Open folder / Browse GitHub instead.
+// The folder handle and the choice are saved in IndexedDB, keyed by the page's path,
+// because every file:// page shares one IndexedDB.
+
+const Local = {
+
+  // ── A source from a list of entries: path → { type, size, getFile } ──
+
+  // .git is never shown in the tree; only .git/config and .git/HEAD are read, to find the repo.
+  isGitPath: ( path ) => path === '.git' || path.startsWith( '.git/' ),
+
+  makeSource: ( folderName, entries ) => {
+    const fileAt = async ( path ) => {
+      const entry = entries.get( path );
+      if ( ! entry || entry.type !== 'file' ) { throw Object.assign( new Error( `Not found: ${ path }` ), { kind: 'not-found' } ); }
+      return entry.getFile();
+    };
+    return {
+      name: 'local',
+      folderName,
+      listTree: async () => [ ...entries ]
+        .filter( ( [ path ] ) => ! Local.isGitPath( path ) )
+        .map( ( [ path, entry ] ) => ( { path, type: entry.type, size: entry.size || 0 } ) ),
+      readText: async ( path ) => ( await fileAt( path ) ).text(),
+      readBlob: fileAt,   // a File is a Blob, with its type already set
+      fileUrl: async ( path ) => URL.createObjectURL( await fileAt( path ) ),
+    };
+  },
+
+  // Walks a folder handle. Inside .git it keeps only config and HEAD, and doesn't go deeper.
+  walk: async ( folder, prefix, entries ) => {
+    for await ( const handle of folder.values() ) {
+      const path = prefix + handle.name;
+      const inGit = prefix === '.git/';
+      if ( handle.kind === 'directory' && ! inGit ) {
+        entries.set( path, { type: 'folder' } );
+        await Local.walk( handle, `${ path }/`, entries );
+      } else if ( handle.kind === 'file' && ( ! inGit || [ 'config', 'HEAD' ].includes( handle.name ) ) ) {
+        const file = await handle.getFile();
+        entries.set( path, { type: 'file', size: file.size, getFile: () => handle.getFile() } );   // fresh on each read
+      }
+    }
+    return entries;
+  },
+
+  fromHandle: async ( folder ) => Local.makeSource( folder.name, await Local.walk( folder, '', new Map() ) ),
+
+  // From the upload input: each file's webkitRelativePath starts with the folder's own name.
+  fromFiles: ( files ) => {
+    const entries = new Map();
+    let folderName = '';
+    for ( const file of files ) {
+      const [ top, ...rest ] = file.webkitRelativePath.split( '/' );
+      folderName = top;
+      rest.slice( 0, -1 ).forEach( ( name, i ) => entries.set( rest.slice( 0, i + 1 ).join( '/' ), { type: 'folder' } ) );
+      entries.set( rest.join( '/' ), { type: 'file', size: file.size, getFile: async () => file } );
+    }
+    return Local.makeSource( folderName, entries );
+  },
+
+  // ── Which GitHub repo the folder is a clone of ──
+
+  // The [remote "origin"] url (https or ssh, optional .git), else any GitHub url. null if none.
+  parseGitConfig: ( text ) => {
+    const origin = text.match( /\[remote "origin"\]([^[]*)/ );
+    const match = ( origin ? origin[ 1 ] : text ).match( /url\s*=\s*\S*github\.com[:/]+([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?\s*$/im );
+    return match ? { owner: match[ 1 ], repo: match[ 2 ] } : null;
+  },
+
+  // 'ref: refs/heads/main' → 'main'. A detached HEAD gives '' (the default branch).
+  parseGitHead: ( text ) => ( text.trim().match( /^ref: refs\/heads\/(.+)$/ ) || [] )[ 1 ] || '',
+
+  readGitRepo: async ( source ) => {
+    try {
+      const repo = Local.parseGitConfig( await source.readText( '.git/config' ) );
+      const head = await source.readText( '.git/HEAD' ).catch( () => '' );
+      return repo ? { ...repo, branch: Local.parseGitHead( head ) } : null;
+    } catch ( error ) { return null; }
+  },
+
+  // ── Remembered per page path, in IndexedDB: { choice: 'local' | 'github', handle, folderName, gitRepo } ──
+
+  // One IndexedDB call. Storage can be blocked, or never answer at all (headless Chrome on
+  // file://), so each call gives up after 2 s: the panel still appears, just without memory.
+  idb: ( mode, action ) => new Promise( ( resolve, reject ) => {
+    setTimeout( () => reject( new Error( 'IndexedDB did not answer' ) ), 2000 );
+    const open = indexedDB.open( 'tootoo', 1 );
+    open.onupgradeneeded = () => open.result.createObjectStore( 'pages' );
+    open.onerror = () => reject( open.error );
+    open.onsuccess = () => {
+      const db = open.result;
+      const request = action( db.transaction( 'pages', mode ).objectStore( 'pages' ) );
+      request.onsuccess = () => { db.close(); resolve( request.result ); };
+      request.onerror = () => { db.close(); reject( request.error ); };
+    };
+  } ),
+
+  db: {   // tests swap in an in-memory store
+    get: ( key ) => Local.idb( 'readonly', ( store ) => store.get( key ) ),
+    put: ( key, record ) => Local.idb( 'readwrite', ( store ) => store.put( record, key ) ),
+  },
+
+  // When storage fails, nothing is remembered, and nothing breaks.
+  recall: ( key = location.pathname ) => Local.db.get( key ).catch( () => null ),
+  remember: ( record, key = location.pathname ) => Local.db.put( key, record ).catch( () => null ),
+
+  // ── The start panel ──
+
+  // 'picker' where the browser has one, else 'upload'.
+  pickMethod: ( win = window ) => typeof win.showDirectoryPicker === 'function' ? 'picker' : 'upload',
+
+  button: ( label, onClick ) => {
+    const button = document.createElement( 'button' );
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener( 'click', onClick );
+    return button;
+  },
+
+  // Shows the panel in `element` and resolves to { choice: 'local', source } or
+  // { choice: 'github', repo } (repo is null when the folder's .git/config gave none).
+  showStartPanel: async ( element, win = window ) => {
+    const saved = ( await Local.recall() ) || {};
+    element.innerHTML = `<section class="start-panel">
+      <h2>📂 Open this repo from disk?</h2>
+      <p>Choose the folder to browse its files, including edits not yet pushed. Nothing is fetched from GitHub until you choose.</p>
+      <div class="start-actions"></div>
+      <p class="start-message" role="status"></p>
+    </section>`;
+    const actions = element.querySelector( '.start-actions' );
+    const message = element.querySelector( '.start-message' );
+
+    return new Promise( ( resolve ) => {
+      const openLocal = async ( source, handle ) => {
+        const gitRepo = await Local.readGitRepo( source );
+        const record = handle ? { choice: 'local', handle, folderName: source.folderName, gitRepo }
+          : { ...saved, choice: 'local', gitRepo: gitRepo || saved.gitRepo };
+        await Local.remember( record );
+        resolve( { choice: 'local', source } );
+      };
+
+      // The fallback: a label around the hidden input, so the click opens the browser's folder upload.
+      const upload = document.createElement( 'label' );
+      upload.className = 'button';
+      upload.innerHTML = '📤 Choose folder (upload)<input type="file" webkitdirectory hidden>';
+      upload.querySelector( 'input' ).addEventListener( 'change', ( event ) => {
+        if ( event.target.files.length ) { openLocal( Local.fromFiles( event.target.files ) ); }
+      } );
+
+      const showUpload = ( text ) => {
+        message.textContent = text;
+        if ( ! upload.isConnected ) { actions.prepend( upload ); }
+      };
+
+      const reopen = Local.button( `📂 Reopen ${ saved.folderName }`, async () => {
+        try {
+          const handle = saved.handle;
+          const allowed = ( await handle.queryPermission( { mode: 'read' } ) ) === 'granted'
+            || ( await handle.requestPermission( { mode: 'read' } ) ) === 'granted';
+          if ( ! allowed ) { message.textContent = 'Permission not given. Try again, or open another folder.'; return; }
+          openLocal( await Local.fromHandle( handle ), handle );
+        } catch ( error ) {
+          message.textContent = `Couldn't reopen ${ saved.folderName } (${ error.message }). Open the folder again.`;
+        }
+      } );
+
+      const pick = Local.button( '📂 Open folder', async () => {
+        try {
+          const handle = await win.showDirectoryPicker( { mode: 'read' } );
+          message.textContent = `Reading ${ handle.name }…`;
+          openLocal( await Local.fromHandle( handle ), handle );
+        } catch ( error ) {
+          // A cancel and a broken picker (Chrome 157) both throw AbortError, so offer the fallback either way.
+          showUpload( 'No folder opened. Try again, or choose the folder with the upload button.' );
+        }
+      } );
+
+      const repo = saved.gitRepo;
+      const github = Local.button( repo ? `Browse ${ repo.owner }/${ repo.repo } on GitHub instead` : 'Browse GitHub instead', async () => {
+        await Local.remember( { ...saved, choice: 'github' } );
+        resolve( { choice: 'github', repo: repo || null } );
+      } );
+
+      const local = [ saved.handle && saved.folderName ? reopen : null, Local.pickMethod( win ) === 'picker' ? pick : upload ];
+      const ordered = saved.choice === 'github' ? [ github, ...local ] : [ ...local, github ];
+      actions.append( ...ordered.filter( Boolean ) );
+      ordered.filter( Boolean )[ 0 ].classList.add( 'primary' );   // the remembered choice comes first
+    } );
+  },
+
+};
+</script>
+<script>/* src/loaders/markdown.js */
+// markdown.js: Markdown → safe HTML (marked, then DOMPurify; both load at startup).
+// Headings get GitHub-style ids, for '#file#heading' links. Relative links open the
+// file inside the app; relative images, video and audio load through the source.
+// HTML wrapped in '<!--@@@ … @@@-->' shows only in TooToo; web-page iframes are allowed.
+
+const MarkdownLoader = {
+
+  extensions: [ 'md', 'markdown', 'mkd', 'mdown', 'mkdn' ],
+  toggle: () => true,
+
+  // 'Getting Started!' → 'getting-started', as GitHub does.
+  slug: ( text ) => text.toLowerCase().trim().replace( /[^\p{L}\p{N}\s_-]/gu, '' ).replace( /\s/g, '-' ),
+
+  // Repeated headings get -1, -2, … as on GitHub.
+  addHeadingIds: ( box ) => {
+    const used = new Map();
+    for ( const heading of box.querySelectorAll( 'h1, h2, h3, h4, h5, h6' ) ) {
+      const base = MarkdownLoader.slug( heading.textContent );
+      const count = used.get( base ) || 0;
+      used.set( base, count + 1 );
+      heading.id = count ? `${ base }-${ count }` : base;
+    }
+  },
+
+  // A link inside the repo → { path, heading } of the file it opens, or null.
+  // A folder opens its README; '#heading' alone stays in this file.
+  target: ( file, href ) => {
+    const [ beforeHash, ...rest ] = href.split( '#' );
+    const heading = Router.decode( rest.join( '#' ) );
+    const pathPart = beforeHash.split( '?' )[ 0 ];
+    if ( ! pathPart ) { return { path: file.path, heading }; }
+    const path = Loaders.resolvePath( file.path, pathPart );
+    const item = ( state.tree || [] ).find( ( entry ) => entry.path === path );
+    const opens = item && ( item.type === 'folder' ? Tree.opensIn( path ) : path );
+    return opens ? { path: opens, heading } : null;
+  },
+
+  fixLinks: ( box, file ) => {
+    for ( const link of box.querySelectorAll( 'a[href]' ) ) {
+      const href = link.getAttribute( 'href' );
+      if ( Loaders.isExternal( href ) ) {
+        link.target = '_blank';
+        link.rel = 'noopener';
+      } else {
+        const target = MarkdownLoader.target( file, href );
+        const heading = target && target.heading ? `#${ encodeURIComponent( target.heading ) }` : '';
+        if ( target ) { link.setAttribute( 'href', `#${ Router.encodePath( target.path ) }${ heading }` ); }
+      }
+    }
+  },
+
+  // Relative images, video and audio (and a <video>'s <source>) load through the source.
+  fixMedia: ( box, file ) => Promise.all( [ ...box.querySelectorAll( 'img[src], video[src], audio[src], source[src]' ) ].map( async ( media ) => {
+    const src = media.getAttribute( 'src' );
+    if ( Loaders.isExternal( src ) ) { return; }
+    const path = Loaders.resolvePath( file.path, src.split( /[?#]/ )[ 0 ] );
+    try {
+      media.src = await Loaders.urlFor( file.source, path );
+    } catch ( error ) {
+      media.removeAttribute( 'src' );
+      if ( media.tagName === 'IMG' ) { media.alt = `${ media.alt } (not found: ${ path })`; }
+    }
+  } ) ),
+
+  // '<!--@@@ … @@@-->' is a comment, so GitHub hides it; TooToo drops the markers and shows what's inside.
+  unwrap: ( text ) => text.replace( /<!--@@@([\s\S]*?)@@@-->/g, '$1' ),
+
+  // An <iframe> stays only when it loads a web page (http: or https:).
+  fixFrames: ( box ) => box.querySelectorAll( 'iframe' ).forEach( ( frame ) => {
+    if ( ! /^https?:\/\//i.test( frame.getAttribute( 'src' ) || '' ) ) { frame.remove(); }
+  } ),
+
+  render: async ( file, element ) => {
+    // A <template> is inert: images don't start loading from the wrong place while links are fixed.
+    const template = document.createElement( 'template' );
+    const html = marked.parse( MarkdownLoader.unwrap( await file.source.readText( file.path ) ) );
+    template.innerHTML = DOMPurify.sanitize( html, { ADD_TAGS: [ 'iframe' ], ADD_ATTR: [ 'allow', 'allowfullscreen' ] } );
+    const box = template.content;
+    MarkdownLoader.fixFrames( box );
+    MarkdownLoader.addHeadingIds( box );
+    MarkdownLoader.fixLinks( box, file );
+    await MarkdownLoader.fixMedia( box, file );
+    const blocks = box.querySelectorAll( 'pre code' );
+    if ( blocks.length ) {
+      await Loaders.loadLibraries( CodeLoader.library ).catch( () => {} );   // plain code blocks if it can't load
+      blocks.forEach( ( block ) => CodeLoader.highlight( block, ( block.className.match( /language-(\S+)/ ) || [] )[ 1 ] || '' ) );
+    }
+    const article = document.createElement( 'div' );
+    article.className = 'markdown-body';
+    article.append( box );
+    element.replaceChildren( article );
+  },
+
+};
+</script>
+<script>/* src/loaders/code.js */
+// code.js: source code, highlighted by highlight.js (loaded the first time it's needed).
+// Also the Raw view of Markdown, HTML, CSV and SVG. Colors come from styles.css, so they follow dark mode.
+
+const CodeLoader = {
+
+  extensions: [ 'js', 'mjs', 'cjs', 'ts', 'json', 'css', 'scss', 'less', 'py', 'rb', 'java', 'c', 'h', 'cpp', 'cs',
+    'go', 'rs', 'php', 'sh', 'bash', 'ps1', 'bat', 'yml', 'yaml', 'toml', 'ini', 'xml', 'sql', 'lua', 'r', 'swift', 'kt',
+    'pl', 'diff', 'graphql', 'gitignore', 'gitattributes', 'editorconfig' ],
+
+  library: [ 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js' ],
+
+  // File extension → highlight.js language, where the names differ.
+  languages: { js: 'javascript', mjs: 'javascript', cjs: 'javascript', ts: 'typescript', py: 'python', rb: 'ruby',
+    h: 'c', cs: 'csharp', rs: 'rust', sh: 'bash', ps1: 'powershell', bat: 'dos', yml: 'yaml', kt: 'kotlin', pl: 'perl',
+    md: 'markdown', markdown: 'markdown', html: 'xml', htm: 'xml', svg: 'xml', toml: 'ini', csv: 'plaintext', tsv: 'plaintext' },
+
+  // Colors the text of a <code> block, when highlight.js is loaded and knows the language.
+  highlight: ( code, extOrLanguage ) => {
+    const language = CodeLoader.languages[ extOrLanguage ] || extOrLanguage;
+    if ( ! window.hljs || ! language || ! window.hljs.getLanguage( language ) ) { return; }
+    code.innerHTML = window.hljs.highlight( code.textContent, { language, ignoreIllegals: true } ).value;
+    code.classList.add( 'hljs' );
+  },
+
+  render: async ( file, element ) => {
+    const pre = document.createElement( 'pre' );
+    const code = document.createElement( 'code' );
+    pre.className = 'code-view';
+    code.textContent = await file.source.readText( file.path );
+    CodeLoader.highlight( code, file.ext );
+    pre.append( code );
+    element.replaceChildren( pre );
+  },
+
+};
+</script>
+<script>/* src/loaders/media.js */
+// media.js: images, SVG (with a Raw view of its source), audio and video.
+
+const MediaLoader = {
+
+  extensions: [ 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg',
+    'mp3', 'wav', 'ogg', 'm4a', 'flac', 'mp4', 'webm', 'ogv', 'mov' ],
+  audio: [ 'mp3', 'wav', 'ogg', 'm4a', 'flac' ],
+  video: [ 'mp4', 'webm', 'ogv', 'mov' ],
+
+  toggle: ( ext ) => ext === 'svg',
+
+  render: async ( file, element ) => {
+    const url = await Loaders.urlFor( file.source, file.path );
+    const tag = MediaLoader.audio.includes( file.ext ) ? 'audio' : MediaLoader.video.includes( file.ext ) ? 'video' : 'img';
+    const media = document.createElement( tag );
+    media.className = 'media-view';
+    media.src = url;
+    if ( tag === 'img' ) { media.alt = file.name; } else { media.controls = true; }
+    element.replaceChildren( media );
+  },
+
+};
+</script>
+<script>/* src/loaders/text.js */
+// text.js: plain text, and any unknown type that turns out to be text.
+
+const TextLoader = {
+
+  extensions: [ 'txt', 'text', 'log' ],
+
+  render: async ( file, element ) => {
+    const pre = document.createElement( 'pre' );
+    pre.className = 'text-view';
+    pre.textContent = await file.source.readText( file.path );
+    element.replaceChildren( pre );
+  },
+
+};
+</script>
+<script>/* src/loaders/pdf.js */
+// pdf.js: PDF in the browser's own viewer, in a frame.
+
+const PdfLoader = {
+
+  extensions: [ 'pdf' ],
+
+  render: async ( file, element ) => {
+    const frame = document.createElement( 'iframe' );
+    frame.className = 'pdf-view';
+    frame.title = file.name;
+    frame.src = await Loaders.urlFor( file.source, file.path );
+    element.replaceChildren( frame );
+  },
+
+};
+</script>
+<script>/* src/loaders/csv.js */
+// csv.js: CSV and TSV as a table (the first row is the header), with a Raw view.
+
+const CsvLoader = {
+
+  extensions: [ 'csv', 'tsv' ],
+  toggle: () => true,
+  maxRows: 2000,   // a bigger file shows its first rows and says so
+
+  // Text → rows of cells. A quoted cell may hold the separator, line breaks, and "" for a quote.
+  parse: ( text, separator = ',' ) => {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+    for ( let i = 0; i < text.length; i += 1 ) {
+      const c = text[ i ];
+      if ( quoted && c === '"' && text[ i + 1 ] === '"' ) { cell += '"'; i += 1; }
+      else if ( quoted && c === '"' ) { quoted = false; }
+      else if ( quoted ) { cell += c; }
+      else if ( c === '"' && cell === '' ) { quoted = true; }
+      else if ( c === separator ) { row.push( cell ); cell = ''; }
+      else if ( c === '\n' ) { row.push( cell ); rows.push( row ); row = []; cell = ''; }
+      else if ( c !== '\r' ) { cell += c; }
+    }
+    if ( cell || row.length ) { row.push( cell ); rows.push( row ); }
+    return rows;
+  },
+
+  render: async ( file, element ) => {
+    const rows = CsvLoader.parse( await file.source.readText( file.path ), file.ext === 'tsv' ? '\t' : ',' );
+    const esc = Shell.escape;
+    const cells = ( row, tag ) => row.map( ( cell ) => `<${ tag }>${ esc( cell ) }</${ tag }>` ).join( '' );
+    const [ head = [], ...body ] = rows;
+    const shown = body.slice( 0, CsvLoader.maxRows );
+    const more = body.length > shown.length ? `<p class="message">Showing the first ${ shown.length.toLocaleString() } of ${ body.length.toLocaleString() } rows.</p>` : '';
+    element.innerHTML = `<div class="table-view"><table>
+      <thead><tr>${ cells( head, 'th' ) }</tr></thead>
+      <tbody>${ shown.map( ( row ) => `<tr>${ cells( row, 'td' ) }</tr>` ).join( '' ) }</tbody>
+    </table></div>${ more }`;
+  },
+
+};
+</script>
+<script>/* src/loaders/html.js */
+// html.js: an HTML page, running in a frame, with a Raw view of its source.
+//
+// Where it can, the frame loads the real page, so its own scripts, styles and images work:
+//   - on the repo's own Pages site, the published page;
+//   - on file:// with a picked folder, the file beside this page, when it's the same file.
+// Otherwise it gets a blob copy, where relative links and assets may not load. The blob copy
+// is sandboxed, so it can't read this page's storage. The real page isn't: only open HTML you trust.
+// A TooToo page is never previewed inside TooToo, so the app can't show itself forever.
+
+const HtmlLoader = {
+
+  extensions: [ 'html', 'htm' ],
+  toggle: () => true,
+
+  isTooToo: ( text ) => text.includes( 'TOOTOO_CONFIG' ),
+
+  sandbox: 'allow-scripts allow-forms allow-popups',   // for a blob copy: everything but this page's storage
+
+  // The published page, when this app runs on the repo's own <owner>.github.io site.
+  // here: this page's address (a test passes its own).
+  pagesUrl: ( path, here = location ) => {
+    const host = `${ state.owner.toLowerCase() }.github.io`;
+    if ( ! state.source || state.source.name !== 'github' || here.hostname !== host ) { return ''; }
+    // Pages publishes one branch. With another asked for in the address (?branch=), only a copy shows the right file.
+    const asked = new URLSearchParams( here.search ).get( 'branch' );
+    if ( asked && asked !== CONFIG.branch ) { return ''; }
+    if ( state.repo.toLowerCase() === host ) { return `${ here.origin }/${ Router.encodePath( path ) }`; }
+    const first = here.pathname.split( '/' ).filter( Boolean )[ 0 ] || '';
+    return first.toLowerCase() === state.repo.toLowerCase() ? `${ here.origin }/${ first }/${ Router.encodePath( path ) }` : '';
+  },
+
+  // On file://, the picked folder is often the folder this page sits in: use the real file if it matches.
+  localUrl: async ( file ) => {
+    if ( location.protocol !== 'file:' || file.source.name !== 'local' ) { return ''; }
+    const url = new URL( Router.encodePath( file.path ), location.href ).href;
+    try {
+      const blob = await ( await fetch( url ) ).blob();
+      return blob.size === file.size ? url : '';
+    } catch ( error ) { return ''; }
+  },
+
+  // The file's real address when there is one, else ''. It is the app's address with the # dropped:
+  // …/tootoo/#docs/a.html → …/tootoo/docs/a.html. Used for the frame here, and by ↗ New tab for every type.
+  realUrl: async ( file ) => HtmlLoader.pagesUrl( file.path ) || HtmlLoader.localUrl( file ),
+
+  // A page for a new tab: the copy in a full-window frame, behind the same sandbox as in the pane.
+  // The copy sits in srcdoc, so only & and " need escaping.
+  wrapper: ( name, text ) => `<!DOCTYPE html><meta charset="UTF-8"><title>${ Shell.escape( name ) }</title>
+<style>html, body { height: 100%; margin: 0; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
+<iframe sandbox="${ HtmlLoader.sandbox }" srcdoc="${ text.replace( /&/g, '&amp;' ).replace( /"/g, '&quot;' ) }"></iframe>`,
+
+  // What ↗ New tab opens for a page with no real address: a sandboxed copy (SPEC.md §6 New tab).
+  // '' for a TooToo page: a copy of it can't run, so the caller opens the file itself.
+  tabUrl: async ( file ) => {
+    const text = await file.source.readText( file.path );
+    if ( HtmlLoader.isTooToo( text ) ) { return ''; }
+    return URL.createObjectURL( new Blob( [ HtmlLoader.wrapper( file.name, text ) ], { type: 'text/html' } ) );
+  },
+
+  render: async ( file, element ) => {
+    const text = await file.source.readText( file.path );
+    if ( HtmlLoader.isTooToo( text ) ) {
+      element.innerHTML = '<p class="message">This is a TooToo page, so it isn\'t previewed inside TooToo. Use ↗ New tab, or Raw for its source.</p>';
+      return;
+    }
+    const real = await HtmlLoader.realUrl( file );
+    const frame = document.createElement( 'iframe' );
+    frame.className = 'html-view';
+    frame.title = file.name;
+    // A blob copy would run as this page's own site, able to read the saved GitHub token.
+    // The sandbox (no allow-same-origin) keeps its scripts running but walled off.
+    if ( ! real ) { frame.setAttribute( 'sandbox', HtmlLoader.sandbox ); }
+    frame.src = real || Loaders.track( URL.createObjectURL( new Blob( [ text ], { type: 'text/html' } ) ) );
+    element.replaceChildren( frame );
+  },
+
+};
+</script>
+<script>/* src/loaders/index.js */
+// index.js: picks the loader for a file and runs it (SPEC.md §4).
+// A loader is { extensions, library?, toggle?( ext ), render( file, element ) }:
+//   library: pinned CDN URLs, loaded once per page, the first time a file needs them;
+//   toggle: true when the type has a Raw view (shown by the code loader).
+// An unknown type is shown as text, unless its first bytes say it's binary: then download.
+
+const Loaders = {
+
+  list: [ MarkdownLoader, CodeLoader, MediaLoader, PdfLoader, CsvLoader, HtmlLoader, TextLoader ],
+
+  // Types with no preview: offered for download without being read first.
+  binary: [ 'zip', 'gz', 'tgz', '7z', 'rar', 'exe', 'dll', 'msi', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'woff', 'woff2',
+    'ttf', 'otf', 'eot', 'psd', 'ai', 'glb', 'stl', 'class', 'jar', 'pyc', 'wasm', 'sqlite', 'db' ],
+
+  download: {
+    extensions: [],
+    render: ( file, element ) => {
+      element.innerHTML = `<p class="message">No preview for ${ Shell.escape( file.name ) }. Use ⬇ Download above.</p>`;
+    },
+  },
+
+  textLimit: 2000000,   // bytes: bigger text files are offered for download instead
+
+  extOf: ( path ) => {
+    const name = path.split( '/' ).pop();
+    return name.includes( '.' ) ? name.split( '.' ).pop().toLowerCase() : '';
+  },
+
+  find: ( ext ) => Loaders.list.find( ( loader ) => loader.extensions.includes( ext ) ),
+
+  canToggle: ( path ) => {
+    const loader = Loaders.find( Loaders.extOf( path ) );
+    return Boolean( loader && loader.toggle && loader.toggle( Loaders.extOf( path ) ) );
+  },
+
+  // Whether Copy makes sense: text types, and unknown types (which are usually text).
+  isText: ( path ) => {
+    const ext = Loaders.extOf( path );
+    return ! Loaders.binary.includes( ext ) && ! [ MediaLoader, PdfLoader ].includes( Loaders.find( ext ) );
+  },
+
+  // ── Libraries: one <script> or <link> per URL per page ──
+
+  loaded: new Map(),   // url → Promise
+
+  loadLibrary: ( url ) => {
+    if ( ! Loaders.loaded.has( url ) ) {
+      Loaders.loaded.set( url, new Promise( ( resolve, reject ) => {
+        const css = url.endsWith( '.css' );
+        const tag = document.createElement( css ? 'link' : 'script' );
+        if ( css ) { tag.rel = 'stylesheet'; tag.href = url; } else { tag.src = url; }
+        tag.onload = resolve;
+        tag.onerror = () => { Loaders.loaded.delete( url ); reject( new Error( `Could not load ${ url }` ) ); };
+        document.head.append( tag );
+      } ) );
+    }
+    return Loaders.loaded.get( url );
+  },
+
+  loadLibraries: ( urls = [] ) => Promise.all( urls.map( Loaders.loadLibrary ) ),
+
+  // ── Paths and URLs ──
+
+  isExternal: ( href ) => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test( href ),   // https:, mailto:, data:, //host
+
+  // 'docs/a.md' + '../img/x.png' → 'img/x.png'. '/x' starts at the repo root. '' if it leaves the repo.
+  resolvePath: ( fromFile, href ) => {
+    const parts = href.startsWith( '/' ) ? [] : fromFile.split( '/' ).slice( 0, -1 );
+    for ( const part of href.split( '/' ) ) {
+      if ( part === '..' && ! parts.length ) { return ''; }
+      if ( part === '..' ) { parts.pop(); } else if ( part && part !== '.' ) { parts.push( Router.decode( part ) ); }
+    }
+    return parts.join( '/' );
+  },
+
+  // MIME types the browser needs to show a file inline (raw GitHub sends many as plain bytes).
+  types: { svg: 'image/svg+xml', pdf: 'application/pdf', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg',
+    m4a: 'audio/mp4', flac: 'audio/flac', mp4: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', mov: 'video/quicktime' },
+
+  // Image types, for ↗ New tab: a tab has only the label to go by (an <img> doesn't need one).
+  imageTypes: { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
+    avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon' },
+
+  urls: [],   // blob URLs made for the open file, freed when the next one opens
+  track: ( url ) => { Loaders.urls.push( url ); return url; },
+
+  // A URL for <img>, <video>, <iframe>: GitHub's own URL where it serves the right type, else a typed blob URL.
+  urlFor: async ( source, path ) => {
+    const type = Loaders.types[ Loaders.extOf( path ) ];
+    if ( source.name === 'github' && ! type ) {
+      const url = await source.fileUrl( path );
+      return url.startsWith( 'blob:' ) ? Loaders.track( url ) : url;   // with a token it is a blob URL, freed like the rest
+    }
+    const blob = await source.readBlob( path );
+    return Loaders.track( URL.createObjectURL( type ? new Blob( [ blob ], { type } ) : blob ) );
+  },
+
+  // ── Render ──
+
+  // An unknown type: binary when its first 4 KB hold a zero byte.
+  sniff: async ( file ) => {
+    const start = await ( await file.source.readBlob( file.path ) ).slice( 0, 4096 ).arrayBuffer();
+    return new Uint8Array( start ).includes( 0 ) ? Loaders.download : TextLoader;
+  },
+
+  // options: { raw: show the source, notice( text ): say what's happening meanwhile }
+  render: async ( file, element, { raw = false, notice = () => {} } = {} ) => {
+    Loaders.urls.splice( 0 ).forEach( ( url ) => URL.revokeObjectURL( url ) );
+    const found = Loaders.find( file.ext ) || ( Loaders.binary.includes( file.ext ) ? Loaders.download : await Loaders.sniff( file ) );
+    const loader = raw && found.toggle && found.toggle( file.ext ) ? CodeLoader : found;
+    const readsText = [ MarkdownLoader, CodeLoader, CsvLoader, TextLoader ].includes( loader );
+    if ( readsText && file.size > Loaders.textLimit ) {
+      element.innerHTML = `<p class="message">${ Shell.escape( file.name ) } is too large to show here. Use ⬇ Download above.</p>`;
+      return;
+    }
+    if ( loader.library ) {
+      notice( 'Loading…' );
+      await Loaders.loadLibraries( loader.library ).catch( () => {} );   // without it, code shows unhighlighted
+    }
+    await loader.render( file, element );
+  },
+
+};
+</script>
+<script>/* src/ui/shell.js */
+// shell.js: the header, the footer, and the panels (About, GitHub token; get.js fills the third).
+// Also the branding from CONFIG (theme color, heading font, icon, title) and the
+// per-page preferences (dark mode, text size), saved in localStorage.
+
+const Shell = {
+
+  escape: ( text ) => String( text ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' )
+    .replace( />/g, '&gt;' ).replace( /"/g, '&quot;' ),
+
+  // ── Saved preferences, per page: '<storagePrefix>:<page path>:<name>'. Storage can be blocked. ──
+
+  key: ( name ) => `${ CONFIG.storagePrefix }:${ location.pathname }:${ name }`,
+  load: ( name ) => {
+    try { return JSON.parse( localStorage.getItem( Shell.key( name ) ) ); } catch ( error ) { return null; }
+  },
+  save: ( name, value ) => {
+    try { localStorage.setItem( Shell.key( name ), JSON.stringify( value ) ); } catch ( error ) { /* not saved */ }
+  },
+
+  // Where TooToo itself lives: About's "source and updates" link. Not a setting: an install's own repo is in the header.
+  tootooUrl: 'https://github.com/pushme-pullyou/tootoo',
+
+  // The build date and time assemble.ps1 stamps, e.g. '2026-12-12 20:15' (Pacific). 'dev' when src/ runs unbuilt.
+  // Releases up to r6 stamped the date alone.
+  built: () => ( document.querySelector( 'meta[name="tootoo-built"]' ) || {} ).content || 'dev',
+  builtText: ( built ) => ( /^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test( built ) ? ` · built ${ built }` : '' ),
+
+  // The install's own description, else the one written in the page (TooToo's).
+  description: ( own = CONFIG.description ) => own || ( document.querySelector( 'meta[name="description"]' ) || {} ).content || '',
+
+  // ── Mount ──
+
+  // elements: { header, footer, panel }. Returns the unmount function.
+  mount: ( elements ) => {
+    Shell.el = elements;
+    Shell.applyBranding();
+    elements.header.innerHTML = Shell.headerHtml();
+    elements.header.addEventListener( 'click', Shell.onClick );
+    elements.panel.addEventListener( 'click', Shell.onClick );
+    document.addEventListener( 'keydown', Shell.onPanelKey );
+    document.addEventListener( 'click', Shell.onOutsideClick );
+    Events.on( 'repo-changed', Shell.showRepo );
+    Events.on( 'file-selected', Shell.showTitle );
+    Events.on( 'file-rendered', Shell.showTitle );
+    Events.on( 'tree-loaded', Shell.showFooter );   // the License link needs the tree
+    Shell.restorePrefs();
+    Shell.showRepo();
+    return () => {
+      elements.header.removeEventListener( 'click', Shell.onClick );
+      elements.panel.removeEventListener( 'click', Shell.onClick );
+      document.removeEventListener( 'keydown', Shell.onPanelKey );
+      document.removeEventListener( 'click', Shell.onOutsideClick );
+      Events.off( 'repo-changed', Shell.showRepo );
+      Events.off( 'file-selected', Shell.showTitle );
+      Events.off( 'file-rendered', Shell.showTitle );
+      Events.off( 'tree-loaded', Shell.showFooter );
+    };
+  },
+
+  // The GitHub mark (Octicons, MIT), drawn in the text color: the icon when faviconFile isn't set.
+  githubMark: `<svg class="brand-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`,
+
+  // The title, left to right (SPEC §6 Header): icon → the repo on GitHub, owner → their home page,
+  // repo → its Pages site, app name → back to the start, subtitle. The links are filled in by showRepo.
+  headerHtml: () => {
+    const esc = Shell.escape;
+    const icon = CONFIG.faviconFile ? `<img class="brand-icon" src="${ esc( CONFIG.faviconFile ) }" alt="">` : Shell.githubMark;
+    const home = CONFIG.homeUrl ? `<a class="button" href="${ esc( CONFIG.homeUrl ) }" title="Home">⌂</a>` : '';
+    return `
+      <button class="sidebar-toggle" type="button" title="Show or hide the files (Ctrl+B)" aria-label="Show or hide the files">☰</button>
+      <a class="icon-link">${ icon }</a>
+      <span class="repo-links"></span>
+      <a class="brand" href="${ esc( location.pathname ) }" title="Back to the start"><span class="app-name">${ esc( CONFIG.appName ) }</span></a>
+      <span class="subtitle">${ esc( CONFIG.subtitle ) }</span>
+      <span class="header-actions">
+        ${ home }
+        <button type="button" data-action="theme" title="Dark mode" aria-label="Dark mode">🌓</button>
+        <button type="button" data-action="smaller" title="Smaller text" aria-label="Smaller text">A−</button>
+        <button type="button" data-action="larger" title="Larger text" aria-label="Larger text">A+</button>
+        <button type="button" data-action="token" title="GitHub token" aria-label="GitHub token">⚙️</button>
+        <button type="button" data-action="about" title="About" aria-label="About">?</button>
+      </span>`;
+  },
+
+  // ── Branding from CONFIG ──
+
+  // Set on <body>, so an explicit theme color also wins over the dark-mode colors.
+  applyBranding: () => {
+    const body = document.body.style;
+    if ( CONFIG.themeColor ) { body.setProperty( '--color-accent', CONFIG.themeColor ); }
+    if ( CONFIG.bodyFont ) {
+      // Headings follow the text font unless the install names a heading font of its own.
+      body.setProperty( '--font-body', CONFIG.bodyFont );
+      body.setProperty( '--font-heading', CONFIG.bodyFont );
+    }
+    if ( CONFIG.headingFont ) { body.setProperty( '--font-heading', CONFIG.headingFont ); }
+    const url = CONFIG.headingFontUrl;
+    if ( url && /\.(woff2?|ttf|otf)([?#]|$)/i.test( url ) ) {
+      // A font file: name it after the first family in headingFont.
+      const family = ( CONFIG.headingFont || 'Heading' ).split( ',' )[ 0 ].trim().replace( /^["']|["']$/g, '' );
+      const style = document.createElement( 'style' );
+      style.textContent = `@font-face { font-family: "${ family }"; src: url("${ url }"); font-display: swap; }`;
+      document.head.append( style );
+    } else if ( url ) {
+      document.head.insertAdjacentHTML( 'beforeend', `<link rel="stylesheet" href="${ Shell.escape( url ) }">` );
+    }
+    if ( CONFIG.faviconFile ) {
+      document.head.insertAdjacentHTML( 'beforeend', `<link rel="icon" href="${ Shell.escape( CONFIG.faviconFile ) }">` );
+    }
+    document.head.insertAdjacentHTML( 'beforeend', Shell.robotsHtml() );
+    const meta = document.querySelector( 'meta[name="description"]' );
+    if ( meta && CONFIG.description ) { meta.content = CONFIG.description; }
+    document.title = CONFIG.appName;
+  },
+
+  // noindex: true asks search engines not to list the site. Only crawlers that run scripts see it.
+  robotsHtml: ( config = CONFIG ) => ( config.noindex ? '<meta name="robots" content="noindex">' : '' ),
+
+  // CONFIG.links as links: [ { label, url } ]. An entry without both, or with a script address, is skipped.
+  linksHtml: ( links = CONFIG.links ) => ( Array.isArray( links ) ? links : [] )
+    .filter( ( link ) => link && link.label && link.url && ! /^\s*javascript:/i.test( link.url ) )
+    .map( ( link ) => `<a href="${ Shell.escape( link.url ) }">${ Shell.escape( link.label ) }</a>` ).join( ' · ' ),
+
+  // The tab: the file's name, then (once a Markdown page is drawn) its own first heading.
+  showTitle: ( { path, title } ) => { document.title = `${ title || path.split( '/' ).pop() } · ${ CONFIG.appName }`; },
+
+  // The three links for owner / repo. The owner's own site repo (<owner>.github.io) has no repo link.
+  // Always the Pages addresses: checking whether a repo has Pages is for later.
+  titleLinks: ( owner, repo ) => {
+    if ( ! ( owner && repo ) ) { return { github: '', home: '', pages: '' }; }
+    const home = `https://${ owner.toLowerCase() }.github.io/`;
+    const isSiteRepo = repo.toLowerCase() === `${ owner.toLowerCase() }.github.io`;
+    return {
+      github: `https://github.com/${ encodeURIComponent( owner ) }/${ encodeURIComponent( repo ) }`,
+      home,
+      pages: isSiteRepo ? '' : `${ home }${ encodeURIComponent( repo ) }/`,
+    };
+  },
+
+  // True when two names differ only in case, spaces or punctuation: 'TooToo Next' = 'tootoo-next'.
+  sameName: ( a, b ) => {
+    const plain = ( name ) => String( name || '' ).toLowerCase().replace( /[^a-z0-9]/g, '' );
+    return plain( a ) !== '' && plain( a ) === plain( b );
+  },
+
+  // The header shows the app name only when the install names itself (not the default) and it isn't a repeat.
+  showsAppName: ( ownName, shownName ) => Boolean( ownName ) && ! Shell.sameName( ownName, shownName ),
+
+  // The icon's link, owner / repo links (a local folder without a repo: its name), then the footer.
+  // The app name is left out when it only repeats the name just before it.
+  showRepo: () => {
+    const esc = Shell.escape;
+    const header = Shell.el.header;
+    const links = Shell.titleLinks( state.owner, state.repo );
+    const iconLink = header.querySelector( '.icon-link' );
+    if ( links.github ) {
+      iconLink.href = links.github;
+      iconLink.title = `${ state.owner }/${ state.repo } on GitHub`;
+    } else {
+      iconLink.removeAttribute( 'href' );   // no repo known: the icon links nowhere
+      iconLink.removeAttribute( 'title' );
+    }
+    const local = ( state.source || {} ).name === 'local';
+    let html = '';
+    if ( links.home ) {
+      html = `<a href="${ esc( links.home ) }">${ esc( state.owner ) }</a>`;
+      if ( links.pages ) { html += ` / <a href="${ esc( links.pages ) }">${ esc( state.repo ) }</a>`; }
+    } else if ( local ) {
+      html = esc( state.source.folderName );
+    }
+    header.querySelector( '.repo-links' ).innerHTML = html;
+    const shownName = links.pages ? state.repo : links.home ? state.owner : '';
+    header.querySelector( '.brand' ).hidden = ! Shell.showsAppName( ( window.TOOTOO_CONFIG || {} ).appName, shownName );
+    Shell.showFooter();
+  },
+
+  // The repo's license file at the top level (LICENSE, LICENSE.md, COPYING …), or ''.
+  licensePath: ( items = state.tree || [] ) => ( items.find( ( item ) => item.type === 'file'
+    && /^(licen[cs]e|copying)(\.\w+)?$/i.test( item.path ) ) || {} ).path || '',
+
+  // '© 2026 owner · License' (plus rightsText when set), then CONFIG.links. Drawn again once the tree is known.
+  showFooter: () => {
+    const esc = Shell.escape;
+    const license = Shell.licensePath();
+    const rights = [ esc( Shell.rightsLine( state.owner ) ), license ? `<a href="#${ esc( Router.encodePath( license ) ) }">License</a>` : '' ];
+    Shell.el.footer.innerHTML = `<span>${ rights.filter( Boolean ).join( ' · ' ) }</span><span class="footer-links">${ Shell.linksHtml() }</span>`;
+  },
+
+  // '© 2026 owner', plus ' · <rightsText>' when set. rightsOwners: null = every owner, a list = only those, [] = none.
+  rightsLine: ( owner, config = CONFIG, year = new Date().getFullYear() ) => {
+    if ( ! owner ) { return ''; }
+    const owns = ! config.rightsOwners || config.rightsOwners.some( ( name ) => name.toLowerCase() === owner.toLowerCase() );
+    return `© ${ year } ${ owner }${ config.rightsText && owns ? ` · ${ config.rightsText }` : '' }`;
+  },
+
+  // ── Preferences ──
+
+  fontSize: 16,
+
+  restorePrefs: () => {
+    const dark = Shell.load( 'darkMode' );
+    Shell.setDark( dark === null ? Shell.startsDark( CONFIG.darkMode, window.matchMedia( '(prefers-color-scheme: dark)' ).matches ) : dark, false );
+    const size = Shell.load( 'fontSize' );
+    if ( size ) { Shell.setFontSize( size, false ); }
+  },
+
+  // Before the reader has used 🌓: darkMode 'dark' or 'light' decides; anything else follows the device.
+  startsDark: ( mode, deviceIsDark ) => mode === 'dark' || ( mode !== 'light' && deviceIsDark ),
+
+  setDark: ( dark, save = true ) => {
+    document.body.classList.toggle( 'dark-mode', dark );
+    if ( save ) { Shell.save( 'darkMode', dark ); }
+    Events.emit( 'theme-changed', { dark } );
+  },
+
+  setFontSize: ( size, save = true ) => {
+    Shell.fontSize = Math.min( 24, Math.max( 12, size ) );
+    document.body.style.setProperty( '--font-size', `${ Shell.fontSize }px` );
+    if ( save ) { Shell.save( 'fontSize', Shell.fontSize ); }
+  },
+
+  onClick: ( event ) => {
+    const button = event.target.closest( '[data-action]' );
+    const action = button && button.dataset.action;
+    if ( action === 'theme' ) { Shell.setDark( ! document.body.classList.contains( 'dark-mode' ) ); }
+    if ( action === 'smaller' ) { Shell.setFontSize( Shell.fontSize - 1 ); }
+    if ( action === 'larger' ) { Shell.setFontSize( Shell.fontSize + 1 ); }
+    if ( action === 'about' || action === 'token' || action === 'get' ) { Shell.togglePanel( action ); }
+    if ( action === 'get-download' ) { Get.onDownload( Shell.el.panel ); }
+    if ( action === 'close' ) { Shell.closePanel(); }
+    if ( action === 'save-token' || action === 'remove-token' ) {
+      const input = Shell.el.panel.querySelector( '.token-input' );
+      const token = action === 'save-token' ? input.value.trim() : '';
+      if ( action === 'save-token' && ! token ) { input.focus(); return; }   // an empty Save changes nothing: Remove removes
+      GitHub.setToken( token );
+      location.reload();   // start again with the new token
+    }
+  },
+
+  // ── Panels: About and the GitHub token, as a pop-up over the page (SPEC §6 Pop-up panels) ──
+
+  openPanel: ( name, reason = '' ) => {
+    const panel = Shell.el.panel;
+    panel.innerHTML = name === 'about' ? Shell.aboutHtml() : name === 'get' ? Get.html() : Shell.tokenHtml( reason );
+    panel.dataset.open = name;
+    panel.hidden = false;
+    ( panel.querySelector( 'input' ) || panel.querySelector( '.panel-close' ) ).focus();
+  },
+
+  // Escape closes the pop-up, and so does a click outside it (the header's own buttons toggle it themselves).
+  onPanelKey: ( event ) => { if ( event.key === 'Escape' && ! Shell.el.panel.hidden ) { Shell.closePanel(); } },
+  onOutsideClick: ( event ) => {
+    const { panel, header } = Shell.el;
+    // The path, not contains(): a button that swapped the pop-up's contents is no longer inside it.
+    if ( ! panel.hidden && ! event.composedPath().includes( panel ) && ! header.contains( event.target ) ) { Shell.closePanel(); }
+  },
+
+  closePanel: () => {
+    Shell.el.panel.hidden = true;
+    Shell.el.panel.dataset.open = '';
+  },
+
+  togglePanel: ( name ) => ( Shell.el.panel.dataset.open === name ? Shell.closePanel() : Shell.openPanel( name ) ),
+
+  aboutHtml: () => {
+    const esc = Shell.escape;
+    const files = ( state.tree || [] ).filter( ( item ) => item.type === 'file' ).length;
+    const source = state.source || {};
+    const where = source.name === 'local' ? `the folder 📂 ${ esc( source.folderName ) }`
+      : state.owner ? `<a href="https://github.com/${ esc( state.owner ) }/${ esc( state.repo ) }">${ esc( state.owner ) }/${ esc( state.repo ) }</a>${ state.branch ? ` (${ esc( state.branch ) })` : '' }`
+        : 'no repository yet';
+    const unknown = Config.unknownKeys();
+    return `<button type="button" class="panel-close" data-action="close" aria-label="Close">✕</button>
+      <h2>${ esc( CONFIG.appName ) }</h2>
+      ${ CONFIG.subtitle ? `<p>${ esc( CONFIG.subtitle ) }</p>` : '' }
+      ${ Shell.description() ? `<p class="about-description">${ esc( Shell.description() ) }</p>` : '' }
+      <p>Showing ${ where }: ${ files.toLocaleString() } files.</p>
+      <p>TooToo release <strong>${ esc( Update.release() ) }</strong>${ esc( Shell.builtText( Shell.built() ) ) } · <a href="${ Shell.tootooUrl }">source and updates</a></p>
+      <p><button type="button" data-action="get">⬇ Get TooToo for your repo</button></p>
+      ${ Shell.linksHtml() ? `<p>Links: ${ Shell.linksHtml() }</p>` : '' }
+      <p>Keys: <kbd>/</kbd> filter · <kbd>\\</kbd> tree · arrows move · <kbd>Ctrl</kbd>+<kbd>B</kbd> files</p>
+      ${ unknown.length ? `<p>Settings this release ignores: ${ unknown.map( ( key ) => `<code>${ esc( key ) }</code>` ).join( ', ' ) }</p>` : '' }`;
+  },
+
+  tokenHtml: ( reason ) => `<button type="button" class="panel-close" data-action="close" aria-label="Close">✕</button>
+    <h2>⚙️ GitHub token</h2>
+    ${ reason ? `<p class="notice">${ Shell.escape( reason ) }</p>` : '' }
+    ${ reason && state.owner && state.repo ? `<p>You can always read the files on GitHub itself: <a href="${ Shell.escape( Shell.titleLinks( state.owner, state.repo ).github ) }" target="_blank" rel="noopener">${ Shell.escape( `${ state.owner }/${ state.repo }` ) }</a>.</p>` : '' }
+    <p>Without a token, GitHub allows 60 requests an hour. A token raises that to 5,000, and reads the private repos it has access to.
+      It's saved in this browser only${ location.protocol === 'file:' ? ', where other local pages can read it too, so use a read-only token' : '' }.</p>
+    <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a></p>
+    <p><input type="password" class="token-input" autocomplete="off" aria-label="GitHub token"
+      placeholder="${ GitHub.getToken() ? 'A token is saved. Paste a new one to replace it' : 'Paste a token' }">
+      <button type="button" data-action="save-token" class="primary">Save</button>
+      <button type="button" data-action="remove-token">Remove</button></p>`,
+
+};
+</script>
+<script>/* src/ui/get.js */
+// get.js: "Get TooToo for your repo" (SPEC.md §6). A pop-up reached from About.
+// It asks for a name and a description, then offers the latest release as a download,
+// with those written into its settings block, its <title> and its description tag.
+// The page never writes files: it only offers the download.
+
+const Get = {
+
+  // Typed text as JavaScript: quotes and backslashes are escaped, and '<' is written
+  // as a code, so nothing typed can end the block's <script> early.
+  quote: ( text ) => JSON.stringify( String( text ) ).replace( /</g, '\\u003c' ),
+
+  // A storagePrefix from a name: 'My Repo!' → 'my-repo'.
+  prefix: ( name ) => String( name || '' ).toLowerCase().replace( /[^a-z0-9]+/g, '-' ).replace( /^-|-$/g, '' ),
+
+  // The settings as lines of the block. An answer left empty is left out.
+  settingsLines: ( answers ) => {
+    const settings = { ...answers, storagePrefix: Get.prefix( answers.repo || answers.appName ) };
+    return [ 'owner', 'repo', 'appName', 'description', 'storagePrefix' ]
+      .filter( ( key ) => settings[ key ] )
+      .map( ( key ) => `  ${ key }: ${ Get.quote( settings[ key ] ) },` );
+  },
+
+  // The release's text with the answers in its block and its head. The markers stay as they are.
+  build: ( releaseText, answers ) => {
+    const fresh = Update.blockOf( releaseText, 'The release' );
+    const newline = fresh.block.includes( '\r\n' ) ? '\r\n' : '\n';
+    const lines = [ '{', ...Get.settingsLines( answers ), '', `  // More settings: ${ Shell.tootooUrl }#settings`, '}' ];
+    const block = fresh.block.replace( /\{[\s\S]*\}/, () => lines.join( newline ) );
+    return Update.withHead( releaseText.slice( 0, fresh.start ) + block + releaseText.slice( fresh.end ), answers );
+  },
+
+  // ── The pop-up ──
+
+  field: ( name, label, value, hint = '' ) => `<p><label>${ label }<br>
+    <input type="text" class="get-input" name="${ name }" value="${ Shell.escape( value ) }" placeholder="${ Shell.escape( hint ) }"></label></p>`,
+
+  html: () => `<button type="button" class="panel-close" data-action="close" aria-label="Close">✕</button>
+    <h2>⬇ Get TooToo for your repo</h2>
+    <p>One file turns a GitHub repo into a site like this one. Name yours, then download it.</p>
+    ${ Get.field( 'appName', 'Name', state.repo || '' ) }
+    ${ Get.field( 'description', 'Description', '', 'One sentence about this repo' ) }
+    <p>The repo the file will go in. Change these if it isn't the one shown here.
+      Left empty, the copy works them out from its GitHub Pages address.</p>
+    ${ Get.field( 'owner', 'Owner', state.owner || '' ) }
+    ${ Get.field( 'repo', 'Repo', state.repo || '' ) }
+    <p><button type="button" class="primary" data-action="get-download">⬇ Download index.html</button>
+      <span class="update-status" role="status"></span></p>
+    <ol>
+      <li>Put the file in the top folder of your repo.</li>
+      <li>Commit and push.</li>
+      <li>Turn on GitHub Pages for the repo, if it is off.</li>
+    </ol>`,
+
+  // What was typed: { appName, description, owner, repo }.
+  answers: ( panel ) => Object.fromEntries( [ ...panel.querySelectorAll( '.get-input' ) ]
+    .map( ( input ) => [ input.name, input.value.trim() ] ) ),
+
+  // Fetches the latest release, builds the file and offers it. Says what happened under the button.
+  onDownload: async ( panel ) => {
+    const status = panel.querySelector( '.update-status' );
+    status.textContent = 'Building it…';
+    try {
+      const latest = await Update.fetchLatest( CONFIG.updateUrl );
+      if ( ! latest ) { throw new Error( 'no release was found' ); }
+      const response = await Update.request( latest.url );
+      if ( ! response.ok ) { throw new Error( `${ latest.url } gave ${ response.status }` ); }
+      const page = Get.build( await response.text(), Get.answers( panel ) );
+      Update.save( new Blob( [ page ], { type: 'text/html' } ), 'index.html' );
+      status.textContent = `Downloaded TooToo ${ latest.release }, with your settings.`;
+    } catch ( error ) {
+      status.innerHTML = `Couldn't build it here (${ Shell.escape( error.message ) }). Instead, download it from
+        <a href="${ Shell.tootooUrl }/releases/latest">the latest release</a> and edit its settings block.`;
+    }
+  },
+
+};
+</script>
+<script>/* src/ui/tree.js */
+// tree.js: the sidebar file tree, from state.tree.
+//
+// Order: folders, then README files, then other files, A to Z. A folder named "blog" with
+// month folders ("06-June") is a blog: months and years newest first, posts
+// ("2026-06-28-title.md") newest first, and opening it opens the latest post.
+// Rows are plain '#path' links, so clicks, keys and deep links all open files the same way.
+
+const Tree = {
+
+  // ── What shows (pure, tested) ──
+
+  readme: /^readme/i,
+  // A date AFTER a name marks a backup ("index-2026-10-24.html", "README 2026 09 18.md");
+  // a date at the START is content ("2026-01-04-essay.md").
+  datedBackup: /^.+20\d\d[-_ .]\d\d/,
+
+  isVisible: ( item, config = CONFIG ) => {
+    const parts = item.path.split( '/' );
+    if ( parts.some( ( part ) => part.startsWith( '.' ) ) ) { return false; }   // dotfolders and dotfiles
+    const lower = ( list ) => list.map( ( name ) => name.toLowerCase() );
+    const folders = item.type === 'folder' ? parts : parts.slice( 0, -1 );
+    if ( folders.some( ( part ) => lower( config.hiddenFolders ).includes( part.toLowerCase() ) ) ) { return false; }
+    if ( item.type === 'folder' ) { return true; }
+    const name = parts[ parts.length - 1 ].toLowerCase();
+    if ( name === 'index.bak' ) { return false; }   // always hidden (SPEC.md §5)
+    if ( config.hideDatedBackups && Tree.datedBackup.test( name ) ) { return false; }
+    // A hiddenFiles name hides that file at any depth; '/name' hides it only at the root.
+    const files = lower( config.hiddenFiles );
+    return ! files.includes( name ) && ! files.includes( `/${ item.path.toLowerCase() }` );
+  },
+
+  monthOf: ( name ) => Number( ( name.match( /^(\d{2})-/ ) || [] )[ 1 ] || 0 ),       // '06-June' → 6
+  yearOf: ( name ) => Number( ( name.match( /^(\d{4})$/ ) || [] )[ 1 ] || 0 ),         // '2025' → 2025
+  dateOf: ( name ) => ( name.match( /^\d{4}-\d{2}-\d{2}/ ) || [] )[ 0 ] || '',         // '2026-06-28-title.md'
+
+  // [ group, key ]: lower comes first. `mode` is '' (normal), 'blog', 'year', 'month' or 'inside' a blog.
+  rank: ( node, mode ) => {
+    const folder = node.type === 'folder';
+    if ( folder && ( mode === 'blog' || mode === 'year' ) && Tree.monthOf( node.name ) ) { return [ 0, -Tree.monthOf( node.name ) ]; }
+    if ( folder && mode === 'blog' && Tree.yearOf( node.name ) ) { return [ 1, -Tree.yearOf( node.name ) ]; }
+    if ( ! folder && mode === 'month' && Tree.dateOf( node.name ) ) { return [ 0, -Number( Tree.dateOf( node.name ).replace( /-/g, '' ) ) ]; }
+    return [ folder ? 2 : Tree.readme.test( node.name ) ? 3 : 4, 0 ];
+  },
+
+  compare: ( a, b, mode ) => {
+    const [ groupA, keyA ] = Tree.rank( a, mode );
+    const [ groupB, keyB ] = Tree.rank( b, mode );
+    return groupA - groupB || keyA - keyB || a.name.toLowerCase().localeCompare( b.name.toLowerCase() );
+  },
+
+  modeOf: ( folder, parentMode ) => {
+    const hasMonths = folder.children.some( ( child ) => child.type === 'folder' && Tree.monthOf( child.name ) );
+    if ( ! parentMode && folder.name.toLowerCase() === 'blog' && hasMonths ) { return 'blog'; }
+    if ( ! parentMode ) { return ''; }
+    if ( Tree.yearOf( folder.name ) ) { return 'year'; }
+    return Tree.monthOf( folder.name ) ? 'month' : 'inside';
+  },
+
+  sortFolder: ( folder, mode ) => {
+    folder.children.sort( ( a, b ) => Tree.compare( a, b, mode ) );
+    for ( const child of folder.children.filter( ( node ) => node.type === 'folder' ) ) {
+      child.mode = Tree.modeOf( child, mode );
+      Tree.sortFolder( child, child.mode );
+    }
+  },
+
+  // Flat items → sorted nodes: [ { name, path, type, size, children, mode } ].
+  build: ( items, config = CONFIG ) => {
+    const root = { children: [] };
+    const folders = new Map( [ [ '', root ] ] );
+    const parentOf = ( path ) => path.split( '/' ).slice( 0, -1 ).join( '/' );
+    const folderAt = ( path ) => {
+      if ( ! folders.has( path ) ) {
+        const node = { name: path.split( '/' ).pop(), path, type: 'folder', children: [] };
+        folders.set( path, node );
+        folderAt( parentOf( path ) ).children.push( node );
+      }
+      return folders.get( path );
+    };
+    for ( const item of items.filter( ( entry ) => Tree.isVisible( entry, config ) ) ) {
+      if ( item.type === 'folder' ) { folderAt( item.path ); } else {
+        folderAt( parentOf( item.path ) ).children.push( { name: item.path.split( '/' ).pop(), path: item.path, type: 'file', size: item.size } );
+      }
+    }
+    Tree.sortFolder( root, '' );
+    return root.children;
+  },
+
+  // The newest dated post anywhere under a blog folder: its path, or ''.
+  latestPost: ( folder ) => {
+    const posts = [];
+    const walk = ( node ) => node.children.forEach( ( child ) => ( child.type === 'folder' ? walk( child ) : Tree.dateOf( child.name ) && posts.push( child ) ) );
+    walk( folder );
+    posts.sort( ( a, b ) => Tree.dateOf( b.name ).localeCompare( Tree.dateOf( a.name ) ) || a.name.localeCompare( b.name ) );
+    return posts.length ? posts[ 0 ].path : '';
+  },
+
+  // The README to open for a folder ('' = the root): the shortest visible README name.
+  readmeIn: ( folder, items = state.tree || [] ) => items
+    .filter( ( item ) => item.type === 'file' && Tree.isVisible( item ) && Tree.readme.test( item.path.split( '/' ).pop() )
+      && item.path.split( '/' ).slice( 0, -1 ).join( '/' ) === folder )
+    .map( ( item ) => item.path )
+    .sort( ( a, b ) => a.length - b.length || a.localeCompare( b ) )[ 0 ] || '',
+
+  // What a folder opens: its own index.html, as on the web, else its README.
+  // The root keeps its README: its index.html is this app.
+  opensIn: ( folder, items = state.tree || [] ) => ( folder && ( items.find( ( item ) => item.type === 'file' && Tree.isVisible( item )
+    && item.path.startsWith( `${ folder }/` ) && /^index\.html?$/i.test( item.path.slice( folder.length + 1 ) ) ) || {} ).path )
+    || Tree.readmeIn( folder, items ),
+
+  // ── Rendering ──
+
+  icons: { md: '📝', png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', webp: '🖼️', svg: '🖼️',
+    mp3: '🎵', wav: '🎵', ogg: '🎵', mp4: '🎞️', webm: '🎞️', pdf: '📕', csv: '📊', html: '🌐', htm: '🌐' },
+  iconFor: ( name ) => Tree.icons[ name.split( '.' ).pop().toLowerCase() ] || '📄',
+  label: ( name ) => Shell.escape( name.replace( /-/g, ' ' ) ),   // hyphens read as spaces
+
+  html: ( nodes ) => nodes.map( ( node ) => {
+    const path = Shell.escape( node.path );
+    if ( node.type === 'folder' ) {
+      const blog = node.mode === 'blog' ? ` data-blog data-latest="${ Shell.escape( Tree.latestPost( node ) ) }"` : '';
+      return `<details data-path="${ path }"${ blog }><summary class="tree-folder">📁 ${ Tree.label( node.name ) }</summary>${ Gallery.rowFor( node ) }${ Tree.html( node.children ) }</details>`;
+    }
+    const readme = Tree.readme.test( node.name ) ? ' readme' : '';
+    return `<a class="tree-item${ readme }" href="#${ Shell.escape( Router.encodePath( node.path ) ) }" data-path="${ path }">${ Tree.iconFor( node.name ) } ${ Tree.label( node.name ) }</a>`;
+  } ).join( '' ),
+
+  render: () => {
+    Tree.el.tree.innerHTML = Tree.html( Tree.build( state.tree ) );
+    Tree.files = Tree.el.tree.querySelectorAll( '.tree-item:not(.gallery-row)' ).length;
+    Tree.openBefore = null;
+    Tree.runFilter();
+  },
+
+  go: ( path ) => { location.hash = `#${ Router.encodePath( path ) }`; },
+
+  // Highlights the open file and opens the folders above it.
+  markActive: ( { path } ) => {
+    const old = Tree.el.tree.querySelector( '.tree-item.active' );
+    if ( old ) { old.classList.remove( 'active' ); }
+    const item = Tree.el.tree.querySelector( `.tree-item[data-path="${ CSS.escape( path ) }"]` );
+    if ( ! item ) { return; }
+    item.classList.add( 'active' );
+    for ( let folder = item.closest( 'details' ); folder; folder = folder.parentElement.closest( 'details' ) ) {
+      folder.dataset.seen = 'yes';   // opened by us, so no README auto-open
+      folder.open = true;
+    }
+    item.scrollIntoView( { block: 'nearest' } );
+    if ( Tree.isNarrow() ) { Tree.setCollapsed( true, false ); }
+  },
+
+  // The first time a folder is opened by hand: a blog opens its latest post,
+  // any other folder its index.html, else its README (opensIn).
+  onToggle: ( event ) => {
+    const folder = event.target;
+    if ( ! folder.open || folder.dataset.seen ) { return; }
+    folder.dataset.seen = 'yes';
+    const target = folder.dataset.latest
+      || ( CONFIG.autoOpenFolderReadme && ! folder.closest( '[data-blog]' ) && Tree.opensIn( folder.dataset.path ) );
+    if ( target ) { Tree.go( target ); }
+  },
+
+  // ── Filter: matches file names, word by word in any order; hyphens and spaces count as the same ──
+
+  normalize: ( text ) => text.toLowerCase().replace( /[-\s]+/g, ' ' ).trim(),
+  matches: ( name, query ) => Search.hasAll( name, Search.words( query ) ),
+
+  runFilter: () => {
+    const { tree, filter, count } = Tree.el;
+    const query = filter.value;
+    const folders = [ ...tree.querySelectorAll( 'details' ) ];
+    if ( ! Tree.normalize( query ) ) {
+      tree.classList.remove( 'filtering' );
+      tree.querySelectorAll( '.is-hidden' ).forEach( ( node ) => node.classList.remove( 'is-hidden' ) );
+      // Folders go back to how they were before the filter, but those above the open file stay open.
+      const active = tree.querySelector( '.tree-item.active' );
+      const keep = ( folder ) => Tree.openBefore.has( folder.dataset.path ) || Boolean( active && folder.contains( active ) );
+      if ( Tree.openBefore ) { folders.forEach( ( folder ) => { folder.open = keep( folder ); } ); }
+      Tree.openBefore = null;
+      count.textContent = `${ ( Tree.files || 0 ).toLocaleString() } files`;
+      return;
+    }
+    Tree.openBefore = Tree.openBefore || new Set( folders.filter( ( folder ) => folder.open ).map( ( folder ) => folder.dataset.path ) );
+    const items = [ ...tree.querySelectorAll( '.tree-item' ) ];
+    const hits = new Set( items.filter( ( item ) => Tree.matches( item.dataset.path.split( '/' ).pop(), query ) ) );   // a Set: fast on big trees
+    items.forEach( ( item ) => item.classList.toggle( 'is-hidden', ! hits.has( item ) ) );
+    folders.reverse().forEach( ( folder ) => {
+      const any = folder.querySelector( '.tree-item:not(.is-hidden)' );
+      folder.classList.toggle( 'is-hidden', ! any );
+      if ( any ) { folder.dataset.seen = 'yes'; folder.open = true; }
+    } );
+    tree.classList.add( 'filtering' );
+    count.textContent = `${ hits.size } match${ hits.size === 1 ? '' : 'es' }`;
+  },
+
+  // ── Keyboard: / filter, \ tree, arrows, Home / End, Enter / Space, Ctrl+B ──
+
+  // A row shows when it isn't filtered out and every folder above it is open.
+  isShown: ( row ) => {
+    if ( row.closest( '.is-hidden' ) ) { return false; }
+    const start = row.tagName === 'SUMMARY' ? row.parentElement.parentElement : row;
+    for ( let folder = start.closest( 'details' ); folder; folder = folder.parentElement.closest( 'details' ) ) {
+      if ( ! folder.open ) { return false; }
+    }
+    return true;
+  },
+
+  rows: () => [ ...Tree.el.tree.querySelectorAll( 'summary, .tree-item' ) ].filter( Tree.isShown ),
+
+  onKey: ( event ) => {
+    const { tree, filter } = Tree.el;
+    const active = document.activeElement;
+    const typing = active && ( /^(INPUT|TEXTAREA|SELECT)$/.test( active.tagName ) || active.isContentEditable );
+    const done = () => event.preventDefault();
+    if ( ( event.ctrlKey || event.metaKey ) && ! event.altKey && event.key.toLowerCase() === 'b' ) { done(); Tree.toggle(); return; }
+    if ( event.key === '/' && ! typing ) { done(); filter.focus(); return; }
+    if ( event.key === '\\' && ( ! typing || active === filter ) ) {
+      done();
+      const current = tree.querySelector( '.tree-item.active' );
+      const target = current && Tree.isShown( current ) ? current : Tree.rows()[ 0 ];
+      if ( target ) { target.focus(); }
+      return;
+    }
+    if ( ! tree.contains( active ) ) { return; }
+    const rows = Tree.rows();
+    const index = rows.indexOf( active );
+    if ( index === -1 ) { return; }
+    const folder = active.tagName === 'SUMMARY' ? active.parentElement : null;
+    // Moving onto a file opens it, as today.
+    const moveTo = ( row ) => { if ( row && row !== active ) { row.focus(); if ( row.dataset.path ) { Tree.go( row.dataset.path ); } } };
+    const keys = {
+      ArrowDown: () => moveTo( rows[ index + 1 ] ),
+      ArrowUp: () => moveTo( rows[ index - 1 ] ),
+      Home: () => moveTo( rows[ 0 ] ),
+      End: () => moveTo( rows[ rows.length - 1 ] ),
+      ArrowRight: () => { if ( folder && ! folder.open ) { folder.open = true; } else if ( folder ) { moveTo( rows[ index + 1 ] ); } },
+      ArrowLeft: () => {
+        if ( folder && folder.open ) { folder.open = false; return; }
+        const parent = ( folder || active ).parentElement.closest( 'details' );
+        if ( parent ) { parent.querySelector( ':scope > summary' ).focus(); }
+      },
+    };
+    // Enter and Space on a folder are the browser's own <summary> toggle.
+    if ( ! folder && ( event.key === 'Enter' || event.key === ' ' ) ) { done(); Tree.go( active.dataset.path ); return; }
+    if ( keys[ event.key ] ) { done(); keys[ event.key ](); }
+  },
+
+  // ── Collapse and resize, saved per page. Narrow screens start collapsed. ──
+
+  isNarrow: () => window.matchMedia( '(max-width: 700px)' ).matches,
+
+  setCollapsed: ( collapsed, save = true ) => {
+    Tree.el.root.classList.toggle( 'sidebar-hidden', collapsed );
+    if ( save ) { Shell.save( 'sidebarHidden', collapsed ); }
+  },
+
+  toggle: () => Tree.setCollapsed( ! Tree.el.root.classList.contains( 'sidebar-hidden' ), ! Tree.isNarrow() ),
+
+  startResize: ( event ) => {
+    const resizer = event.target;
+    resizer.setPointerCapture( event.pointerId );
+    const move = ( e ) => Tree.el.root.style.setProperty( '--sidebar-width', `${ Math.min( window.innerWidth - 200, Math.max( 120, e.clientX ) ) }px` );
+    const stop = () => {
+      resizer.removeEventListener( 'pointermove', move );
+      Shell.save( 'sidebarWidth', Tree.el.root.style.getPropertyValue( '--sidebar-width' ) );
+    };
+    resizer.addEventListener( 'pointermove', move );
+    resizer.addEventListener( 'pointerup', stop, { once: true } );
+  },
+
+  // root: the view element holding .tree, .tree-filter, .tree-count, .resizer and .sidebar-toggle.
+  mount: ( root ) => {
+    const find = ( selector ) => root.querySelector( selector );
+    Tree.el = { root, tree: find( '.tree' ), filter: find( '.tree-filter' ), count: find( '.tree-count' ) };
+    const width = Shell.load( 'sidebarWidth' );
+    if ( width ) { root.style.setProperty( '--sidebar-width', width ); }
+    Tree.setCollapsed( Tree.isNarrow() || Shell.load( 'sidebarHidden' ) === true, false );
+    Tree.el.tree.addEventListener( 'toggle', Tree.onToggle, true );   // 'toggle' doesn't bubble
+    Tree.el.filter.addEventListener( 'input', Tree.runFilter );
+    Tree.el.filter.addEventListener( 'keydown', ( event ) => { if ( event.key === 'Escape' ) { Tree.el.filter.value = ''; Tree.runFilter(); } } );
+    find( '.resizer' ).addEventListener( 'pointerdown', Tree.startResize );
+    find( '.sidebar-toggle' ).addEventListener( 'click', Tree.toggle );
+    document.addEventListener( 'keydown', Tree.onKey );
+    Events.on( 'tree-loaded', Tree.render );
+    Events.on( 'file-selected', Tree.markActive );
+    return () => {
+      document.removeEventListener( 'keydown', Tree.onKey );
+      Events.off( 'tree-loaded', Tree.render );
+      Events.off( 'file-selected', Tree.markActive );
+    };
+  },
+
+};
+</script>
+<script>/* src/ui/search.js */
+// search.js: search inside the Markdown pages (SPEC.md §6). Enter in the filter box reads every
+// Markdown page the tree shows, once, and lists the pages that hold all the words. The list takes
+// the tree's place; a result opens its page at the first match, with the words marked.
+
+const Search = {
+
+  pages: new Map(),   // path → text, kept until the tab closes or another file list loads
+  ticket: 0,          // counts searches, so a slow one can't replace a newer one
+  target: null,       // { path, words }: the result just chosen, marked once its page is drawn
+
+  // Capitals and accents don't count. The length stays the same, so a place in the folded
+  // text is the same place in the text itself.
+  fold: ( text ) => {
+    const plain = text.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase();
+    return plain.length === text.length ? plain : text.toLowerCase();
+  },
+
+  // 'Sergei  Kudashev' → [ 'sergei', 'kudashev' ]. Hyphens split words too, as in file names.
+  words: ( query ) => Search.fold( query ).split( /[-\s]+/ ).filter( Boolean ),
+
+  hasAll: ( text, words ) => { const folded = Search.fold( text ); return words.every( ( word ) => folded.includes( word ) ); },
+
+  // Every place a word starts in the text: [ from, to ] pairs, in order, none inside another.
+  places: ( text, words ) => {
+    const folded = Search.fold( text );
+    const found = [];
+    words.forEach( ( word ) => {
+      for ( let at = folded.indexOf( word ); at !== -1; at = folded.indexOf( word, at + word.length ) ) { found.push( [ at, at + word.length ] ); }
+    } );
+    found.sort( ( a, b ) => a[ 0 ] - b[ 0 ] );
+    return found.filter( ( place, i ) => i === 0 || place[ 0 ] >= found[ i - 1 ][ 1 ] );
+  },
+
+  // The text as HTML, with each word inside <mark>.
+  markHtml: ( text, words ) => {
+    let at = 0;
+    const parts = Search.places( text, words ).map( ( [ from, to ] ) => {
+      const part = `${ Shell.escape( text.slice( at, from ) ) }<mark>${ Shell.escape( text.slice( from, to ) ) }</mark>`;
+      at = to;
+      return part;
+    } );
+    return parts.join( '' ) + Shell.escape( text.slice( at ) );
+  },
+
+  // One page's result, or null: its own first heading, how often the words appear, and the text around the first.
+  resultFor: ( path, text, words ) => {
+    if ( ! Search.hasAll( text, words ) ) { return null; }
+    const places = Search.places( text, words );
+    const from = Math.max( 0, places[ 0 ][ 0 ] - 40 );
+    const title = ( text.match( /^#\s+(.+?)\s*#*$/m ) || [] )[ 1 ] || path.split( '/' ).pop();
+    return { path, title, count: places.length, line: text.slice( from, from + 140 ).replace( /\s+/g, ' ' ) };
+  },
+
+  say: ( text ) => { Search.el.innerHTML = `<p class="tree-count">${ Shell.escape( text ) }</p>`; },
+
+  // Reads the pages not read yet, six at a time. A page that fails is left out, and tried again next time.
+  read: async ( paths, ticket ) => {
+    const todo = paths.filter( ( path ) => ! Search.pages.has( path ) );
+    const total = todo.length;
+    const worker = async () => {
+      while ( todo.length ) {
+        const path = todo.pop();
+        await state.source.readText( path ).then( ( text ) => Search.pages.set( path, text ), () => {} );
+        if ( ticket === Search.ticket ) { Search.say( `Reading ${ total - todo.length } of ${ total } pages…` ); }
+      }
+    };
+    await Promise.all( [ 1, 2, 3, 4, 5, 6 ].map( worker ) );
+  },
+
+  run: async ( query ) => {
+    const words = Search.words( query );
+    if ( ! words.length ) { return; }
+    Search.ticket += 1;
+    const ticket = Search.ticket;
+    const { tree, count } = Tree.el;
+    tree.hidden = true;
+    Search.el.hidden = false;
+    count.textContent = '';
+    const paths = [ ...tree.querySelectorAll( '.tree-item' ) ].map( ( item ) => item.dataset.path )
+      .filter( ( path ) => MarkdownLoader.extensions.includes( Loaders.extOf( path ) ) );
+    await Search.read( paths, ticket );
+    if ( ticket !== Search.ticket ) { return; }
+    const results = paths.map( ( path ) => Search.resultFor( path, Search.pages.get( path ) || '', words ) ).filter( Boolean )
+      .sort( ( a, b ) => b.count - a.count || a.path.localeCompare( b.path ) );
+    if ( ! results.length ) { Search.say( `No page mentions ${ query.trim() }` ); return; }
+    const more = results.length > 50 ? `<p class="tree-count">and ${ results.length - 50 } more</p>` : '';
+    Search.say( `${ results.length } page${ results.length === 1 ? ' mentions' : 's mention' } ${ query.trim() }` );
+    Search.el.insertAdjacentHTML( 'beforeend', results.slice( 0, 50 ).map( ( result ) => `
+      <a class="tree-item" href="#${ Shell.escape( Router.encodePath( result.path ) ) }" data-path="${ Shell.escape( result.path ) }" data-words="${ Shell.escape( words.join( ' ' ) ) }">
+        <strong>${ Shell.escape( result.title ) }</strong><small>… ${ Search.markHtml( result.line, words ) } …</small></a>` ).join( '' ) + more );
+  },
+
+  // Back to the tree, as it was.
+  close: () => {
+    if ( Search.el.hidden ) { return; }
+    Search.ticket += 1;
+    Search.el.hidden = true;
+    Tree.el.tree.hidden = false;
+    Tree.runFilter();
+  },
+
+  // A chosen result: its page is marked when it is drawn, or now if it is the page already open.
+  onPick: ( event ) => {
+    const link = event.target.closest( '.tree-item' );
+    if ( ! link ) { return; }
+    Search.target = { path: link.dataset.path, words: link.dataset.words.split( ' ' ) };
+    if ( link.dataset.path === state.currentPath ) { Search.showOnPage( { path: state.currentPath } ); }
+  },
+
+  // Marks the words on the open page and scrolls to the first, clear of the bar.
+  showOnPage: ( { path } ) => {
+    const { body, header } = Content.el;
+    body.querySelectorAll( 'mark.found' ).forEach( ( old ) => old.replaceWith( old.textContent ) );
+    const { words } = Search.target || {};
+    if ( ! words || Search.target.path !== path ) { return; }
+    Search.target = null;
+    const walker = document.createTreeWalker( body, NodeFilter.SHOW_TEXT );
+    const nodes = [];
+    while ( walker.nextNode() ) { if ( Search.places( walker.currentNode.data, words ).length ) { nodes.push( walker.currentNode ); } }
+    nodes.forEach( ( node ) => {
+      const holder = document.createElement( 'span' );
+      holder.innerHTML = Search.markHtml( node.data, words ).replace( /<mark>/g, '<mark class="found">' );
+      node.replaceWith( ...holder.childNodes );
+    } );
+    const first = body.querySelector( 'mark.found' );
+    if ( first ) { first.style.scrollMarginTop = `${ header.offsetHeight }px`; first.scrollIntoView(); }
+  },
+
+  onKey: ( event ) => {
+    if ( event.key === 'Enter' ) { Search.done = Search.run( Tree.el.filter.value ); }
+    if ( event.key === 'Escape' ) { Search.close(); }
+  },
+
+  forget: () => { Search.pages.clear(); Search.close(); },
+
+  // After Tree.mount: the results box goes right after the tree, and shares its looks.
+  mount: () => {
+    Search.el = document.createElement( 'div' );
+    Search.el.className = 'tree search-results';
+    Search.el.hidden = true;
+    Tree.el.tree.after( Search.el );
+    Search.el.addEventListener( 'click', Search.onPick );
+    Tree.el.filter.addEventListener( 'keydown', Search.onKey );
+    Tree.el.filter.addEventListener( 'input', Search.close );   // typing again filters names
+    Events.on( 'file-rendered', Search.showOnPage );
+    Events.on( 'tree-loaded', Search.forget );
+    return () => {
+      Events.off( 'file-rendered', Search.showOnPage );
+      Events.off( 'tree-loaded', Search.forget );
+    };
+  },
+
+};
+</script>
+<script>/* src/ui/gallery.js */
+// gallery.js: a folder's pictures as a page of thumbnails (SPEC.md §6).
+// Its address is the folder's path with a slash on the end: '#photos/'. The tree gives every
+// folder with two or more pictures a 🖼 Gallery row, and content.js draws the page through here.
+
+const Gallery = {
+
+  // Picture types: what the media loader shows, without sound and video.
+  isPicture: ( path ) => {
+    const ext = Loaders.extOf( path );
+    return MediaLoader.extensions.includes( ext ) && ! MediaLoader.audio.includes( ext ) && ! MediaLoader.video.includes( ext );
+  },
+
+  // 'photos/' is the gallery of the folder 'photos', when it holds a picture.
+  isGallery: ( path ) => path.endsWith( '/' ) && Gallery.picturesIn( path.slice( 0, -1 ) ).length > 0,
+  titleOf: ( path ) => ( Gallery.isGallery( path ) ? `🖼 ${ path.split( '/' ).slice( -2 )[ 0 ] }` : '' ),
+
+  // The pictures right inside a folder (not in its subfolders) that the tree shows, A to Z.
+  picturesIn: ( folder, items = state.tree || [] ) => items
+    .filter( ( item ) => item.type === 'file' && Gallery.isPicture( item.path ) && Tree.isVisible( item )
+      && item.path.split( '/' ).slice( 0, -1 ).join( '/' ) === folder )
+    .map( ( item ) => item.path )
+    .sort( ( a, b ) => a.localeCompare( b, undefined, { numeric: true } ) ),
+
+  // The tree's row for a folder's gallery, or '' when the folder (a tree node) has fewer than two pictures.
+  rowFor: ( node ) => ( node.children.filter( ( child ) => child.type !== 'folder' && Gallery.isPicture( child.path ) ).length < 2 ? ''
+    : `<a class="tree-item gallery-row" href="#${ Shell.escape( Router.encodePath( `${ node.path }/` ) ) }" data-path="${ Shell.escape( node.path ) }/">🖼 Gallery</a>` ),
+
+  // Draws the page. A picture is fetched only when its tile comes near the screen.
+  render: ( path, element ) => {
+    const pictures = Gallery.picturesIn( path.slice( 0, -1 ) );
+    if ( Gallery.watcher ) { Gallery.watcher.disconnect(); }
+    Gallery.watcher = new IntersectionObserver( Gallery.onNear, { root: Content.el.scroller, rootMargin: '400px' } );
+    const tile = ( picture ) => {
+      const name = Shell.escape( picture.split( '/' ).pop() );
+      return `<a href="#${ Shell.escape( Router.encodePath( picture ) ) }" title="${ name }"><img alt="" data-path="${ Shell.escape( picture ) }">${ name }</a>`;
+    };
+    element.innerHTML = `<p class="message">${ pictures.length } picture${ pictures.length === 1 ? '' : 's' }</p>
+      <div class="gallery">${ pictures.map( tile ).join( '' ) }</div>`;
+    element.querySelectorAll( '.gallery img' ).forEach( ( image ) => Gallery.watcher.observe( image ) );
+  },
+
+  onNear: ( entries ) => {
+    entries.filter( ( entry ) => entry.isIntersecting ).forEach( async ( { target } ) => {
+      Gallery.watcher.unobserve( target );
+      target.src = await Loaders.urlFor( state.source, target.dataset.path ).catch( () => '' );
+    } );
+  },
+
+};
+</script>
+<script>/* src/ui/content.js */
+// content.js: the open file, or a folder's gallery (gallery.js). A header with breadcrumbs and actions (raw ↔ rendered, copy,
+// new tab, download), then the file itself, drawn by Loaders.render.
+// Owns state.currentPath. Emits file-selected, then file-rendered.
+
+const Content = {
+
+  ticket: 0,   // counts opens, so a slow file can't replace a newer one
+
+  // element: the box for the file view. Returns the unmount function.
+  mount: ( element ) => {
+    element.innerHTML = `
+      <div class="file-header" hidden>
+        <nav class="breadcrumbs" aria-label="Path"></nav>
+        <button type="button" class="menu-button" data-action="menu" title="File actions" aria-expanded="false">⋯</button>
+        <span class="file-actions">
+          <button type="button" data-action="toggle" hidden></button>
+          <button type="button" data-action="copy" title="Copy the text">📋 Copy</button>
+          <button type="button" data-action="tab" title="Open in a new tab">↗ New tab</button>
+          <button type="button" data-action="download" title="Download the file">⬇ Download</button>
+        </span>
+      </div>
+      <article class="file-body"></article>`;
+    const find = ( selector ) => element.querySelector( selector );
+    Content.el = { element, scroller: element.closest( '.content' ) || element, header: find( '.file-header' ), crumbs: find( '.breadcrumbs' ), toggle: find( '[data-action=toggle]' ), body: find( '.file-body' ) };
+    Content.el.header.addEventListener( 'click', Content.onAction );
+    Content.el.scroller.addEventListener( 'scroll', Content.onScroll );
+    document.addEventListener( 'click', Content.onOutsideClick );
+    Events.on( 'open-requested', Content.onOpenRequested );
+    return () => {
+      clearTimeout( Content.scrollTimer );
+      Content.el.scroller.removeEventListener( 'scroll', Content.onScroll );
+      document.removeEventListener( 'click', Content.onOutsideClick );
+      Events.off( 'open-requested', Content.onOpenRequested );
+    };
+  },
+
+  // The page scrolls inside .content, which the browser doesn't restore on Back. So once scrolling stops,
+  // the place is kept with the address's own history entry, and Back or Forward returns to it.
+  onScroll: () => {
+    clearTimeout( Content.scrollTimer );
+    Content.scrollTimer = setTimeout( () => history.replaceState( { top: Content.el.scroller.scrollTop }, '' ), 200 );
+  },
+
+  // On a narrow screen the file's buttons wait behind ⋯ (styles.css). Open or shut, the bar says which.
+  setMenu: ( open ) => {
+    Content.el.header.classList.toggle( 'menu-open', open );
+    Content.el.header.querySelector( '.menu-button' ).setAttribute( 'aria-expanded', String( open ) );
+  },
+
+  onOutsideClick: ( event ) => { if ( ! Content.el.header.contains( event.target ) ) { Content.setMenu( false ); } },
+
+  // The file the start opens: startFile when it names a file, or a folder with a README; else the root README.
+  startPath: ( config = CONFIG, items = state.tree || [] ) => {
+    const start = String( config.startFile || '' ).replace( /^\/+|\/+$/g, '' );
+    const isFile = start && items.some( ( item ) => item.type === 'file' && item.path === start );
+    return isFile ? start : ( start && Tree.opensIn( start, items ) ) || Tree.readmeIn( '', items );
+  },
+
+  // An empty hash means the start (startPath). A heading in the open file just scrolls, and so does
+  // coming back to the open file by Back or Forward: that entry holds the place the reader left.
+  onOpenRequested: ( { path, heading } ) => {
+    if ( ! state.tree ) { return; }   // too early (e.g. the start panel is up): the view opens the deep link after the tree loads
+    clearTimeout( Content.scrollTimer );   // a place not saved yet belongs to the entry just left
+    const top = ( history.state || {} ).top;
+    if ( path && path === state.currentPath && ( heading || top !== undefined ) ) { Content.scrollTo( heading, top ); return; }
+    Content.open( path || Content.startPath(), heading, top );
+  },
+
+  showMessage: ( text ) => {
+    Content.ticket += 1;
+    Content.el.header.hidden = true;
+    Content.el.body.innerHTML = `<p class="message">${ Shell.escape( text ) }</p>`;
+  },
+
+  // Raw or rendered, remembered per file type.
+  isRaw: ( path ) => Shell.load( `raw:${ Loaders.extOf( path ) }` ) === true,
+
+  // A folder named in the address (e.g. from a GitHub folder link) opens its index.html, else its README.
+  fileFor: ( path, items = state.tree || [] ) => ( items.some( ( entry ) => entry.path === path && entry.type === 'folder' )
+    ? Tree.opensIn( path, items ) || path : path ),
+
+  // What a loader is given: a tree item, plus its name, type and source.
+  describe: ( item ) => ( { path: item.path, name: item.path.split( '/' ).pop(), ext: Loaders.extOf( item.path ), size: item.size, source: state.source } ),
+
+  // ↗ New tab opens the file's real address when it has one: a permanent link, the app's address without the #.
+  // Otherwise a copy, shown as the pane shows it: an HTML file as a page, an image as an image, a PDF as a PDF.
+  // Text types, and anything with Raw on, are copied as plain text.
+  tabUrl: async ( path ) => {
+    const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
+    const real = item && await HtmlLoader.realUrl( Content.describe( item ) );
+    if ( real ) { return real; }
+    const ext = Loaders.extOf( path );
+    const raw = Content.isRaw( path );
+    const page = item && ! raw && HtmlLoader.extensions.includes( ext ) && await HtmlLoader.tabUrl( Content.describe( item ) );
+    if ( page ) { return page; }
+    // The tab gets a copy labelled with its type. GitHub labels a token's files all alike, and
+    // its raw address labels many as plain bytes: either way the tab would show source, or download.
+    const type = raw || Loaders.isText( path ) ? 'text/plain;charset=utf-8' : { ...Loaders.imageTypes, ...Loaders.types }[ ext ];
+    if ( ! type ) { return state.source.fileUrl( path ); }
+    const copy = URL.createObjectURL( new Blob( [ await state.source.readBlob( path ) ], { type } ) );
+    // An SVG opened on its own would run its scripts as this site, able to read the saved token.
+    // Inside an <img> it is only a picture, so the tab gets a small page holding one.
+    const name = Shell.escape( path.split( '/' ).pop() );
+    const picture = `<!DOCTYPE html><meta charset="UTF-8"><title>${ name }</title><img src="${ copy }" alt="${ name }">`;
+    return type === 'image/svg+xml' ? URL.createObjectURL( new Blob( [ picture ], { type: 'text/html' } ) ) : copy;
+  },
+
+  open: async ( requested, heading = '', top ) => {
+    const path = Content.fileFor( requested );
+    const gallery = Gallery.isGallery( path );   // 'photos/': the folder's pictures, drawn by gallery.js
+    const item = gallery ? { path } : ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
+    if ( ! item ) {
+      Content.showMessage( path ? `Not found: ${ path }` : 'No README here. Choose a file from the list.' );
+      return;
+    }
+    Content.ticket += 1;
+    const ticket = Content.ticket;
+    state.currentPath = path;
+    Content.syncHash( path, heading );
+    Events.emit( 'file-selected', { path } );
+    Content.renderHeader( path );
+    const { body } = Content.el;
+    body.innerHTML = '<p class="message">Loading…</p>';
+
+    // Drawn off-page, then swapped in, so a slower earlier file never lands on top.
+    const fresh = document.createElement( 'div' );
+    const file = Content.describe( item );
+    const notice = ( text ) => { if ( ticket === Content.ticket ) { body.innerHTML = `<p class="message">${ Shell.escape( text ) }</p>`; } };
+    try {
+      if ( gallery ) { Gallery.render( path, fresh ); } else { await Loaders.render( file, fresh, { raw: Content.isRaw( path ), notice } ); }
+    } catch ( error ) {
+      fresh.innerHTML = `<p class="message">Couldn't show ${ Shell.escape( path ) }: ${ Shell.escape( error.message ) }</p>`;
+    }
+    if ( ticket !== Content.ticket ) { return; }
+    body.replaceChildren( ...fresh.childNodes );
+    Content.scrollTo( heading, top );
+    const h1 = body.querySelector( '.markdown-body h1' );   // a Markdown page's own heading names the tab
+    Events.emit( 'file-rendered', { path, title: h1 ? h1.textContent.trim() : Gallery.titleOf( path ) } );
+  },
+
+  // Keeps the address bar on the open file, without a new history entry or a hashchange.
+  syncHash: ( path, heading ) => {
+    const current = Router.current();
+    if ( current.path !== path || current.heading !== heading ) {
+      history.replaceState( history.state, '', Router.build( { ...current, path, heading } ) );
+    }
+  },
+
+  // To a remembered place (Back, Forward); else to the heading, clear of the bar that stays at the top; else to the top.
+  scrollTo: ( heading, top ) => {
+    const { body, scroller, header } = Content.el;
+    const target = top === undefined && heading && body.querySelector( `#${ CSS.escape( heading ) }` );
+    if ( ! target ) { scroller.scrollTop = top || 0; return; }
+    target.style.scrollMarginTop = `${ header.offsetHeight }px`;
+    target.scrollIntoView();
+  },
+
+  // The file's page on GitHub, or '' when no GitHub repo is known. No branch = HEAD, the default branch.
+  githubUrl: ( owner, repo, branch, path ) => ( owner && repo
+    ? `https://github.com/${ encodeURIComponent( owner ) }/${ encodeURIComponent( repo ) }/blob/${ Router.encodePath( branch || 'HEAD' ) }/${ Router.encodePath( path ) }`
+    : '' ),
+
+  // [GitHub mark] folder / … / file. A folder links to its own README when it has one.
+  // No repo name first: the mark already leads to the repo, and the header names it.
+  renderHeader: ( path ) => {
+    const esc = Shell.escape;
+    const github = Content.githubUrl( state.owner, state.repo, state.branch, path );
+    const local = ( state.source || {} ).name === 'local';
+    const mark = github ? `<a class="github-link" href="${ esc( github ) }" title="${ local ? 'On GitHub (may differ from your local copy)' : 'On GitHub' }">${ Shell.githubMark }</a> ` : '';
+    const parts = path.split( '/' );
+    const folders = parts.slice( 0, -1 ).map( ( part, i ) => {
+      const readme = Tree.opensIn( parts.slice( 0, i + 1 ).join( '/' ) );
+      return readme ? `<a href="#${ esc( Router.encodePath( readme ) ) }">${ esc( part ) }</a>` : `<span>${ esc( part ) }</span>`;
+    } );
+    Content.el.crumbs.innerHTML = mark + [ ...folders, `<strong>${ esc( parts[ parts.length - 1 ] || '🖼 Gallery' ) }</strong>` ].join( ' / ' );
+    const { toggle } = Content.el;
+    toggle.hidden = ! Loaders.canToggle( path );
+    toggle.textContent = Content.isRaw( path ) ? '👁 Rendered' : '</> Raw';
+    Content.el.header.querySelector( '[data-action=copy]' ).hidden = ! Loaders.isText( path );
+    // A gallery is not a file: nothing to copy, open or download.
+    [ '.file-actions', '.menu-button' ].forEach( ( part ) => { Content.el.header.querySelector( part ).style.display = Gallery.isGallery( path ) ? 'none' : ''; } );
+    Content.setMenu( false );
+    Content.el.header.hidden = false;
+  },
+
+  onAction: async ( event ) => {
+    const button = event.target.closest( '[data-action]' );
+    const path = state.currentPath;
+    if ( ! button || ! path ) { return; }
+    const action = button.dataset.action;
+    Content.setMenu( action === 'menu' ? ! Content.el.header.classList.contains( 'menu-open' ) : action === 'copy' );   // Copy stays up to say "Copied"
+    try {
+      if ( action === 'toggle' ) {
+        Shell.save( `raw:${ Loaders.extOf( path ) }`, ! Content.isRaw( path ) );
+        Content.open( path );
+      }
+      if ( action === 'copy' ) {
+        await navigator.clipboard.writeText( await state.source.readText( path ) );
+        button.textContent = '✔ Copied';
+        setTimeout( () => { button.textContent = '📋 Copy'; }, 1500 );
+      }
+      if ( action === 'tab' ) { window.open( await Content.tabUrl( path ), '_blank', 'noopener' ); }
+      if ( action === 'download' ) {
+        const link = document.createElement( 'a' );
+        link.href = URL.createObjectURL( await state.source.readBlob( path ) );
+        link.download = path.split( '/' ).pop();
+        link.click();
+        setTimeout( () => URL.revokeObjectURL( link.href ), 10000 );
+      }
+    } catch ( error ) {
+      button.title = `Failed: ${ error.message }`;
+    }
+  },
+
+};
+</script>
+<script>/* src/views/browser.js */
+// browser.js: the Browser view (v1): the header, the file tree, the open file and the footer.
+// It picks the source, loads the tree, and opens the deep link or the root README.
+
+const BrowserView = {
+
+  name: 'browser',
+
+  // The ↑ that floats at the bottom of a scrolling panel (SPEC §6 Back to top).
+  toTop: '<div class="to-top-holder"><button type="button" class="to-top" title="Back to top" aria-label="Back to top" hidden>↑</button></div>',
+
+  layout: () => `
+    <header class="app-header"></header>
+    <div class="app-body">
+      <nav class="sidebar" aria-label="Files">
+        <div class="sidebar-top">
+          <input class="tree-filter" type="search" placeholder="Filter, or Enter to search" title="Type to filter file names. Press Enter to search inside the pages. The / key comes here." aria-label="Filter file names, or press Enter to search inside the pages">
+          <span class="tree-count"></span>
+        </div>
+        <div class="tree"></div>
+        ${ BrowserView.toTop }
+      </nav>
+      <div class="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+      <main class="content">
+        <section class="update-notice" hidden></section>
+        <div class="file-view"></div>
+        ${ BrowserView.toTop }
+      </main>
+    </div>
+    <footer class="app-footer"></footer>
+    <section class="panel" role="dialog" aria-label="About and the GitHub token" hidden></section>`,
+
+  // The panel's ↑ shows once the panel has scrolled a little, and a click goes back to the top.
+  addToTop: ( panel ) => {
+    const button = panel.querySelector( ':scope > .to-top-holder > .to-top' );
+    panel.addEventListener( 'scroll', () => { button.hidden = panel.scrollTop < 200; } );
+    button.addEventListener( 'click', () => panel.scrollTo( { top: 0, behavior: 'smooth' } ) );
+  },
+
+  // options.source and options.repo skip the choice (the tests use the mock this way).
+  mount: async ( element, options = {} ) => {
+    const find = ( selector ) => element.querySelector( selector );
+    element.classList.add( 'browser-view' );
+    element.innerHTML = BrowserView.layout();
+    BrowserView.element = element;
+    [ find( '.sidebar' ), find( '.content' ) ].forEach( BrowserView.addToTop );
+    state.tree = null;   // no files until this mount's source lists them
+    BrowserView.unmounts = [
+      Shell.mount( { header: find( '.app-header' ), footer: find( '.app-footer' ), panel: find( '.panel' ) } ),
+      Tree.mount( element ),
+      Search.mount(),
+      Content.mount( find( '.file-view' ) ),
+      Update.mount( find( '.update-notice' ) ),
+    ];
+    // The start panel goes inside content's own body, so the first message after it replaces it
+    // (drawn over the whole .file-view, it would wipe out content's header and body).
+    const { source, repo } = options.source ? options : await BrowserView.chooseSource( find( '.file-body' ) );
+    state.source = source;   // the view picks the source, so it owns state.source and state.tree
+    Router.start( repo );
+    await BrowserView.loadTree();
+  },
+
+  unmount: () => {
+    BrowserView.unmounts.forEach( ( unmount ) => unmount() );
+    BrowserView.element.innerHTML = '';
+    BrowserView.element.classList.remove( 'browser-view', 'sidebar-hidden' );
+  },
+
+  // → { source, repo }. On file:// the start panel asks first (decision 32).
+  chooseSource: async ( element ) => {
+    // The one debug hook: src/index.html?source=mock. In the release build config.js is
+    // inlined, so no script tag points to it, and the hook is ignored.
+    const isSourcePage = Boolean( document.querySelector( 'script[src="core/config.js"]' ) );
+    if ( isSourcePage && new URLSearchParams( location.search ).get( 'source' ) === 'mock' ) {
+      await Loaders.loadLibrary( '../tests/mock-source.js' );
+      return { source: MockSource, repo: { owner: 'mock', repo: 'mock-repo', branch: '' } };
+    }
+    if ( location.protocol === 'file:' ) {
+      const choice = await Local.showStartPanel( element );
+      if ( choice.choice === 'local' ) {
+        return { source: choice.source, repo: ( await Local.readGitRepo( choice.source ) ) || { owner: '', repo: '', branch: '' } };
+      }
+      return { source: GitHub, repo: choice.repo || GitHub.detectRepo() };
+    }
+    return { source: GitHub, repo: GitHub.detectRepo() };
+  },
+
+  loadTree: async () => {
+    if ( state.source === GitHub && ! ( state.owner && state.repo ) ) {
+      Content.showMessage( 'No repository chosen. Set owner and repo in the config block, or add ?owner=…&repo=… to the address.' );
+      return;
+    }
+    Content.showMessage( 'Loading files…' );
+    try {
+      state.tree = await state.source.listTree();
+    } catch ( error ) {
+      Content.showMessage( error.message );
+      if ( error.needsToken ) { Shell.openPanel( 'token', error.message ); }
+      return;
+    }
+    Events.emit( 'tree-loaded', { tree: state.tree } );
+    const { path, heading } = Router.current();
+    await Content.open( path || Content.startPath(), heading );
+  },
+
+};
+</script>
+
+<script>
+// Startup: mount the one view there is. A setting to choose returns when a second view exists.
+BrowserView.mount( document.getElementById( 'app' ) );
+</script>
+
+</body>
+</html>

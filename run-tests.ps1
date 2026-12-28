@@ -57,6 +57,7 @@ foreach ( $file in Get-ChildItem $srcFolder -Recurse -File | Sort-Object FullNam
   $relative = [IO.Path]::GetRelativePath( $srcFolder, $file.FullName ) -replace '\\', '/'
   $flag = if ( $lines -gt 300 ) { '  over 300' } else { '' }
   Write-Host ( '  {0,5}  {1}{2}' -f $lines, $relative, $flag )
+  if ( $relative -like 'lib/*' ) { continue }   # other people's libraries, kept whole: not ours to count
   if ( $file.Extension -in '.js', '.css' ) { $total += $lines }
 }
 $flag = if ( $total -gt 2750 ) { '  OVER BUDGET' } else { '' }

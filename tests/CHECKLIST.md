@@ -127,3 +127,7 @@ Open `build/index.html?owner=koudacheff&repo=koudacheff.github.io` and choose Br
 - [x] **Gallery:** a folder with two or more pictures has a **🖼 Gallery** row first in its list. It opens a page of thumbnails, each picture whole with its file name. Scroll down: the lower pictures appear as they come into view. Click one: the picture opens. Back returns to the gallery where you left it.
 - [x] **Gallery, the bar and the tab:** the bar reads "folder / 🖼 Gallery" with no file buttons, and the tab reads "🖼 folder". A folder with one picture or none has no Gallery row.
 - [ ] **The kept file list (optional, hard to stage):** it shows only when GitHub's 60 requests an hour are used up: the tree and the page still load, with no token pop-up. Tested with canned answers only.
+
+## Added in r12
+
+- [ ] **Markdown without the CDN:** open `build/index.html?owner=koudacheff&repo=koudacheff.github.io`, choose Browse GitHub, and open a Markdown page. It shows as before. In DevTools' Network tab, reloading shows no request to `cdn.jsdelivr.net` until a code file is opened (highlight.js still comes from there).

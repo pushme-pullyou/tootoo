@@ -36,7 +36,7 @@ What drives the rebuild:
 - The delivered app is **one self-contained `index.html`**, including its config.
 - Functional style: `const`, arrow functions, template literals, async/await. No `var`, no classes, no `this`.
 - Beginner-readable. CSS custom properties in `:root`. Dark mode supported.
-- CDN dependencies are pinned to exact versions.
+- Dependencies are pinned to exact versions, whether kept in `src/lib/` or loaded from a CDN.
 
 ## 3. Decisions
 
@@ -63,7 +63,7 @@ What drives the rebuild:
 | 19 | **The notice is shown only to likely maintainers:** when the page is opened via `file://`, or when a GitHub token is saved. Public readers of a Pages site never see it. | The message is meant for whoever maintains the install, not for its readers. |
 | 20 | **Classic scripts, inlined for release.** `src/index.html` loads plain `<script src>` files in order: shared globals, one namespace object per file. The assembler only inlines those tags (and the stylesheet) into the release file. There is no dev/production split. | The source runs straight from `file://` in any browser, with no flag. The assembler stays trivial. |
 | 21 | **State + events.** One `state` object with one writer per field (today's rule), plus a tiny `on` / `emit` that parts react to. | Views subscribe instead of being wired in by hand, which Hub and Gallery will need. |
-| 22 | **Libraries:** marked and DOMPurify load at startup. highlight.js, PDF, CSV and the rest load the first time a file needs them. All are pinned CDN versions. | Nearly every page shows a README; everything else stays off the startup path. |
+| 22 | **Libraries:** marked and DOMPurify load at startup. highlight.js, PDF, CSV and the rest load the first time a file needs them. All are pinned versions. Revised 2026-12-27: marked and DOMPurify are no longer fetched from a CDN. Their published files are kept in `src/lib/` and inlined into the build, so Markdown pages show even if the CDN is gone or blocked (agenda 2026-12-25, job 6). The rest still come from the CDN when first needed. | Nearly every page shows a README; everything else stays off the startup path. |
 | 23 | **Size budget:** at most about 300 lines per source file, and about 2,750 lines for all of v1 (JS + CSS). Today it's about 6,000. Raised from 2,500 on 2026-12-27, to make room for search and the gallery, each in a file of its own. | A student can read any file in one sitting, and the whole app in an afternoon. |
 | 24 | **One test page + a mock source:** `tests/index.html` loads `src/` directly, uses a homemade `test` / `assert`, and runs against `tests/mock-source.js` (§9). | Offline, no API quota, no framework. One place to look. |
 | 25 | **Agents verify with headless Chrome** (`--dump-dom`) and read the `PASS n / FAIL n` line. | The build prompt's stages can check themselves, with no installs. |
@@ -85,6 +85,7 @@ Settled 2026-11-21 (decisions 20–23).
 src/
   index.html            dev page = the app: holds the config block, loads the files below in order
   styles.css            tokens in :root, then one section per part
+  lib/                  marked and DOMPurify as published (pinned, never edited); inlined into the build
   core/
     config.js           built-in defaults, merged with window.TOOTOO_CONFIG
     state.js            the one state object + on / emit
