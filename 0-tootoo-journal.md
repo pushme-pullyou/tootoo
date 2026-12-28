@@ -1320,3 +1320,35 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   on r10, with a title and description that match what its own settings
   produce. `theo-armour-sandbox` was 11 commits behind GitHub (NewwwTab
   data only), so it is pulled before its commit.
+* **After r10, for the next release: three reader fixes** from the
+  koudacheff review (agenda 2026-12-25; SPEC.md §6 "Reading a page").
+  * **Job 2, jumps:** a heading now stops below the file's bar
+    (`scroll-margin-top`, set to the bar's real height at the jump).
+    Back and Forward return to the place left: the place is saved in the
+    history entry 200 ms after scrolling stops, and read back when that
+    entry is reached again (`Content.onScroll`, `onOpenRequested`).
+  * **Job 5, the tab:** a Markdown page's first `#` heading names the
+    tab. `file-rendered` now carries `title`; `Shell.showTitle` listens
+    to it as well as `file-selected`.
+  * **Job 4, wrapping only:** long words and addresses wrap in Markdown.
+    The one-button menu for phones is not done.
+* **Learned:** the browser restores scroll only for the page itself,
+  not for a panel that scrolls inside it, which is why Back went to the
+  top. `syncHash` used to wipe the entry's state; it keeps it now.
+* **Not tested by hand:** the tests cover the jump, Back and the title
+  headless. How it feels on a phone, and on koudacheff's real pages,
+  still needs a look.
+* **Size:** 2,366 of 2,500; `shell.js` 297, `tree.js` 293.
+
+### Branch set in the 20 older installs
+
+* **What:** each of the 20 installs that predate r10 now names its
+  branch in its settings block, so it no longer asks GitHub for the
+  default branch on every load. One line added per install; nothing
+  outside the block changed.
+* **Values:** `'main'` for 19; `'master'` for
+  `heritage-happenings.github.io`, which is still on `master`.
+* **Checked:** each `index.html` differs from before by exactly one
+  added line. Four opened headless from disk and started.
+* **Not done:** not committed or pushed; the live sites change when
+  Theo commits.

@@ -20,10 +20,22 @@ const Content = {
       </div>
       <article class="file-body"></article>`;
     const find = ( selector ) => element.querySelector( selector );
-    Content.el = { element, header: find( '.file-header' ), crumbs: find( '.breadcrumbs' ), toggle: find( '[data-action=toggle]' ), body: find( '.file-body' ) };
+    Content.el = { element, scroller: element.closest( '.content' ) || element, header: find( '.file-header' ), crumbs: find( '.breadcrumbs' ), toggle: find( '[data-action=toggle]' ), body: find( '.file-body' ) };
     Content.el.header.addEventListener( 'click', Content.onAction );
+    Content.el.scroller.addEventListener( 'scroll', Content.onScroll );
     Events.on( 'open-requested', Content.onOpenRequested );
-    return () => Events.off( 'open-requested', Content.onOpenRequested );
+    return () => {
+      clearTimeout( Content.scrollTimer );
+      Content.el.scroller.removeEventListener( 'scroll', Content.onScroll );
+      Events.off( 'open-requested', Content.onOpenRequested );
+    };
+  },
+
+  // The page scrolls inside .content, which the browser doesn't restore on Back. So once scrolling stops,
+  // the place is kept with the address's own history entry, and Back or Forward returns to it.
+  onScroll: () => {
+    clearTimeout( Content.scrollTimer );
+    Content.scrollTimer = setTimeout( () => history.replaceState( { top: Content.el.scroller.scrollTop }, '' ), 200 );
   },
 
   // The file the start opens: startFile when it names a file, or a folder with a README; else the root README.
@@ -33,11 +45,14 @@ const Content = {
     return isFile ? start : ( start && Tree.opensIn( start, items ) ) || Tree.readmeIn( '', items );
   },
 
-  // An empty hash means the start (startPath). A heading in the open file just scrolls.
+  // An empty hash means the start (startPath). A heading in the open file just scrolls, and so does
+  // coming back to the open file by Back or Forward: that entry holds the place the reader left.
   onOpenRequested: ( { path, heading } ) => {
     if ( ! state.tree ) { return; }   // too early (e.g. the start panel is up): the view opens the deep link after the tree loads
-    if ( path && path === state.currentPath && heading ) { Content.scrollTo( heading ); return; }
-    Content.open( path || Content.startPath(), heading );
+    clearTimeout( Content.scrollTimer );   // a place not saved yet belongs to the entry just left
+    const top = ( history.state || {} ).top;
+    if ( path && path === state.currentPath && ( heading || top !== undefined ) ) { Content.scrollTo( heading, top ); return; }
+    Content.open( path || Content.startPath(), heading, top );
   },
 
   showMessage: ( text ) => {
@@ -79,7 +94,7 @@ const Content = {
     return type === 'image/svg+xml' ? URL.createObjectURL( new Blob( [ picture ], { type: 'text/html' } ) ) : copy;
   },
 
-  open: async ( requested, heading = '' ) => {
+  open: async ( requested, heading = '', top ) => {
     const path = Content.fileFor( requested );
     const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
     if ( ! item ) {
@@ -106,21 +121,26 @@ const Content = {
     }
     if ( ticket !== Content.ticket ) { return; }
     body.replaceChildren( ...fresh.childNodes );
-    Content.scrollTo( heading );
-    Events.emit( 'file-rendered', { path } );
+    Content.scrollTo( heading, top );
+    const h1 = body.querySelector( '.markdown-body h1' );   // a Markdown page's own heading names the tab
+    Events.emit( 'file-rendered', { path, title: h1 ? h1.textContent.trim() : '' } );
   },
 
   // Keeps the address bar on the open file, without a new history entry or a hashchange.
   syncHash: ( path, heading ) => {
     const current = Router.current();
     if ( current.path !== path || current.heading !== heading ) {
-      history.replaceState( null, '', Router.build( { ...current, path, heading } ) );
+      history.replaceState( history.state, '', Router.build( { ...current, path, heading } ) );
     }
   },
 
-  scrollTo: ( heading ) => {
-    const target = heading && Content.el.body.querySelector( `#${ CSS.escape( heading ) }` );
-    if ( target ) { target.scrollIntoView(); } else { ( Content.el.element.closest( '.content' ) || Content.el.element ).scrollTop = 0; }
+  // To a remembered place (Back, Forward); else to the heading, clear of the bar that stays at the top; else to the top.
+  scrollTo: ( heading, top ) => {
+    const { body, scroller, header } = Content.el;
+    const target = top === undefined && heading && body.querySelector( `#${ CSS.escape( heading ) }` );
+    if ( ! target ) { scroller.scrollTop = top || 0; return; }
+    target.style.scrollMarginTop = `${ header.offsetHeight }px`;
+    target.scrollIntoView();
   },
 
   // The file's page on GitHub, or '' when no GitHub repo is known. No branch = HEAD, the default branch.

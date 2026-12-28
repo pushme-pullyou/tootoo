@@ -229,6 +229,42 @@ test( 'view: a deep link opens the file', async () => {
   view.done();
 } );
 
+test( 'view: the tab is named by a Markdown page\'s own heading (agenda 2026-12-25, job 5)', async () => {
+  const view = await mountMock();
+  await Content.open( 'docs/guide.md' );
+  assertEqual( document.title, `Guide · ${ CONFIG.appName }`, 'the heading, not guide.md:' );
+  await Content.open( 'data/table.csv' );
+  assertEqual( document.title, `table.csv · ${ CONFIG.appName }`, 'other types keep the file name:' );
+  view.done();
+} );
+
+test( 'view: a heading jump clears the bar, and Back returns to the place left (agenda 2026-12-25, job 2)', async () => {
+  const view = await mountMock();
+  const scroller = view.find( '.content' );
+  scroller.style.cssText = 'display: block; height: 200px; overflow: auto;';   // a scrolling panel, with or without styles.css
+  view.find( '.file-body' ).insertAdjacentHTML( 'beforeend', '<div style="height: 3000px"></div>' );
+  const drawn = view.find( '.file-body' ).firstElementChild;
+  const jumped = () => new Promise( ( resolve ) => window.addEventListener( 'hashchange', () => setTimeout( resolve, 0 ), { once: true } ) );
+  // The reader scrolls down, and the place is kept with the address once scrolling stops.
+  scroller.scrollTop = 700;
+  scroller.dispatchEvent( new Event( 'scroll' ) );
+  await new Promise( ( resolve ) => setTimeout( resolve, 300 ) );
+  assertEqual( history.state, { top: 700 }, 'the place is kept with the history entry:' );
+  // A link to a heading in the open file.
+  let after = jumped();
+  location.hash = 'README.md#getting-started';
+  await after;
+  const heading = view.find( '#getting-started' );
+  assertEqual( heading.style.scrollMarginTop, `${ view.find( '.file-header' ).offsetHeight }px`, 'the heading stops below the bar:' );
+  assert( scroller.scrollTop < 700, `scrolled to the heading (scrollTop ${ scroller.scrollTop })` );
+  // Back: the same file is not drawn again, and the reader is where they were.
+  after = jumped();
+  history.back();
+  await after;
+  assertEqual( [ scroller.scrollTop, view.find( '.file-body' ).firstElementChild === drawn ], [ 700, true ], 'Back returns to the place, without a redraw:' );
+  view.done();
+} );
+
 test( 'view: a missing file says so', async () => {
   const view = await mountMock();
   await Content.open( 'no/such.md' );

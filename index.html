@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TooToo dev, built 2026-12-27 11:07. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
+<!-- TooToo dev, built 2026-12-27 12:33. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +7,7 @@
 <title>TooToo</title>
 <meta name="description" content="Content brought to you by TooToo, the single-file GitHub repository viewer.">
 <meta name="tootoo-release" content="dev">
-<meta name="tootoo-built" content="2026-12-27 11:07">
+<meta name="tootoo-built" content="2026-12-27 12:33">
 
 <!-- TOOTOO-CONFIG-START: your settings. Updates carry this block forward unchanged. -->
 <script>
@@ -272,6 +272,9 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 
 /* ── Loaders: what a file looks like ── */
 
+/* A long word or web address wraps: it must not make the page slide sideways. */
+.markdown-body { overflow-wrap: break-word; }
+.markdown-body a { overflow-wrap: anywhere; }
 .markdown-body img, .media-view { max-width: 100%; }
 .markdown-body pre, .code-view { padding: 0.75em; overflow: auto; background: var(--color-panel); border-radius: var(--radius); }
 .markdown-body :not(pre) > code { padding: 0.1em 0.3em; background: var(--color-panel); border-radius: var(--radius); }
@@ -1523,6 +1526,7 @@ const Shell = {
     document.addEventListener( 'click', Shell.onOutsideClick );
     Events.on( 'repo-changed', Shell.showRepo );
     Events.on( 'file-selected', Shell.showTitle );
+    Events.on( 'file-rendered', Shell.showTitle );
     Events.on( 'tree-loaded', Shell.showFooter );   // the License link needs the tree
     Shell.restorePrefs();
     Shell.showRepo();
@@ -1533,6 +1537,7 @@ const Shell = {
       document.removeEventListener( 'click', Shell.onOutsideClick );
       Events.off( 'repo-changed', Shell.showRepo );
       Events.off( 'file-selected', Shell.showTitle );
+      Events.off( 'file-rendered', Shell.showTitle );
       Events.off( 'tree-loaded', Shell.showFooter );
     };
   },
@@ -1601,7 +1606,8 @@ const Shell = {
     .filter( ( link ) => link && link.label && link.url && ! /^\s*javascript:/i.test( link.url ) )
     .map( ( link ) => `<a href="${ Shell.escape( link.url ) }">${ Shell.escape( link.label ) }</a>` ).join( ' · ' ),
 
-  showTitle: ( { path } ) => { document.title = `${ path.split( '/' ).pop() } · ${ CONFIG.appName }`; },
+  // The tab: the file's name, then (once a Markdown page is drawn) its own first heading.
+  showTitle: ( { path, title } ) => { document.title = `${ title || path.split( '/' ).pop() } · ${ CONFIG.appName }`; },
 
   // The three links for owner / repo. The owner's own site repo (<owner>.github.io) has no repo link.
   // Always the Pages addresses: checking whether a repo has Pages is for later.
@@ -2171,10 +2177,22 @@ const Content = {
       </div>
       <article class="file-body"></article>`;
     const find = ( selector ) => element.querySelector( selector );
-    Content.el = { element, header: find( '.file-header' ), crumbs: find( '.breadcrumbs' ), toggle: find( '[data-action=toggle]' ), body: find( '.file-body' ) };
+    Content.el = { element, scroller: element.closest( '.content' ) || element, header: find( '.file-header' ), crumbs: find( '.breadcrumbs' ), toggle: find( '[data-action=toggle]' ), body: find( '.file-body' ) };
     Content.el.header.addEventListener( 'click', Content.onAction );
+    Content.el.scroller.addEventListener( 'scroll', Content.onScroll );
     Events.on( 'open-requested', Content.onOpenRequested );
-    return () => Events.off( 'open-requested', Content.onOpenRequested );
+    return () => {
+      clearTimeout( Content.scrollTimer );
+      Content.el.scroller.removeEventListener( 'scroll', Content.onScroll );
+      Events.off( 'open-requested', Content.onOpenRequested );
+    };
+  },
+
+  // The page scrolls inside .content, which the browser doesn't restore on Back. So once scrolling stops,
+  // the place is kept with the address's own history entry, and Back or Forward returns to it.
+  onScroll: () => {
+    clearTimeout( Content.scrollTimer );
+    Content.scrollTimer = setTimeout( () => history.replaceState( { top: Content.el.scroller.scrollTop }, '' ), 200 );
   },
 
   // The file the start opens: startFile when it names a file, or a folder with a README; else the root README.
@@ -2184,11 +2202,14 @@ const Content = {
     return isFile ? start : ( start && Tree.opensIn( start, items ) ) || Tree.readmeIn( '', items );
   },
 
-  // An empty hash means the start (startPath). A heading in the open file just scrolls.
+  // An empty hash means the start (startPath). A heading in the open file just scrolls, and so does
+  // coming back to the open file by Back or Forward: that entry holds the place the reader left.
   onOpenRequested: ( { path, heading } ) => {
     if ( ! state.tree ) { return; }   // too early (e.g. the start panel is up): the view opens the deep link after the tree loads
-    if ( path && path === state.currentPath && heading ) { Content.scrollTo( heading ); return; }
-    Content.open( path || Content.startPath(), heading );
+    clearTimeout( Content.scrollTimer );   // a place not saved yet belongs to the entry just left
+    const top = ( history.state || {} ).top;
+    if ( path && path === state.currentPath && ( heading || top !== undefined ) ) { Content.scrollTo( heading, top ); return; }
+    Content.open( path || Content.startPath(), heading, top );
   },
 
   showMessage: ( text ) => {
@@ -2230,7 +2251,7 @@ const Content = {
     return type === 'image/svg+xml' ? URL.createObjectURL( new Blob( [ picture ], { type: 'text/html' } ) ) : copy;
   },
 
-  open: async ( requested, heading = '' ) => {
+  open: async ( requested, heading = '', top ) => {
     const path = Content.fileFor( requested );
     const item = ( state.tree || [] ).find( ( entry ) => entry.path === path && entry.type === 'file' );
     if ( ! item ) {
@@ -2257,21 +2278,26 @@ const Content = {
     }
     if ( ticket !== Content.ticket ) { return; }
     body.replaceChildren( ...fresh.childNodes );
-    Content.scrollTo( heading );
-    Events.emit( 'file-rendered', { path } );
+    Content.scrollTo( heading, top );
+    const h1 = body.querySelector( '.markdown-body h1' );   // a Markdown page's own heading names the tab
+    Events.emit( 'file-rendered', { path, title: h1 ? h1.textContent.trim() : '' } );
   },
 
   // Keeps the address bar on the open file, without a new history entry or a hashchange.
   syncHash: ( path, heading ) => {
     const current = Router.current();
     if ( current.path !== path || current.heading !== heading ) {
-      history.replaceState( null, '', Router.build( { ...current, path, heading } ) );
+      history.replaceState( history.state, '', Router.build( { ...current, path, heading } ) );
     }
   },
 
-  scrollTo: ( heading ) => {
-    const target = heading && Content.el.body.querySelector( `#${ CSS.escape( heading ) }` );
-    if ( target ) { target.scrollIntoView(); } else { ( Content.el.element.closest( '.content' ) || Content.el.element ).scrollTop = 0; }
+  // To a remembered place (Back, Forward); else to the heading, clear of the bar that stays at the top; else to the top.
+  scrollTo: ( heading, top ) => {
+    const { body, scroller, header } = Content.el;
+    const target = top === undefined && heading && body.querySelector( `#${ CSS.escape( heading ) }` );
+    if ( ! target ) { scroller.scrollTop = top || 0; return; }
+    target.style.scrollMarginTop = `${ header.offsetHeight }px`;
+    target.scrollIntoView();
   },
 
   // The file's page on GitHub, or '' when no GitHub repo is known. No branch = HEAD, the default branch.

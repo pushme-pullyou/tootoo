@@ -324,6 +324,15 @@ Guessing another repo's Pages address (`https://<owner>.github.io/<repo>/…`) s
 
 (Until 2026-12-12 this read "opens the raw file". That named a mechanism, not a result, and was built as GitHub's raw address, which serves every HTML file as plain text. A feature here says what the reader sees.)
 
+### Reading a page: jumps, the tab, long words
+
+Settled 2026-12-27, from a review of the app on koudacheff.github.io (agenda 2026-12-25, jobs 2, 4 and 5).
+
+- **A jump to a heading** stops with the heading just below the file's bar (breadcrumbs and buttons), which stays at the top. Before, the bar covered it.
+- **Back and Forward return to the place the reader left.** The page scrolls inside its own panel, which the browser doesn't restore, so once scrolling stops TooToo keeps the place with that address's history entry. Going back to it scrolls there; when it is the file already open, nothing is drawn again. A link or a click in the tree is a new entry, so it still opens at the top, or at its heading.
+- **The tab names a Markdown page by its own first `#` heading:** "Prince Sergei Vladimirovich Kudashev · Koudacheff", not the file name. Other types, a page with no such heading, and Raw keep the file name.
+- **A long word or web address wraps** in a Markdown page, so it can't make the page slide sideways on a phone.
+
 ### Get TooToo for your repo
 
 Proposed 2026-12-12; settled and built 2026-12-13 (About only, no off switch). Ships in the next release.

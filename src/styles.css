@@ -220,6 +220,9 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 
 /* ── Loaders: what a file looks like ── */
 
+/* A long word or web address wraps: it must not make the page slide sideways. */
+.markdown-body { overflow-wrap: break-word; }
+.markdown-body a { overflow-wrap: anywhere; }
 .markdown-body img, .media-view { max-width: 100%; }
 .markdown-body pre, .code-view { padding: 0.75em; overflow: auto; background: var(--color-panel); border-radius: var(--radius); }
 .markdown-body :not(pre) > code { padding: 0.1em 0.3em; background: var(--color-panel); border-radius: var(--radius); }

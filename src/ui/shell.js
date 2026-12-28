@@ -41,6 +41,7 @@ const Shell = {
     document.addEventListener( 'click', Shell.onOutsideClick );
     Events.on( 'repo-changed', Shell.showRepo );
     Events.on( 'file-selected', Shell.showTitle );
+    Events.on( 'file-rendered', Shell.showTitle );
     Events.on( 'tree-loaded', Shell.showFooter );   // the License link needs the tree
     Shell.restorePrefs();
     Shell.showRepo();
@@ -51,6 +52,7 @@ const Shell = {
       document.removeEventListener( 'click', Shell.onOutsideClick );
       Events.off( 'repo-changed', Shell.showRepo );
       Events.off( 'file-selected', Shell.showTitle );
+      Events.off( 'file-rendered', Shell.showTitle );
       Events.off( 'tree-loaded', Shell.showFooter );
     };
   },
@@ -119,7 +121,8 @@ const Shell = {
     .filter( ( link ) => link && link.label && link.url && ! /^\s*javascript:/i.test( link.url ) )
     .map( ( link ) => `<a href="${ Shell.escape( link.url ) }">${ Shell.escape( link.label ) }</a>` ).join( ' · ' ),
 
-  showTitle: ( { path } ) => { document.title = `${ path.split( '/' ).pop() } · ${ CONFIG.appName }`; },
+  // The tab: the file's name, then (once a Markdown page is drawn) its own first heading.
+  showTitle: ( { path, title } ) => { document.title = `${ title || path.split( '/' ).pop() } · ${ CONFIG.appName }`; },
 
   // The three links for owner / repo. The owner's own site repo (<owner>.github.io) has no repo link.
   // Always the Pages addresses: checking whether a repo has Pages is for later.
