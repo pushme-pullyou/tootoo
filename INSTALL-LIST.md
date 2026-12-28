@@ -2,40 +2,40 @@
 
 Theo's own installs of TooToo, as a checklist: where each one lives and which release it runs. It is for convenience only. Strangers never need it, and nothing pushes to the installs it lists (SPEC.md §8). The `update <install>` command moves one install to the latest release and updates its row.
 
-Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `Julia-Morgan-Building.github.io`: its `index.html` is a hand-customized Hub build, and its `index-tootoo.html` waits for the Hub view. All 16 ran r1 then; since 2026-11-27 they ran r6, and on 2026-12-12 r7, then r8 the same day; since 2026-12-13 they ran r9; since 2026-12-27 they run r10. The `pushme-pullyou/tootoo` row, added 2026-11-22, is this workshop's own root `index.html`: it runs the latest build (`dev`), which `assemble.ps1` refreshes, so it never needs `update`.
+Copied 2026-11-22 from `pushme-pullyou-dolittle/INSTALL-LIST.md`, leaving out `Julia-Morgan-Building.github.io`: its `index.html` is a hand-customized Hub build, and its `index-tootoo.html` waits for the Hub view. All 16 ran r1 then; since 2026-11-27 they ran r6, and on 2026-12-12 r7, then r8 the same day; since 2026-12-13 they ran r9; since 2026-12-27 they ran r10, and r11 the same day. The `pushme-pullyou/tootoo` row, added 2026-11-22, is this workshop's own root `index.html`: it runs the latest build (`dev`), which `assemble.ps1` refreshes, so it never needs `update`.
 
 | Local index.html path | Owner/repo | Branch | Release |
 | --- | --- | --- | --- |
-| `g:\My Drive\2026-theo-github\Julia-Morgan-Building-2022-EIR-COA\index.html` | Julia-Morgan-Building/2022-EIR-COA | main | r10 |
-| `G:\My Drive\2026-theo-github\heritage-happenings-documents\index.html` | heritage-happenings/documents | main | r10 |
-| `g:\My Drive\2026-theo-github\heritage-happenings.github.io\index.html` | heritage-happenings/heritage-happenings.github.io | master | r10 |
-| `g:\My Drive\2026-theo-github\koudacheff-github-io\index.html` | koudacheff/koudacheff.github.io | main | r10 |
-| `g:\My Drive\2026-theo-github\koudacheff-private\index.html` | theo-armour/koudacheff-private | main | r10 |
-| `g:\My Drive\2026-theo-github\pushme-pullyou-assets\index.html` | pushme-pullyou/assets | main | r10 |
-| `g:\My Drive\2026-theo-github\pushme-pullyou-dolittle\index.html` | pushme-pullyou/dolittle | main | r10 |
-| `g:\My Drive\2026-theo-github\pushme-pullyou-github-2019\index.html` | pushme-pullyou/2019 | main | r10 |
-| `g:\My Drive\2026-theo-github\pushme-pullyou-gubgub\index.html` | pushme-pullyou/gubgub | main | r10 |
+| `g:\My Drive\2026-theo-github\Julia-Morgan-Building-2022-EIR-COA\index.html` | Julia-Morgan-Building/2022-EIR-COA | main | r11 |
+| `G:\My Drive\2026-theo-github\heritage-happenings-documents\index.html` | heritage-happenings/documents | main | r11 |
+| `g:\My Drive\2026-theo-github\heritage-happenings.github.io\index.html` | heritage-happenings/heritage-happenings.github.io | master | r11 |
+| `g:\My Drive\2026-theo-github\koudacheff-github-io\index.html` | koudacheff/koudacheff.github.io | main | r11 |
+| `g:\My Drive\2026-theo-github\koudacheff-private\index.html` | theo-armour/koudacheff-private | main | r11 |
+| `g:\My Drive\2026-theo-github\pushme-pullyou-assets\index.html` | pushme-pullyou/assets | main | r11 |
+| `g:\My Drive\2026-theo-github\pushme-pullyou-dolittle\index.html` | pushme-pullyou/dolittle | main | r11 |
+| `g:\My Drive\2026-theo-github\pushme-pullyou-github-2019\index.html` | pushme-pullyou/2019 | main | r11 |
+| `g:\My Drive\2026-theo-github\pushme-pullyou-gubgub\index.html` | pushme-pullyou/gubgub | main | r11 |
 | `g:\My Drive\2026-theo-github\pushme-pullyou-tootoo\index.html` | pushme-pullyou/tootoo | main | dev (every build) |
-| `g:\My Drive\2026-theo-github\sflprs\board-of-directors-2000-2020\index.html` | SFLPRS/board-of-directors-2000-2020 | main | r10 |
-| `g:\My Drive\2026-theo-github\sflprs\board-of-managers-1941-1968\index.html` | SFLPRS/board-of-managers-1941-1968 | main | r10 |
-| `g:\My Drive\2026-theo-github\sflprs\board-of-managers-1972-1984\index.html` | SFLPRS/board-of-managers-1972-1984 | main | r10 |
-| `g:\My Drive\2026-theo-github\sflprs\board-of-managers-1989-2000\index.html` | SFLPRS/board-of-managers-1989-2000 | main | r10 |
-| `g:\My Drive\2026-theo-github\sflprs\board-of-trustees-1906-1999\index.html` | SFLPRS/board-of-trustees-1906-1999 | main | r10 |
-| `g:\My Drive\2026-theo-github\sflprs\crocker-old-peoples-home-1925-1957\index.html` | SFLPRS/crocker-old-peoples-home-1925-1957 | main | r10 |
-| `g:\My Drive\2026-theo-github\sflprs\special-items\index.html` | SFLPRS/special-items | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-2025\index.html` | theo-armour/2025 | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-2026\index.html` | theo-armour/2026 | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-2026-ta-gh-io-refactor\index.html` | theo-armour/2026-ta-gh-io-refactor | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-aa\index.html` | theo-armour/aa | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-agenda\index.html` | theo-armour/agenda | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-collection\index.html` | theo-armour/collection | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-gedcom-viewer\index.html` | theo-armour/gedcom-viewer | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-genealogy\index.html` | theo-armour/genealogy | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-pages\index.html` | theo-armour/pages | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-qdata\index.html` | theo-armour/qdata | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-sandbox\index.html` | theo-armour/sandbox | main | r10 |
-| `g:\My Drive\2026-theo-github\theo-armour-wikitheo\index.html` | theo-armour/wikitheo | main | r10 |
-| `j:\My Drive\tech\index.html` | heritage-happenings/tech | main | r10 |
+| `g:\My Drive\2026-theo-github\sflprs\board-of-directors-2000-2020\index.html` | SFLPRS/board-of-directors-2000-2020 | main | r11 |
+| `g:\My Drive\2026-theo-github\sflprs\board-of-managers-1941-1968\index.html` | SFLPRS/board-of-managers-1941-1968 | main | r11 |
+| `g:\My Drive\2026-theo-github\sflprs\board-of-managers-1972-1984\index.html` | SFLPRS/board-of-managers-1972-1984 | main | r11 |
+| `g:\My Drive\2026-theo-github\sflprs\board-of-managers-1989-2000\index.html` | SFLPRS/board-of-managers-1989-2000 | main | r11 |
+| `g:\My Drive\2026-theo-github\sflprs\board-of-trustees-1906-1999\index.html` | SFLPRS/board-of-trustees-1906-1999 | main | r11 |
+| `g:\My Drive\2026-theo-github\sflprs\crocker-old-peoples-home-1925-1957\index.html` | SFLPRS/crocker-old-peoples-home-1925-1957 | main | r11 |
+| `g:\My Drive\2026-theo-github\sflprs\special-items\index.html` | SFLPRS/special-items | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-2025\index.html` | theo-armour/2025 | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-2026\index.html` | theo-armour/2026 | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-2026-ta-gh-io-refactor\index.html` | theo-armour/2026-ta-gh-io-refactor | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-aa\index.html` | theo-armour/aa | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-agenda\index.html` | theo-armour/agenda | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-collection\index.html` | theo-armour/collection | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-gedcom-viewer\index.html` | theo-armour/gedcom-viewer | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-genealogy\index.html` | theo-armour/genealogy | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-pages\index.html` | theo-armour/pages | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-qdata\index.html` | theo-armour/qdata | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-sandbox\index.html` | theo-armour/sandbox | main | r11 |
+| `g:\My Drive\2026-theo-github\theo-armour-wikitheo\index.html` | theo-armour/wikitheo | main | r11 |
+| `j:\My Drive\tech\index.html` | heritage-happenings/tech | main | r11 |
 
 ## Notes
 

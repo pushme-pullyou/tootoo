@@ -1478,3 +1478,20 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
 * **Installs:** all 29 stay on r10 until `update`.
 * **Agenda updated:** a 2026-12-27 section with what is left, and a
   "Done in r11" line under each finished job of 2026-12-25.
+
+### All 29 installs updated to r11
+
+* **What:** every install in INSTALL-LIST.md moved from r10 to r11,
+  each keeping its settings block, title and description.
+* **Checked, all 29:** outside the block, title and description the
+  file is r11 byte for byte; the block and title are unchanged; opened
+  headless from disk, each starts and shows the new search box.
+* **Committed and pushed** in each repo: "Update TooToo to r11", only
+  `index.html`.
+* **Two stale locks:** `koudacheff-github-io` and
+  `board-of-directors-2000-2020` each failed their first commit and
+  left `.git/index.lock` behind, with no git process running. Removed,
+  committed, pushed; `git fsck` clean. Third and fourth odd git moment
+  on Google Drive today.
+* **Left alone:** an uncommitted `README.md` edit of Theo's in
+  `koudacheff-github-io`.
