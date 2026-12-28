@@ -265,6 +265,25 @@ test( 'view: a heading jump clears the bar, and Back returns to the place left (
   view.done();
 } );
 
+test( 'view: the ⋯ button opens and shuts the file\'s buttons (agenda 2026-12-25, job 4)', async () => {
+  const view = await mountMock();
+  const header = view.find( '.file-header' );
+  const menu = view.find( '.menu-button' );
+  const shown = () => [ header.classList.contains( 'menu-open' ), menu.getAttribute( 'aria-expanded' ) ];
+  assertEqual( shown(), [ false, 'false' ], 'shut to begin with:' );
+  menu.click();
+  assertEqual( shown(), [ true, 'true' ], '⋯ opens it:' );
+  menu.click();
+  assertEqual( shown(), [ false, 'false' ], '⋯ again shuts it:' );
+  menu.click();
+  document.body.click();
+  assertEqual( shown(), [ false, 'false' ], 'a tap elsewhere shuts it:' );
+  menu.click();
+  await Content.open( 'docs/guide.md' );
+  assertEqual( shown(), [ false, 'false' ], 'another file shuts it:' );
+  view.done();
+} );
+
 test( 'view: a missing file says so', async () => {
   const view = await mountMock();
   await Content.open( 'no/such.md' );

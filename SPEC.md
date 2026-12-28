@@ -332,6 +332,7 @@ Settled 2026-12-27, from a review of the app on koudacheff.github.io (agenda 202
 - **Back and Forward return to the place the reader left.** The page scrolls inside its own panel, which the browser doesn't restore, so once scrolling stops TooToo keeps the place with that address's history entry. Going back to it scrolls there; when it is the file already open, nothing is drawn again. A link or a click in the tree is a new entry, so it still opens at the top, or at its heading.
 - **The tab names a Markdown page by its own first `#` heading:** "Prince Sergei Vladimirovich Kudashev · Koudacheff", not the file name. Other types, a page with no such heading, and Raw keep the file name.
 - **A long word or web address wraps** in a Markdown page, so it can't make the page slide sideways on a phone.
+- **On a narrow screen (700px or less) the file's buttons wait behind one ⋯ button** at the end of the bar, so the bar takes one line, not three. ⋯ drops Raw, Copy, New tab and Download down as a list. Choosing one shuts the list (Copy stays long enough to say "Copied"); so does ⋯ again, a tap elsewhere, or opening another file. Wider screens show the buttons as before.
 
 ### Get TooToo for your repo
 

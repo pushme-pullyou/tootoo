@@ -1352,3 +1352,16 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
   added line. Four opened headless from disk and started.
 * **Not done:** not committed or pushed; the live sites change when
   Theo commits.
+
+### One button for the file's buttons on phones (agenda 2026-12-25, job 4)
+
+* **What:** at 700px or less, Raw, Copy, New tab and Download wait
+  behind one ⋯ button and drop down as a list. Wider screens are
+  unchanged.
+* **Shuts on:** a choice (Copy stays up to say "Copied"), ⋯ again, a
+  tap elsewhere, another file.
+* **Where:** `content.js` (button, `setMenu`, `onOutsideClick`),
+  `styles.css` (the narrow-screen rules), SPEC §6 "Reading a page".
+* **Not tested by hand:** the test covers open and shut, not the look.
+  The headless window is wider than 700px, so the narrow layout itself
+  has not been seen.

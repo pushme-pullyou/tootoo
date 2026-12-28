@@ -11,6 +11,7 @@ const Content = {
     element.innerHTML = `
       <div class="file-header" hidden>
         <nav class="breadcrumbs" aria-label="Path"></nav>
+        <button type="button" class="menu-button" data-action="menu" title="File actions" aria-expanded="false">⋯</button>
         <span class="file-actions">
           <button type="button" data-action="toggle" hidden></button>
           <button type="button" data-action="copy" title="Copy the text">📋 Copy</button>
@@ -23,10 +24,12 @@ const Content = {
     Content.el = { element, scroller: element.closest( '.content' ) || element, header: find( '.file-header' ), crumbs: find( '.breadcrumbs' ), toggle: find( '[data-action=toggle]' ), body: find( '.file-body' ) };
     Content.el.header.addEventListener( 'click', Content.onAction );
     Content.el.scroller.addEventListener( 'scroll', Content.onScroll );
+    document.addEventListener( 'click', Content.onOutsideClick );
     Events.on( 'open-requested', Content.onOpenRequested );
     return () => {
       clearTimeout( Content.scrollTimer );
       Content.el.scroller.removeEventListener( 'scroll', Content.onScroll );
+      document.removeEventListener( 'click', Content.onOutsideClick );
       Events.off( 'open-requested', Content.onOpenRequested );
     };
   },
@@ -37,6 +40,14 @@ const Content = {
     clearTimeout( Content.scrollTimer );
     Content.scrollTimer = setTimeout( () => history.replaceState( { top: Content.el.scroller.scrollTop }, '' ), 200 );
   },
+
+  // On a narrow screen the file's buttons wait behind ⋯ (styles.css). Open or shut, the bar says which.
+  setMenu: ( open ) => {
+    Content.el.header.classList.toggle( 'menu-open', open );
+    Content.el.header.querySelector( '.menu-button' ).setAttribute( 'aria-expanded', String( open ) );
+  },
+
+  onOutsideClick: ( event ) => { if ( ! Content.el.header.contains( event.target ) ) { Content.setMenu( false ); } },
 
   // The file the start opens: startFile when it names a file, or a folder with a README; else the root README.
   startPath: ( config = CONFIG, items = state.tree || [] ) => {
@@ -165,6 +176,7 @@ const Content = {
     toggle.hidden = ! Loaders.canToggle( path );
     toggle.textContent = Content.isRaw( path ) ? '👁 Rendered' : '</> Raw';
     Content.el.header.querySelector( '[data-action=copy]' ).hidden = ! Loaders.isText( path );
+    Content.setMenu( false );
     Content.el.header.hidden = false;
   },
 
@@ -173,6 +185,7 @@ const Content = {
     const path = state.currentPath;
     if ( ! button || ! path ) { return; }
     const action = button.dataset.action;
+    Content.setMenu( action === 'menu' ? ! Content.el.header.classList.contains( 'menu-open' ) : action === 'copy' );   // Copy stays up to say "Copied"
     try {
       if ( action === 'toggle' ) {
         Shell.save( `raw:${ Loaders.extOf( path ) }`, ! Content.isRaw( path ) );

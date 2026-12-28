@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TooToo dev, built 2026-12-27 12:33. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
+<!-- TooToo dev, built 2026-12-27 18:20. Generated from https://github.com/pushme-pullyou/tootoo. Edit only the settings block below: updates replace everything else. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +7,7 @@
 <title>TooToo</title>
 <meta name="description" content="Content brought to you by TooToo, the single-file GitHub repository viewer.">
 <meta name="tootoo-release" content="dev">
-<meta name="tootoo-built" content="2026-12-27 12:33">
+<meta name="tootoo-built" content="2026-12-27 18:20">
 
 <!-- TOOTOO-CONFIG-START: your settings. Updates carry this block forward unchanged. -->
 <script>
@@ -265,6 +265,7 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 .github-link { color: var(--color-text); }
 .github-link .brand-icon { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 .file-actions { display: flex; flex-wrap: wrap; gap: 0.3em; }
+.menu-button { display: none; }
 
 .file-body { padding: 0 var(--space) 2em; max-width: 60em; }
 .message { color: var(--color-muted); padding: var(--space) 0; }
@@ -336,6 +337,18 @@ body.dark-mode .hljs-title, body.dark-mode .hljs-section, body.dark-mode .hljs-n
   .resizer, .subtitle { display: none; }
   .header-actions { gap: 0.15em; }
   .file-body { padding: 0 0.75em 2em; }
+  .menu-button { display: inline-block; }   /* the file's buttons wait behind ⋯, and drop down as a list */
+  .file-actions { display: none; }
+  .menu-open .file-actions {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 100% 0.5em auto auto;
+    padding: 0.4em;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
 }
 </style>
 </head>
@@ -2168,6 +2181,7 @@ const Content = {
     element.innerHTML = `
       <div class="file-header" hidden>
         <nav class="breadcrumbs" aria-label="Path"></nav>
+        <button type="button" class="menu-button" data-action="menu" title="File actions" aria-expanded="false">⋯</button>
         <span class="file-actions">
           <button type="button" data-action="toggle" hidden></button>
           <button type="button" data-action="copy" title="Copy the text">📋 Copy</button>
@@ -2180,10 +2194,12 @@ const Content = {
     Content.el = { element, scroller: element.closest( '.content' ) || element, header: find( '.file-header' ), crumbs: find( '.breadcrumbs' ), toggle: find( '[data-action=toggle]' ), body: find( '.file-body' ) };
     Content.el.header.addEventListener( 'click', Content.onAction );
     Content.el.scroller.addEventListener( 'scroll', Content.onScroll );
+    document.addEventListener( 'click', Content.onOutsideClick );
     Events.on( 'open-requested', Content.onOpenRequested );
     return () => {
       clearTimeout( Content.scrollTimer );
       Content.el.scroller.removeEventListener( 'scroll', Content.onScroll );
+      document.removeEventListener( 'click', Content.onOutsideClick );
       Events.off( 'open-requested', Content.onOpenRequested );
     };
   },
@@ -2194,6 +2210,14 @@ const Content = {
     clearTimeout( Content.scrollTimer );
     Content.scrollTimer = setTimeout( () => history.replaceState( { top: Content.el.scroller.scrollTop }, '' ), 200 );
   },
+
+  // On a narrow screen the file's buttons wait behind ⋯ (styles.css). Open or shut, the bar says which.
+  setMenu: ( open ) => {
+    Content.el.header.classList.toggle( 'menu-open', open );
+    Content.el.header.querySelector( '.menu-button' ).setAttribute( 'aria-expanded', String( open ) );
+  },
+
+  onOutsideClick: ( event ) => { if ( ! Content.el.header.contains( event.target ) ) { Content.setMenu( false ); } },
 
   // The file the start opens: startFile when it names a file, or a folder with a README; else the root README.
   startPath: ( config = CONFIG, items = state.tree || [] ) => {
@@ -2322,6 +2346,7 @@ const Content = {
     toggle.hidden = ! Loaders.canToggle( path );
     toggle.textContent = Content.isRaw( path ) ? '👁 Rendered' : '</> Raw';
     Content.el.header.querySelector( '[data-action=copy]' ).hidden = ! Loaders.isText( path );
+    Content.setMenu( false );
     Content.el.header.hidden = false;
   },
 
@@ -2330,6 +2355,7 @@ const Content = {
     const path = state.currentPath;
     if ( ! button || ! path ) { return; }
     const action = button.dataset.action;
+    Content.setMenu( action === 'menu' ? ! Content.el.header.classList.contains( 'menu-open' ) : action === 'copy' );   // Copy stays up to say "Copied"
     try {
       if ( action === 'toggle' ) {
         Shell.save( `raw:${ Loaders.extOf( path ) }`, ! Content.isRaw( path ) );

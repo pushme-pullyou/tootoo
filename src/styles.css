@@ -213,6 +213,7 @@ button.primary, .button.primary { color: var(--color-on-accent); background: var
 .github-link { color: var(--color-text); }
 .github-link .brand-icon { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 .file-actions { display: flex; flex-wrap: wrap; gap: 0.3em; }
+.menu-button { display: none; }
 
 .file-body { padding: 0 var(--space) 2em; max-width: 60em; }
 .message { color: var(--color-muted); padding: var(--space) 0; }
@@ -284,4 +285,16 @@ body.dark-mode .hljs-title, body.dark-mode .hljs-section, body.dark-mode .hljs-n
   .resizer, .subtitle { display: none; }
   .header-actions { gap: 0.15em; }
   .file-body { padding: 0 0.75em 2em; }
+  .menu-button { display: inline-block; }   /* the file's buttons wait behind ⋯, and drop down as a list */
+  .file-actions { display: none; }
+  .menu-open .file-actions {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 100% 0.5em auto auto;
+    padding: 0.4em;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
 }
