@@ -1296,3 +1296,27 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
 * **Not checked by hand:** the three 403 messages. Nothing easy gives a
   real 403, so they are tested against canned responses only.
 * **Installs:** all still on r9 until `update` is run for each.
+* **Nine new installs, on r10:** the seven SFLPRS record repos,
+  `theo-armour/koudacheff-private` and
+  `theo-armour/2026-ta-gh-io-refactor`. Theo approved each name and
+  description first; the SFLPRS ones come from each README. Every block
+  sets `appName`, `description`, `storagePrefix` and `branch: 'main'`
+  (one GitHub request a visit, not two). Each file equals
+  `releases/r10/index.html` but for its block, title and description,
+  and opens from `file://` headless with its title. Committed and pushed
+  in each repo; rows added to INSTALL-LIST.md.
+* **`koudacheff-private`** is private with no Pages site, so its block
+  also sets `owner` and `repo`. Theo's rule: a private repo may hold
+  TooToo, since its files need a token; publishing Pages for it is
+  still what to avoid.
+* **`2026-ta-gh-io-refactor`:** its own page, The Shelf, moved from
+  `index.html` to `shelf.html`; `sphere.html` links there now, and
+  `.nojekyll` was added.
+* **`sflprs.github.io`** was left alone: it keeps its own page.
+* **The 20 older installs moved to r10** by `update`. Each block came
+  through character for character, and the rest equals
+  `releases/r10/index.html` but for the title and description, which
+  were carried over from the r9 file. Each opens from `file://` headless
+  on r10, with a title and description that match what its own settings
+  produce. `theo-armour-sandbox` was 11 commits behind GitHub (NewwwTab
+  data only), so it is pulled before its commit.
