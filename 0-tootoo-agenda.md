@@ -7,7 +7,7 @@ r11 and r12 are out. r11 does six of the seven jobs of 2026-12-25, and r12 the s
 
 Still to do:
 
-* Update the 29 installs to r12: they are on r11
+* Done 2026-12-27: the 29 installs are on r12
 * Job 6, the large half: tested 2026-12-27. Search engines see one page per site, the start page; see the journal. To decide: write a plain HTML page per Markdown file plus a sitemap, turn Jekyll back on, or leave it. The small half (marked and DOMPurify copied into the file) is done in r12
 * Search: decide on a page limit after trying it on bigger repos (1,000 Markdown files was proposed)
 * Search: only Markdown for now; text and HTML files could follow

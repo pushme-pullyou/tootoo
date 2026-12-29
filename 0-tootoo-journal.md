@@ -1557,3 +1557,23 @@ Settled 2026-11-22, and added to [SPEC.md](SPEC.md) §6 (File header). For the n
 * **Written:** `releases/r12/index.html` (194,855 bytes, stamped r12),
   `releases/latest.json`, README changelog.
 * **Installs:** all 29 stay on r11 until `update`.
+
+### All 29 installs updated to r12
+
+* **What:** every install in INSTALL-LIST.md moved from r11 to r12,
+  each keeping its settings block, title and description.
+* **Checked, all 29:** outside the block, title and description the
+  file is r12 byte for byte; the block and title are unchanged.
+* **Committed and pushed** in each repo: "Update TooToo to r12", only
+  `index.html`. Four commits crashed on the first try and went through
+  on the retry. Confirmed on GitHub for four repos, and four live
+  sites serve r12.
+* **Google Drive stopped serving files, twice:** each time right after
+  `git fsck` ran across the install repos. Folder listings still
+  worked; every file read failed until Drive was restarted. Nothing
+  was lost: the pushes had reached GitHub.
+* **Lesson:** no `git fsck` in batches on the Drive repos. Check a
+  push on GitHub and on the live site instead.
+* **Not checked:** `git fsck` on 20 of the 29 repos; the nine that ran
+  were clean.
+* **INSTALL-LIST.md:** all 29 rows say r12. Agenda line marked done.
